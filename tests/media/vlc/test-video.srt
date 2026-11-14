@@ -1,0 +1,20 @@
+1
+00:00:01,000 --> 00:00:03,500
+<i>The lighthouse keeper</i> counts <b>3</b> ships tonight.
+
+2
+00:00:04,000 --> 00:00:06,500
+{\an8}[waves crash] Is anyone
+<font color="#ffcc00">out there?</font>
+
+3
+00:00:07,000 --> 00:00:09,000
+
+4
+00:00:10,000 --> 00:00:12,500
+- Keep the lamp lit.
+- I will.
+
+5
+00:00:14,000 --> 00:00:16,500
+♪ A sea shanty ♪ Morning comes at last.

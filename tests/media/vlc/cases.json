@@ -1,0 +1,10 @@
+[
+  { "name": "srt", "subtitles": "test-video.srt", "placed_as": "test-video.srt", "read": true },
+  { "name": "srt-en-tag", "subtitles": "test-video.srt", "placed_as": "test-video.en.srt", "read": true },
+  { "name": "srt-subs-folder", "subtitles": "test-video.srt", "placed_as": "subs/test-video.srt", "read": true },
+  { "name": "vtt", "subtitles": "test-video.vtt", "placed_as": "test-video.vtt", "read": true },
+  { "name": "ass", "subtitles": "test-video.ass", "placed_as": "test-video.ass", "read": true },
+  { "name": "sbv", "subtitles": "test-video.sbv", "placed_as": "test-video.sbv", "read": true },
+  { "name": "sub", "subtitles": "test-video.sub", "placed_as": "test-video.sub", "read": false },
+  { "name": "stl", "subtitles": "test-video.stl", "placed_as": "test-video.stl", "read": false }
+]
