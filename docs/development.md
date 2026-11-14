@@ -110,6 +110,34 @@ mypy checks the code as it runs on your system. To check it as it runs on the ot
 
 Tests live in `tests/`, mirroring `src/reflektortts/` (the tests for `src/reflektortts/stages/tracker.py` are in `tests/stages/test_tracker.py`), together with their fakes, and run without a game, a GPU or the network. The tests of the developer tools are in `tests/tools/`. On Linux, the tests that open a window need a display: CI runs them with `xvfb-run -a` (see [Linux checks on Windows (WSL)](#linux-checks-on-windows-wsl)).
 
+### The VLC profile's test media
+
+`tests/media/vlc/` holds a 24-second video, `test-video.mp4` (320 × 180, H.264 and AAC), and one subtitle file next to it for each format the VLC source knows, each with lines and markup of its own. `cases.json` there lists the ways the files sit next to the video, as VLC finds them, and whether their lines are read:
+
+| Case | Subtitle file | Expected |
+| --- | --- | --- |
+| `srt` | `test-video.srt` | Read aloud |
+| `srt-en-tag` | `test-video.en.srt`, named with the input language | Read aloud |
+| `srt-subs-folder` | `subs\test-video.srt`, in VLC's `subs` folder | Read aloud |
+| `vtt`, `ass`, `sbv` | `test-video.vtt`, `.ass` or `.sbv` | Read aloud |
+| `sub`, `stl` | `test-video.sub` (MicroDVD) or `.stl` (Spruce) | Not read: the Status tab says so, as in "test-video.sub is in a format that cannot be read: convert it to test-video.srt." |
+
+`tests/profiles/test_vlc_media_player_media.py` checks every case in the usual test run: it lays the case out, a fake VLC plays the video at several moments, and the VLC source and the bundled VLC profile's stages must give the lines it expects, in English, or the message the Status tab shows. The media are ReflektorTTS's own work, made for these tests, under its license, GPL-3.0-or-later.
+
+To check the cases in a real VLC as well, lay them out into a folder of your own, one subfolder per case (the folder must be new or empty, and is not part of the repository):
+
+```powershell
+.venv\Scripts\python tools\vlc_media.py cases $env:TEMP\vlc-cases
+```
+
+Then, with the VLC integration enabled and English as the input language, open each subfolder's `test-video.mp4` in VLC and compare with the table.
+
+The video is made by `tools/vlc_media.py` with FFmpeg, from generated sources only: a test pattern with a frame counter, which needs no font, and a tone. FFmpeg is needed only to make it again, never to run the tests. The committed video was made with FFmpeg 9.0.2 from MSYS2's UCRT64 environment (`mingw-w64-ucrt-x86_64-ffmpeg`, with x264 0.165), which makes the same bytes on every run; another FFmpeg or x264 version may encode it a little differently, which the tests don't mind. To make it again, from the repository root:
+
+```powershell
+.venv\Scripts\python tools\vlc_media.py video --ffmpeg C:\msys64\ucrt64\bin\ffmpeg.exe
+```
+
 ### Licenses
 
 Every license of what a release ships (Python, the Python packages, PyInstaller's parts, the data in `languages.json`, the native programs' libraries and Microsoft's Visual C++ runtime) must be on the allow list in `tools/licenses.py`, or be named for that one component in its `EXCEPTIONS`, with the reason it may ship. The check reads the installed packages, so run it in the environment releases are built from, the `release` extra with the exact versions a release ships:
