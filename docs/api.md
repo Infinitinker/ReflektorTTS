@@ -75,7 +75,7 @@ Returns the status.
 
 ### `GET /v1/voices`
 
-Returns the voices available now, from every speech engine that works on this system:
+Returns the voices available now, from every TTS engine that works on this system:
 
 ```json
 {

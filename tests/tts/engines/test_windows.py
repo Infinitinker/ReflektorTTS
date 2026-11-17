@@ -1,4 +1,4 @@
-"""The Windows speech engine: WAV audio turned into chunks, and a voice found by its name."""
+"""The Windows TTS engine: WAV audio turned into chunks, and a voice found by its name."""
 
 import io
 import sys

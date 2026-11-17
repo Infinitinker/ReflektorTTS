@@ -1,10 +1,10 @@
-"""Speech engine backed by a local Piper voice model."""
+"""TTS engine backed by a local Piper voice model."""
 
 from collections.abc import Iterator
 from pathlib import Path
 
 from reflektortts.languages import language_tag
-from reflektortts.tts.engine import AudioChunk, EnginePlugin, VoiceError, VoiceInfo
+from reflektortts.tts.engine import AudioChunk, TtsEnginePlugin, VoiceError, VoiceInfo
 from reflektortts.tts.voices import downloaded_voices, voices_dir
 
 SPOKEN_PHONEME_TYPES = frozenset({"espeak", "text", "hebrew"})
@@ -52,4 +52,4 @@ def list_voices() -> list[VoiceInfo]:
     return [voice_info(name) for name in downloaded_voices()]
 
 
-PLUGIN = EnginePlugin(name="piper", create=create, list_voices=list_voices)
+PLUGIN = TtsEnginePlugin(name="piper", create=create, list_voices=list_voices)

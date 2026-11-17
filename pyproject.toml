@@ -218,7 +218,7 @@ forbidden_modules = [
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]
-name = "The core uses only what tts/ shares with it: only tts/ imports the speech engines and the player"
+name = "The core uses only what tts/ shares with it: only tts/ imports the TTS engines and the player"
 type = "protected"
 protected_modules = ["reflektortts.tts.engines", "reflektortts.tts.playback"]
 allowed_importers = ["reflektortts.tts"]

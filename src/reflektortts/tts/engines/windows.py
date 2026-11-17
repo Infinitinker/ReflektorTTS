@@ -1,4 +1,4 @@
-"""Speech engine using the voices built into Windows (Windows.Media.SpeechSynthesis).
+"""TTS engine using the voices built into Windows (Windows.Media.SpeechSynthesis).
 
 The engine is registered on every system, but winrt is installed only on Windows: it is imported
 only when Windows voices are listed or used, and other systems simply have no Windows voices.
@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 
 from reflektortts.languages import language_tag
-from reflektortts.tts.engine import AudioChunk, EnginePlugin, VoiceError, VoiceInfo
+from reflektortts.tts.engine import AudioChunk, TtsEnginePlugin, VoiceError, VoiceInfo
 
 if TYPE_CHECKING:
     from winrt.windows.media.speechsynthesis import VoiceInformation
@@ -96,4 +96,4 @@ def list_voices() -> list[VoiceInfo]:
     ]
 
 
-PLUGIN = EnginePlugin(name="windows", create=WindowsEngine, list_voices=list_voices)
+PLUGIN = TtsEnginePlugin(name="windows", create=WindowsEngine, list_voices=list_voices)

@@ -1,8 +1,8 @@
-"""Speech engines: a voice's engine and name read from text, and the Piper and Windows engines found."""
+"""TTS engines: a voice's engine and name read from text, and the Piper and Windows engines found."""
 
 import pytest
 
-from reflektortts.tts.engine import EnginePlugin, Voice, VoiceError, load_engine_plugin, parse_voice
+from reflektortts.tts.engine import TtsEnginePlugin, Voice, VoiceError, load_engine_plugin, parse_voice
 
 
 @pytest.mark.parametrize(
@@ -18,14 +18,14 @@ def test_parse_voice(text: str, expected: Voice) -> None:
 
 
 def test_unknown_engine_lists_the_installed_ones() -> None:
-    with pytest.raises(VoiceError, match=r'no speech engine called "espeak" \(installed: .*piper'):
+    with pytest.raises(VoiceError, match=r'There are no "espeak" voices \(installed: .*piper'):
         load_engine_plugin("espeak")
 
 
 def test_piper_engine_is_registered() -> None:
     plugin = load_engine_plugin("piper")
 
-    assert isinstance(plugin, EnginePlugin)
+    assert isinstance(plugin, TtsEnginePlugin)
     assert plugin.name == "piper"
 
 

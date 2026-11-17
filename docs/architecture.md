@@ -11,7 +11,7 @@ Its main ideas:
 - **Configuration without leaving the app**, through an overlay. Older games often crash when they lose focus (Alt+Tab).
 - **Offline:** voices and translation models run on the user's computer, and nothing is downloaded unless the user asks.
 - **Many ways to read text**: an app's memory and its files today; OCR, the clipboard, speech recognition and app function hooks are planned.
-- **Plugins** for sources, processing stages, speech engines and downloads.
+- **Plugins** for sources, processing stages, TTS engines and downloads.
 
 ## Principles
 
@@ -84,7 +84,7 @@ A failing source, stage or sink is reported once as a `source.error`, `stage.err
 | `apps/` | Finds running apps with a profile, and which build each is (`executable.py`) |
 | `sources/`, `stages/`, `sinks/` | Built-in plugins. `sources/vlc/` also brings the VLC integration, which turns on VLC's web interface in VLC's own settings file |
 | `sinks/tts/` | The tts sink: the core's side of speech (the narrator, which pauses and switches voices, and the client that starts the TTS process; the process runs only while an app is read), and the voice preview, which speaks a sample sentence through a TTS process of its own that exits once it is spoken |
-| `tts/` | The TTS service process: its entry point (`process.py`, which imports little, so its log is set up before the engines load), the service, speech engines, playback and voices |
+| `tts/` | The TTS service process: its entry point (`process.py`, which imports little, so its log is set up before the engines load), the service, TTS engines, playback and voices |
 | `downloads/` | Downloads the user asks for: the contract download sources follow, the Piper and Argos sources, and the manager running downloads |
 | `process_memory/` | Reading a running app's memory for the sources that need it: the process (one implementation per OS, `windows.py`) and pointer chains |
 | `ducking/` | Lowers the app's sound while lines are spoken; the per-app volume has one implementation per OS (`windows.py`, WASAPI audio sessions) |
@@ -124,7 +124,7 @@ Imports run one way between folders, and two checks of the `Checks` workflow fai
 4. **Inside `core/`, imports run from the core's state at the top down to the parts it is built from**: `coordinator.py`, then `watching.py`, `profile_states.py` and `profile_settings.py`, then `reading.py`, `integration_control.py` and `source_errors.py`. Each imports only from those below it, and those on one level not from each other.
 5. **Nothing imports a plugin, and no plugin imports another**: plugins are found through their entry points. This covers each plugin in `sources/`, `stages/` and `tts/engines/`, and the download sources `downloads/argos.py` and `downloads/piper.py`; a plugin's own modules import each other freely. The exceptions are the download sources, which install what they download where its stage or engine finds it ([plugins.md](plugins.md)): `downloads/argos.py` imports `stages/translate/model.py`, and `downloads/piper.py` imports `tts/engines/piper.py`.
 6. **Plugins use the core only through the plugin contracts**: no plugin imports `api/`, `bus.py`, `core/`, `desktop/`, `downloads/manager.py`, `ducking/`, `overlay/`, `pipeline/runner.py`, `profiles/catalog.py` or `sinks/`. Only a plugin's own imports are checked, not what the shared modules it imports import in turn.
-7. **Only `tts/` imports the speech engines (`tts/engines/`) and the player (`tts/playback.py`)**: the core uses only what `tts/` shares with it (see above), and never loads a voice. The exception is `downloads/piper.py`, as in 5.
+7. **Only `tts/` imports the TTS engines (`tts/engines/`) and the player (`tts/playback.py`)**: the core uses only what `tts/` shares with it (see above), and never loads a voice. The exception is `downloads/piper.py`, as in 5.
 8. **Only the platform modules import the system's own libraries**: comtypes, pycaw and winrt (Windows) and python-xlib (Linux) are imported only by `desktop/system/tray_host.py`, `ducking/windows.py` and `tts/engines/windows.py`.
 
 An import a contract must allow goes into the contract's `ignore_imports`, with a comment saying why.

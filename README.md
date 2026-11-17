@@ -187,7 +187,7 @@ Further documentation:
 - [docs/profiles.md](docs/profiles.md): profiles and their format
 - [native/README.md](native/README.md): the native code: the overlay, and the code it shares
 - [docs/architecture.md](docs/architecture.md): how ReflektorTTS is built, and what is planned
-- [docs/plugins.md](docs/plugins.md): writing sources, stages, speech engines and download sources
+- [docs/plugins.md](docs/plugins.md): writing sources, stages, TTS engines and download sources
 - [docs/development.md](docs/development.md): setting up from source, running it, and the checks and tests
 - [docs/releasing.md](docs/releasing.md): how a release is built and published
 - [docs/api.md](docs/api.md): the local API, through which the desktop app and the overlay control ReflektorTTS

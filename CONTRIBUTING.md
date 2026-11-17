@@ -24,7 +24,7 @@ Name the file after the app and its release year, in lowercase with dashes, like
 
 ## Code
 
-[docs/development.md](docs/development.md) has the setup on Windows, how to run ReflektorTTS from source, every check with its command, and the end-to-end test; [docs/architecture.md](docs/architecture.md) explains how the code is organized, and [docs/plugins.md](docs/plugins.md) how to add sources, processing stages, speech engines and download sources as plugins.
+[docs/development.md](docs/development.md) has the setup on Windows, how to run ReflektorTTS from source, every check with its command, and the end-to-end test; [docs/architecture.md](docs/architecture.md) explains how the code is organized, and [docs/plugins.md](docs/plugins.md) how to add sources, processing stages, TTS engines and download sources as plugins.
 
 <!-- shared-start: the text up to shared-end is the same in every project; change it only where all projects change together. -->
 1. Work on a branch from `dev`, and open the pull request to `dev`. `main` gets the changes from `dev` through a pull request.
