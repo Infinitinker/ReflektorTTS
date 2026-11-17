@@ -61,9 +61,11 @@ class ProfileError(Exception):
 
 
 @cache
-def _validator() -> jsonschema.Draft202012Validator:
+def profile_validator() -> jsonschema.Draft202012Validator:
     schema_text = resources.files("reflektortts.profiles").joinpath("profile.schema.json").read_text("utf-8")
-    return jsonschema.Draft202012Validator(json.loads(schema_text))
+    return jsonschema.Draft202012Validator(
+        json.loads(schema_text), format_checker=jsonschema.Draft202012Validator.FORMAT_CHECKER
+    )
 
 
 def installed_plugin_schemas() -> PluginSchemas:
@@ -157,7 +159,7 @@ def parse_profile(data: Any, profile_id: str, schemas: PluginSchemas | None = No
         raise ProfileError(f"{name}: must contain a JSON object.")
 
     data = _migrate(data, name)
-    _check(_validator(), data, name)
+    _check(profile_validator(), data, name)
     schemas = installed_plugin_schemas() if schemas is None else schemas
     sources = tuple(_source(entry, index, schemas, name) for index, entry in enumerate(data.get("sources", [])))
     _check_unique_names(sources, name)

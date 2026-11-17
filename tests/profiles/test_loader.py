@@ -137,7 +137,7 @@ def test_an_older_profile_is_migrated_to_the_current_version(tmp_path: Path, mon
         "MIGRATIONS",
         loader.MIGRATIONS | {2: lambda data: data | {"version": 3, "app": data["app"] | {"title": "Renamed"}}},
     )
-    monkeypatch.setattr(loader, "_validator", lambda: Draft202012Validator({}))
+    monkeypatch.setattr(loader, "profile_validator", lambda: Draft202012Validator({}))
 
     profile = load_profile(write(tmp_path, "old.json", VALID | {"version": 1}), SCHEMAS)
 
@@ -392,3 +392,7 @@ def test_a_glossary_in_a_language_not_known_by_that_code_is_refused(tmp_path: Pa
 
     with pytest.raises(ProfileError, match=r'\$\.glossary\.no: Use "nb"'):
         load_profile(write(tmp_path, "app.json", VALID | {"glossary": glossary}))
+
+
+def test_profiles_are_validated_with_the_schema_formats_checked() -> None:
+    assert loader.profile_validator().format_checker is Draft202012Validator.FORMAT_CHECKER
