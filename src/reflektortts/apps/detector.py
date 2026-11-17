@@ -65,7 +65,7 @@ def find_running_apps(
     build no profile lists is returned as not supported.
 
     Several profiles can name one executable when they list different builds of it (e.g. a
-    retail and a Steam release); the build decides. Names are compared case-insensitively, since
+    retail and a Steam build); the build decides. Names are compared case-insensitively, since
     Windows ignores case in file names.
     """
     builds = builds or Builds()

@@ -6,7 +6,7 @@ from reflektortts.process_memory.memory import MemoryReadError, ProcessMemoryErr
 from reflektortts.process_memory.pointer import (
     Address,
     PointerChain,
-    UnsupportedAppVersion,
+    UnsupportedBuildError,
     chain_for,
     parse_address,
     parse_pointer_chains,
@@ -51,7 +51,7 @@ def test_chain_is_chosen_by_executable_hash_ignoring_case() -> None:
 
 
 def test_unknown_game_build_is_rejected() -> None:
-    with pytest.raises(UnsupportedAppVersion, match="not supported by its profile yet"):
+    with pytest.raises(UnsupportedBuildError, match="not supported by its profile yet"):
         chain_for((), "c" * 64)
 
 
@@ -82,7 +82,7 @@ def test_missing_module_is_an_error() -> None:
 
 
 def test_unreadable_pointer_is_an_error() -> None:
-    with pytest.raises(MemoryReadError, match="profile may not fit this version") as raised:
+    with pytest.raises(MemoryReadError, match="profile may not fit this build") as raised:
         resolve(FakeMemory({}, {"gta2.exe": 0x400000}), Address("gta2.exe", 0x10), [0xE4])
 
     assert "400010" not in str(raised.value)

@@ -15,8 +15,8 @@ MEDALS = {
     Rating.PLATINUM: "💎 Platinum",
 }
 ROW = re.compile(
-    r"^\| \[(?P<title>[^\]]+)\]\(#(?P<anchor>[^)]+)\) \| [^|]+ \| (?P<medal>[^|]+) \| (?P<languages>[^|]+) \| [^|]+ "
-    r"\| (?P<overlay>[^|]+) \|$",
+    r"^\| \[(?P<title>[^\]]+)\]\(#(?P<anchor>[^)]+)\)(?: \([^)]+\))? \| [^|]+ \| (?P<medal>[^|]+) "
+    r"\| (?P<languages>[^|]+) \| [^|]+ \| (?P<overlay>[^|]+) \|$",
     re.MULTILINE,
 )
 

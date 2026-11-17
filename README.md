@@ -35,7 +35,7 @@ ReflektorTTS reads an app's text aloud as it appears on screen, and can translat
 
 ## Supported apps
 
-ReflektorTTS reads games such as Grand Theft Auto III, Vice City, San Andreas and Mad Max, and the subtitles of videos in VLC media player. [SUPPORTED-APPS.md](SUPPORTED-APPS.md) lists every app it reads, which edition, what is read in it, and a medal for how far it is tested, with the languages it was tested with. More apps can be added without changing ReflektorTTS itself; see [Profiles](#profiles).
+ReflektorTTS reads games such as Grand Theft Auto III, Vice City, San Andreas and Mad Max, and the subtitles of videos in VLC media player. [SUPPORTED-APPS.md](SUPPORTED-APPS.md) lists every app it reads and where it comes from (such as Steam), what is read in it, and a medal for how far it is tested, with the languages it was tested with. More apps can be added without changing ReflektorTTS itself; see [Profiles](#profiles).
 
 ## Getting started
 
@@ -71,7 +71,7 @@ Rather not install anything? Download `ReflektorTTS-<version>-windows-x64.zip` i
 
 ReflektorTTS runs next to the clock: its icon there opens the window, pauses reading, switches **Start with Windows** on or off, or quits. Closing the window leaves ReflektorTTS running.
 
-- **Status** shows what ReflektorTTS is doing: the app it reads, or that it waits for one, and an app version its profile does not support yet, with the voice, the languages and what happens to the app's sound: the app's own settings, or with no app running, the ones a new app starts with. When ReflektorTTS cannot read the app, it says why and what to do, until it can again. It also pauses reading, opens the settings of the app being read with **App settings…**, quits ReflektorTTS, and links to the project page, bug reports and the support pages.
+- **Status** shows what ReflektorTTS is doing: the app it reads, or that it waits for one, and a build of an app its profile does not support yet, with the voice, the languages and what happens to the app's sound: the app's own settings, or with no app running, the ones a new app starts with. When ReflektorTTS cannot read the app, it says why and what to do, until it can again. It also pauses reading, opens the settings of the app being read with **App settings…**, quits ReflektorTTS, and links to the project page, bug reports and the support pages.
 - **Profiles** lists the profiles, bundled and your own, with the medal for how far each is tested and the languages it was tested with, says which are used and why others are not, enables or disables them, and copies, removes or imports profile files. **App settings…** opens the selected app's settings in a window of their own beside the ReflektorTTS window, the same as in the game, whether or not the app is running: set up an app before you start it, or one without the overlay. Clicking it again brings that window to the front. An app that can be read only once its own settings are changed, such as VLC media player, shows as **Not set up** until its integration is enabled: **Integration…** opens a window that says what the integration changes and whether it is enabled; **Enable** there makes the change, and **Disable** puts back what it changed.
 - **Voices** and **Translations** download voices and translation models; see [Voices](#voices) and [Translation](#translation).
 - **Settings** has the **Start with Windows** switch: ReflektorTTS then starts, hidden next to the clock, when you sign in. A first install for you alone turns it on unless you untick it; Task Manager's Startup apps can turn it off too. It also opens the settings, logs and profiles folders.
@@ -160,7 +160,7 @@ With the [GitHub CLI](https://cli.github.com/), `gh attestation verify <file> --
 No. The overlay and reading a game's memory are meant for single-player and offline modes. Anti-cheat software may treat them as cheating, which can get your account banned.
 
 **An app runs, but nothing is read.**
-Look at the Status tab. It says when an app's version is not supported by its profile yet. The logs, opened from the Settings tab, say more.
+Look at the Status tab. It says when an app's build is not supported by its profile yet. The logs, opened from the Settings tab, say more.
 
 **How do I stop ReflektorTTS from starting with Windows?**
 Untick **Start with Windows** in the window's Settings tab or in its icon's menu next to the clock.

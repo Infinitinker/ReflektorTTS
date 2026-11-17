@@ -65,7 +65,7 @@ class MemorySource:
         raw = self._memory.read(address, MAX_CHARS * width)
         if not raw:
             raise MemoryReadError(
-                "The text could not be read from the app: if this lasts, the profile may not fit this version of it."
+                "The text could not be read from the app: if this lasts, the profile may not fit this build of it."
             ) from MemoryReadError(f"Nothing could be read at {address:X}")
         # Checked before cleaning, which would turn control-character garbage into spaces.
         text = decode_terminated(raw, self._encoding)

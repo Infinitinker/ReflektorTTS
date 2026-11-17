@@ -81,7 +81,7 @@ def test_the_details_give_the_reason_and_the_medal_first_then_executables_and_so
     [gta2, broken] = parse_profiles({"profiles": [any_build, BROKEN]})
 
     assert details_text(gta2, NAMES) == (
-        f"{GOLD}\nTested languages: English\n\ngta2.exe: any version\nmessages (memory): tracker, replace"
+        f"{GOLD}\nTested languages: English\n\ngta2.exe: any build\nmessages (memory): tracker, replace"
     )
     assert details_text(broken, NAMES) == "mine-2000.json: must contain a JSON object."
 

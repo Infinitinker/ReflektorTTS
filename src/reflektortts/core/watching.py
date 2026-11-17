@@ -130,7 +130,7 @@ class Watcher:
         told, until it exits."""
         title = app.profile.app.title
         logger.warning(
-            "%s is running, but this version of it is not supported yet (%s has SHA-256 %s)",
+            "%s is running, but this build of it is not supported yet (%s has SHA-256 %s)",
             title,
             app.process.name,
             app.build or "unknown",

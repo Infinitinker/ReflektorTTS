@@ -31,7 +31,7 @@ def test_routes_get_their_sources_and_stages_and_broken_sources_are_reported() -
     [speech_stage] = routes[0].chains[Output.SPEECH].stages
     assert isinstance(text_stage, Suffix) and isinstance(speech_stage, Suffix)
     assert text_stage is not speech_stage
-    assert errors == [ErrorEvent("source.error", "broken", "This version of the app is not supported")]
+    assert errors == [ErrorEvent("source.error", "broken", "This build of the app is not supported")]
 
 
 def test_stages_are_given_the_profiles_glossary() -> None:

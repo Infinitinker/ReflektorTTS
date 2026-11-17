@@ -56,8 +56,8 @@ def hint(status: CoreStatus | None) -> str:
         return status.source_error
     if status is not None and status.unsupported and not status.app:
         if status.unsupported_sha256 is None:
-            return "Its executable could not be read to tell which version it is: see the log."
-        return f"To support it, its profile needs this version’s SHA-256: {status.unsupported_sha256}"
+            return "Its executable could not be read to tell which build it is: see the log."
+        return f"To support it, its profile needs this build’s SHA-256: {status.unsupported_sha256}"
     return "In an app with the overlay, open the panel with Ctrl+Shift+R."
 
 
@@ -66,7 +66,7 @@ def describe(status: CoreStatus | None) -> str:
     if status is None:
         return "Starting…"
     if status.unsupported and not status.app:
-        return f"This version of {status.unsupported} is not supported yet"
+        return f"This build of {status.unsupported} is not supported yet"
     text = f"Reading {status.app}" if status.app else "Waiting for an app"
     return f"{text} (paused)" if status.paused else text
 

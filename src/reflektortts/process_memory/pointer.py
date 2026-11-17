@@ -10,7 +10,7 @@ from reflektortts.process_memory.memory import MemoryReadError, ProcessMemory, P
 _ADDRESS = re.compile(r"^(?:(?P<module>[^+]+)\+)?(?P<offset>[0-9A-Fa-f]+)$")
 
 
-class UnsupportedAppVersion(Exception):
+class UnsupportedBuildError(Exception):
     """The profile has no pointer for this build of the app."""
 
 
@@ -52,8 +52,8 @@ def chain_for(chains: Iterable[PointerChain], exe_sha256: str) -> PointerChain:
     """The chain found in this build of the app."""
     chain = next((chain for chain in chains if chain.exe_sha256.lower() == exe_sha256.lower()), None)
     if chain is None:
-        raise UnsupportedAppVersion(
-            "This version of the app is not supported by its profile yet "
+        raise UnsupportedBuildError(
+            "This build of the app is not supported by its profile yet "
             f"(executable SHA-256 {exe_sha256}). Check for an updated profile."
         )
     return chain
@@ -70,14 +70,14 @@ def resolve(memory: ProcessMemory, base: Address, offsets: Sequence[int]) -> int
         if module_base is None:
             raise ProcessMemoryError(
                 f"{base.module} is not loaded in the app yet: "
-                "if this lasts, the profile may not fit this version of the app."
+                "if this lasts, the profile may not fit this build of the app."
             )
         address += module_base
     for offset in offsets:
         raw = memory.read(address, memory.pointer_size)
         if len(raw) < memory.pointer_size:
             raise MemoryReadError(
-                "The app’s memory could not be read: if this lasts, the profile may not fit this version of the app."
+                "The app’s memory could not be read: if this lasts, the profile may not fit this build of the app."
             ) from MemoryReadError(f"No pointer could be read at {address:X}")
         pointer = int.from_bytes(raw, "little")
         if pointer == 0:

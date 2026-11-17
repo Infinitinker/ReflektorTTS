@@ -23,7 +23,7 @@ body:
     id: app
     attributes:
       label: Game or app
-      description: Which one, and which edition (e.g. Steam, GOG, a disc).
+      description: Which one, and where did you get it (e.g. Steam, GOG, a disc)?
       placeholder: "Grand Theft Auto: San Andreas, Steam"
   - type: input
     id: windows

@@ -28,7 +28,7 @@ def read_stringlookup(data: bytes) -> dict[int, str]:
     try:
         magic, version, instance_count, instance_offset = struct.unpack_from("<4sIII", data, 0)
         if magic != MAGIC or version != VERSION:
-            raise StringLookupError("Not a stringlookup file of this game version.")
+            raise StringLookupError("Not a stringlookup file of this game build.")
         lines = {}
         for _, _, offset, _, _ in struct.iter_unpack(
             "<IIIIq", data[instance_offset : instance_offset + 24 * instance_count]

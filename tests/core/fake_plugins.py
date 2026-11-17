@@ -51,7 +51,7 @@ class RecordingSink:
 
 def create_source(settings: SourceSettings, app: RunningApp) -> FixedSource:
     if settings.settings.get("broken"):
-        raise RuntimeError("This version of the app is not supported")
+        raise RuntimeError("This build of the app is not supported")
     return FixedSource(settings.name, settings.settings["text"])
 
 

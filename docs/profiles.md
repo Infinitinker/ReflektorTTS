@@ -67,7 +67,7 @@ A game's text sits at different places in different builds of it (retail, patche
 "executables": [{ "name": "gta2.exe", "sha256": ["0000000000000000000000000000000000000000000000000000000000000000"] }]
 ```
 
-Start the app: the Status tab says this version is not supported yet (the interface calls a build a version) and shows its SHA-256, and the log has it too, to copy (Settings tab, **Open logs folder**, `reflektortts.log`). Put it in place of the zeros. If you have PowerShell at hand, `Get-FileHash gta2.exe` in the app's folder shows it as well; write it in lowercase.
+Start the app: the Status tab says this build is not supported yet and shows its SHA-256, and the log has it too, to copy (Settings tab, **Open logs folder**, `reflektortts.log`). Put it in place of the zeros. If you have PowerShell at hand, `Get-FileHash gta2.exe` in the app's folder shows it as well; write it in lowercase.
 
 ### 3. Find the text in memory
 
@@ -180,7 +180,7 @@ A profile is a JSON file saved as UTF-8 (with or without a byte order mark), as 
 Reads text from the app's memory through a pointer chain, written as in Cheat Engine. Fields are described in `src/reflektortts/sources/memory/settings.schema.json`:
 
 - `encoding`: how the app stores text: `utf-16le`, `utf-8`, `cp1250` or `cp1252`.
-- `pointers`: one entry per supported build of the app. Memory addresses differ between releases (e.g. retail, patched, Steam), so each chain names the SHA-256 of the executable it was found in (`exe_sha256`, one of the builds in `match`: a profile that lists its builds and has a chain for another is refused, since that chain would never be used), its base `address` (`"gta2.exe+272F40"`) and its `offsets` in hex. On a build with no matching entry, the user is told the app version is not supported yet.
+- `pointers`: one entry per supported build of the app. Memory addresses differ between builds (e.g. retail, patched, Steam), so each chain names the SHA-256 of the executable it was found in (`exe_sha256`, one of the builds in `match`: a profile that lists its builds and has a chain for another is refused, since that chain would never be used), its base `address` (`"gta2.exe+272F40"`) and its `offsets` in hex. On a build with no matching entry, the user is told the build is not supported yet.
 
 A pointer can outlive its text, e.g. in the app's menu, and then points at unrelated memory. Readings where under 90% of the characters could appear in dialogue (Latin letters with accents, Cyrillic, spaces, common punctuation) count as no text, so garbage is never read aloud.
 

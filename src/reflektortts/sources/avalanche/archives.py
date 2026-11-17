@@ -116,8 +116,8 @@ def read_tab(tab: Path) -> dict[int, ArchiveEntry]:
         (alignment, chunked) = struct.unpack_from("<II", data, 0)
         if alignment != ALIGNMENT:
             raise ArchiveError(
-                f"{tab.name} is not an archive table of the game version the profile was written for: "
-                "look for a profile for this version."
+                f"{tab.name} is not an archive table of the game build the profile was written for: "
+                "look for a profile for this build."
             ) from ArchiveError(f"{tab} starts with alignment {alignment:X}, not {ALIGNMENT:X}")
         position = 8
         chunks: dict[int, tuple[tuple[int, int], ...]] = {}

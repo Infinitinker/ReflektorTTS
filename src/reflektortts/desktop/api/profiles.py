@@ -9,7 +9,7 @@ ORIGINS = {"bundled": "Bundled", "custom": "Your own", "override": "Your own (re
 STATES = {
     "reading": "Reading",
     "not_running": "Not running",
-    "unsupported": "Unsupported version",
+    "unsupported": "Unsupported build",
     "not_set_up": "Not set up",
     "disabled": "Disabled",
     "not_used": "Not used",
@@ -162,7 +162,7 @@ def details_text(item: ProfileItem, language_name: Callable[[str], str]) -> str:
         ]
         lines.append("")
     for executable in item.executables:
-        builds = ", ".join(executable.sha256) if executable.sha256 else "any version"
+        builds = ", ".join(executable.sha256) if executable.sha256 else "any build"
         lines.append(f"{executable.name}: {builds}")
     for source in item.sources:
         stages = ", ".join(source.stages) if source.stages else "no stages"
