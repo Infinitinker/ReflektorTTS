@@ -148,7 +148,7 @@ Source code
 """
 
 
-def version_info(release: str, copyright: str) -> str:
+def version_info(release: str, notice: str) -> str:
     """The exe's Windows version resource. Windows names the app by its file description, e.g. in
     notifications; without one it shows the file name, reflektortts.exe."""
     numbers = version_numbers(release)
@@ -159,7 +159,7 @@ def version_info(release: str, copyright: str) -> str:
         "OriginalFilename": f"{EXE}.exe",
         "FileVersion": release,
         "ProductVersion": release,
-        "LegalCopyright": copyright,
+        "LegalCopyright": notice,
     }
     table = ", ".join(f"StringStruct({key!r}, {value!r})" for key, value in strings.items())
     return (
@@ -228,12 +228,12 @@ def write_hooks(folder: Path) -> Path:
     return folder
 
 
-def build_exe(release: str, copyright: str) -> Path:
+def build_exe(release: str, notice: str) -> Path:
     """Runs PyInstaller; returns the folder it built, named as the release (PyInstaller names it as
     the exe)."""
     BUILD.mkdir(parents=True, exist_ok=True)
     version_file = BUILD / "version.txt"
-    version_file.write_text(version_info(release, copyright), "utf-8")
+    version_file.write_text(version_info(release, notice), "utf-8")
     hooks = write_hooks(BUILD / "hooks")
     arguments = [
         str(ENTRY),
@@ -275,13 +275,13 @@ def remove_unused(folder: Path) -> None:
                 path.unlink()
 
 
-def build_installer(compiler: Path, folder: Path, release: str, copyright: str, name: str) -> Path:
+def build_installer(compiler: Path, folder: Path, release: str, notice: str, name: str) -> Path:
     """Compiles tools/installer.iss into build/release/<name>.exe, installing folder."""
     numbers = ".".join(str(number) for number in version_numbers(release))
     defines = {
         "AppVersion": release,
         "NumericVersion": numbers,
-        "Copyright": copyright,
+        "Copyright": notice,
         "SourceDir": folder.resolve(),
         "OutputDir": BUILD.resolve(),
         "IconFile": ICON.resolve(),
@@ -318,7 +318,7 @@ def main() -> None:
     source = source_address()
     commit = source_commit(draft=draft)
     compiler = iscc()
-    copyright = copyright_line()
+    notice = copyright_line()
     third_party = notices("reflektortts", draft=draft)
     if not draft and not is_current(third_party):
         raise SystemExit(f"{NOTICES} is out of date: run python tools/notices.py, then commit it.")
@@ -330,7 +330,7 @@ def main() -> None:
     runtime_folder = runtime_source()
     try:
         check_versions(source_versions(runtime_folder), None)  # Before the long build, what is missing at least.
-        folder = build_exe(release, copyright)
+        folder = build_exe(release, notice)
         remove_unused(folder)
         runtime = install_runtime(folder / "_internal", runtime_folder)
     except RuntimeSourceError as error:
@@ -341,12 +341,12 @@ def main() -> None:
     (folder / SHIPPED_AS).write_text(third_party, "utf-8", newline="\r\n")
     for name in ("LICENSE", "COPYRIGHT"):
         (folder / f"{name}.txt").write_text(Path(name).read_text("utf-8"), "utf-8", newline="\r\n")
-    readme = README.format(version=release, source=source, copyright=copyright, commit=commit, sources=sources)
+    readme = README.format(version=release, source=source, copyright=notice, commit=commit, sources=sources)
     (folder / "README.txt").write_text(readme, "utf-8", newline="\r\n")
 
     archive = BUILD / f"{NAME}-{release}-windows-x64{mark}"
     shutil.make_archive(str(archive), "zip", root_dir=folder.parent, base_dir=NAME)
-    installer = build_installer(compiler, folder, release, copyright, f"{NAME}-{release}-windows-x64-setup{mark}")
+    installer = build_installer(compiler, folder, release, notice, f"{NAME}-{release}-windows-x64-setup{mark}")
     sources_archive = BUILD / f"{NAME}-{release}-sources{mark}.zip"
     write_sources(sources_archive, NAME, release, commit, packages)
     print(f"Built {installer}, {archive}.zip and {sources_archive}")

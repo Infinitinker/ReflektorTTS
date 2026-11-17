@@ -56,7 +56,7 @@ def serve(port: int, password: str, media: Path) -> None:
             self.end_headers()
             self.wfile.write(body)
 
-        def log_message(self, format: str, *args: object) -> None:
+        def log_message(self, format: str, *args: object) -> None:  # noqa: A002 - BaseHTTPRequestHandler.log_message's signature
             """Quiet: ReflektorTTS asks five times a second."""
 
     ThreadingHTTPServer(("127.0.0.1", port), Handler).serve_forever()

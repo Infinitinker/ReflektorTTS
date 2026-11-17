@@ -157,7 +157,7 @@ async def _check_lists(session: aiohttp.ClientSession, report: Report) -> None:
         languages = (await answer.json())["languages"]
     report.seen["profiles"] = sorted(profiles)
     report.seen["languages"] = len(languages)
-    broken = [id for id, profile in profiles.items() if profile["state"] == "broken"]
+    broken = [profile_id for profile_id, profile in profiles.items() if profile["state"] == "broken"]
     assert not broken, f"Broken bundled profiles: {', '.join(broken)}"
     assert profiles.get(PROFILE, {}).get("state") == "not_set_up", f"{PROFILE} is not waiting for its integration"
     assert any(language["code"] == "en" for language in languages), "English is not among the languages"

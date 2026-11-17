@@ -223,8 +223,8 @@ def _fenced(text: str) -> str:
     return f"{fence}text\n{text}\n{fence}"
 
 
-def _section(name: str, license: str, texts: list[str], about: str = "", source: str = "") -> str:
-    lines = [f"### {name} ({license})"]
+def _section(name: str, license_name: str, texts: list[str], about: str = "", source: str = "") -> str:
+    lines = [f"### {name} ({license_name})"]
     lines += [line for line in (about, f"Source: {source}" if source else "") if line]
     return "\n\n".join(lines + [_fenced(text) for text in texts])
 

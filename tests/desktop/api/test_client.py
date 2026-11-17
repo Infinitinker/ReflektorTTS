@@ -87,7 +87,7 @@ def test_another_program_on_the_port_is_not_reflektortts(answer: bytes) -> None:
             self.end_headers()
             self.wfile.write(answer)
 
-        def log_message(self, format: str, *args: object) -> None:
+        def log_message(self, format: str, *args: object) -> None:  # noqa: A002 - BaseHTTPRequestHandler.log_message's signature
             pass
 
     with http.server.HTTPServer(("127.0.0.1", 0), Other) as other:
