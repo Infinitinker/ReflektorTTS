@@ -23,8 +23,8 @@ enum class SettingsPanelPlace {
 inline constexpr float kSettingsPanelWidth = 420.0f;
 
 // The settings panel's contents, in the current ImGui window: a header with the connection state,
-// then, while connected, the app and the Input, Processing and Output boxes (and in the overlay,
-// the Last line box), or why the profile's settings cannot be shown; then the last error with a
+// then, while connected, the app and the Input, Processing and Output group boxes (and in the
+// overlay, the Last line group box), or why the profile's settings cannot be shown; then the last error with a
 // button to dismiss it.
 void draw_settings_panel(const CoreState& state, SettingsPanelPlace place);
 

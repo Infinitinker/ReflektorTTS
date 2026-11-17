@@ -25,7 +25,7 @@ PAUSE_LABELS = ("Pause reading", "Resume reading")
 """The pause button's labels; it is as wide as the longer, so the buttons after it never move."""
 HEADER_ICON_SIZE = 48
 DETAILS = ("Voice", "Languages", "App sound")
-"""The lines under what ReflektorTTS is doing, in its Now box."""
+"""The lines under what ReflektorTTS is doing, in its Now group box."""
 NOW_PADDING = 12
 HINT_LINES = 2
 """The line under the status always takes this many lines, so a long message never moves the details."""

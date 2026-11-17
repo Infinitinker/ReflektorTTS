@@ -1,8 +1,8 @@
-// The settings panel's Processing box: each stage of the profile, grouped by source, with a tick
+// The settings panel's Processing group box: each stage of the profile, grouped by source, with a tick
 // for the text shown and one for speech, and a few words on what it does, or why it does nothing
 // with the chosen languages, or that reading needs it while it is off.
 
-#include "processing_section.h"
+#include "processing_group_box.h"
 
 #include <imgui.h>
 
@@ -17,7 +17,7 @@
 namespace reflektortts {
 namespace {
 
-// The tick columns at the right of the Processing box: one for the text shown, one for speech.
+// The tick columns at the right of the Processing group box: one for the text shown, one for speech.
 // Each is as wide as its heading, which sits on the box's title line.
 constexpr const char* kTextHeading = "Text";
 constexpr const char* kSpeechHeading = "Speech";
@@ -107,7 +107,7 @@ void draw_stage(const StageOption& stage) {
 }  // namespace
 
 void draw_processing(const ProfileSettings& settings) {
-    begin_box("Processing");
+    begin_group_box("Processing");
     draw_tick_headings();
     // Source names matter only when an app has more than one source.
     bool headings = settings.sources.size() > 1;
@@ -126,7 +126,7 @@ void draw_processing(const ProfileSettings& settings) {
         }
         ImGui::EndDisabled();
     }
-    end_box();
+    end_group_box();
 }
 
 }  // namespace reflektortts

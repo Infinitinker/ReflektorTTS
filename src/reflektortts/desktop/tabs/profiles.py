@@ -33,7 +33,7 @@ from reflektortts.desktop.widgets.tables import (
     flat_treeview_style,
     row_image_size,
 )
-from reflektortts.desktop.widgets.theme import BUSY, DIM, GOOD, group_background, heading_font
+from reflektortts.desktop.widgets.theme import BUSY, DIM, GOOD, group_box_background, heading_font
 
 DETAILS_LINES = 6
 RATING = "Rating"
@@ -93,7 +93,7 @@ class ProfilesTab:
         self._items: dict[str, ProfileItem] = {}
         self._integrations: list[IntegrationItem] = []
         self.frame.columnconfigure(0, weight=1)
-        # The list and the box under it share the height 60/40 as the window is resized.
+        # The list and the group box under it share the height 60/40 as the window is resized.
         self.frame.rowconfigure(0, weight=3, uniform="split")
         self.frame.rowconfigure(2, weight=2, uniform="split")
         self._build_table()
@@ -138,23 +138,23 @@ class ProfilesTab:
         self._subtitle = ttk.Label(header, text="", foreground=DIM)
         self._subtitle.grid(row=1, column=0, sticky="w")
 
-        group = ttk.LabelFrame(self.frame, text="Details", padding=(8, 2, 2, 4))
-        group.grid(row=2, column=0, sticky="nsew")
-        group.columnconfigure(0, weight=1)
-        group.rowconfigure(0, weight=1)
+        group_box = ttk.LabelFrame(self.frame, text="Details", padding=(8, 2, 2, 4))
+        group_box.grid(row=2, column=0, sticky="nsew")
+        group_box.columnconfigure(0, weight=1)
+        group_box.rowconfigure(0, weight=1)
         self._details = tk.Text(
-            group,
+            group_box,
             height=DETAILS_LINES,
             wrap="word",
             font="TkDefaultFont",
-            background=group_background(),
+            background=group_box_background(),
             relief="flat",
             borderwidth=0,
             highlightthickness=0,
             state="disabled",
         )
         self._details.grid(row=0, column=0, sticky="nsew")
-        details_scroll = ttk.Scrollbar(group, orient="vertical", command=self._details.yview)
+        details_scroll = ttk.Scrollbar(group_box, orient="vertical", command=self._details.yview)
         self._details.configure(yscrollcommand=details_scroll.set)
         details_scroll.grid(row=0, column=1, sticky="ns")
 

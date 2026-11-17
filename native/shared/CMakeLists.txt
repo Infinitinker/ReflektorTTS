@@ -6,7 +6,7 @@ add_library(reflektortts-shared STATIC
     api_client.cpp
     widgets.cpp
     text_fit.cpp
-    processing_section.cpp
+    processing_group_box.cpp
     settings_panel.cpp)
 target_include_directories(reflektortts-shared PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(reflektortts-shared PUBLIC imgui nlohmann_json::nlohmann_json PRIVATE reflektortts-warnings)

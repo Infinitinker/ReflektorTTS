@@ -1,4 +1,4 @@
-// The settings panel's contents: the header, the Input, Output and Last line boxes, and the last
+// The settings panel's contents: the header, the Input, Output and Last line group boxes, and the last
 // error; in the sidebar, without what only makes sense over the app (pausing, stopping the
 // line, the last line).
 
@@ -13,7 +13,7 @@
 #include <string>
 
 #include "api_client.h"
-#include "processing_section.h"
+#include "processing_group_box.h"
 #include "text_fit.h"
 #include "widgets.h"
 
@@ -184,7 +184,7 @@ void draw_ducking(const ProfileSettings& settings) {
 
 // Where text comes from: the app's language and its sources, each of which can be switched off.
 void draw_input(const CoreState& state) {
-    begin_box("Input");
+    begin_group_box("Input");
     draw_language_combo("Language", state, state.settings.input_language, request_input_language);
     for (const SourceStages& source : state.settings.sources) {
         bool enabled = source.enabled;
@@ -194,7 +194,7 @@ void draw_input(const CoreState& state) {
         ImGui::SameLine();
         disabled_text(source.type);
     }
-    end_box();
+    end_group_box();
 }
 
 void draw_subtitle_settings(const ProfileSettings& settings) {
@@ -224,7 +224,7 @@ void draw_reading_buttons(const CoreState& state) {
 
 // Where text goes: the language it is prepared in, how it is spoken and how it is shown.
 void draw_output(const CoreState& state, SettingsPanelPlace place) {
-    begin_box("Output");
+    begin_group_box("Output");
     draw_language_combo("Language", state, state.settings.output_language, request_output_language);
     begin_section("Speech");
     draw_voice_combo(state);
@@ -237,17 +237,17 @@ void draw_output(const CoreState& state, SettingsPanelPlace place) {
     begin_section("Subtitles");
     draw_subtitle_settings(state.settings);
     end_section();
-    end_box();
+    end_group_box();
 }
 
 void draw_last_line(const CoreState& state) {
-    begin_box("Last line");
+    begin_group_box("Last line");
     if (state.last_line.empty()) {
         disabled_text("-");
     } else {
         clamped_wrapped_text(state.last_line, kMaxLastLineRows);
     }
-    end_box();
+    end_group_box();
 }
 
 void draw_error(const CoreState& state) {

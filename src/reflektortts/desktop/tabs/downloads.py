@@ -12,7 +12,7 @@ from tkinter import ttk
 from reflektortts.desktop.api.catalog import DownloadItem, DownloadProgress, size_text, state_text, summary_text
 from reflektortts.desktop.widgets.status_bar import StatusBar
 from reflektortts.desktop.widgets.tables import button_width, fit_columns
-from reflektortts.desktop.widgets.theme import BUSY, DIM, GOOD, group_background, heading_font
+from reflektortts.desktop.widgets.theme import BUSY, DIM, GOOD, group_box_background, heading_font
 
 LICENSE_LINES = 6
 NO_LICENSE = "The license is not published with this list. Open its page to read about it."
@@ -48,7 +48,7 @@ class DownloadsTab:
         self._languages_text = languages_text
         self._items: dict[str, DownloadItem] = {}
         self.frame.columnconfigure(0, weight=1)
-        # The list and the box under it share the height 60/40 as the window is resized.
+        # The list and the group box under it share the height 60/40 as the window is resized.
         self.frame.rowconfigure(0, weight=3, uniform="split")
         self.frame.rowconfigure(2, weight=2, uniform="split")
         self._build_table()
@@ -82,23 +82,23 @@ class DownloadsTab:
         self._subtitle = ttk.Label(header, text="", foreground=DIM)
         self._subtitle.grid(row=1, column=0, sticky="w")
 
-        group = ttk.LabelFrame(self.frame, text="License", padding=(8, 2, 2, 4))
-        group.grid(row=2, column=0, sticky="nsew")
-        group.columnconfigure(0, weight=1)
-        group.rowconfigure(0, weight=1)
+        group_box = ttk.LabelFrame(self.frame, text="License", padding=(8, 2, 2, 4))
+        group_box.grid(row=2, column=0, sticky="nsew")
+        group_box.columnconfigure(0, weight=1)
+        group_box.rowconfigure(0, weight=1)
         self._license = tk.Text(
-            group,
+            group_box,
             height=LICENSE_LINES,
             wrap="word",
             font="TkDefaultFont",
-            background=group_background(),
+            background=group_box_background(),
             relief="flat",
             borderwidth=0,
             highlightthickness=0,
             state="disabled",
         )
         self._license.grid(row=0, column=0, sticky="nsew")
-        license_scroll = ttk.Scrollbar(group, orient="vertical", command=self._license.yview)
+        license_scroll = ttk.Scrollbar(group_box, orient="vertical", command=self._license.yview)
         self._license.configure(yscrollcommand=license_scroll.set)
         license_scroll.grid(row=0, column=1, sticky="ns")
 

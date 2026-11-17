@@ -101,7 +101,7 @@ Any language can be chosen as yours. Without a voice for it, lines are only tran
 
 ## Translation
 
-Set the app's language in the settings panel's Input section and yours in Output; when they differ, each line is translated before it is spoken and shown. To hear the original instead, untick `translate` in the settings panel's Processing section.
+Set the app's language in the settings panel's Input group box and yours in Output; when they differ, each line is translated before it is spoken and shown. To hear the original instead, untick `translate` in the settings panel's Processing group box.
 
 Translation uses the models of [Argos Translate](https://github.com/argosopentech/argos-translate), one per pair of languages, downloaded in the Translations tab: English to and from about 50 languages, and Spanish to and from Portuguese. Two other languages can't be translated between yet, such as German to Polish. They run offline on the CPU, at about 0.1 s per line. The English–Polish model (about 80 MB), for example, is derived from an [OPUS-MT](https://github.com/Helsinki-NLP/Opus-MT) model by Jörg Tiedemann and Santhosh Thottingal and licensed CC-BY 4.0.
 
@@ -111,11 +111,11 @@ A profile's glossary helps the translation along: it keeps names that are also w
 
 ## The app's sound
 
-While a line is spoken, ReflektorTTS lowers the app's sound to 30% of its own volume, like a *lektor* speaking over the original, and brings it back half a second after the voice stops. The settings panel's Output section switches this off or sets the level. Only the app's own slider in the Windows volume mixer changes; other apps keep theirs.
+While a line is spoken, ReflektorTTS lowers the app's sound to 30% of its own volume, like a *lektor* speaking over the original, and brings it back half a second after the voice stops. The settings panel's Output group box switches this off or sets the level. Only the app's own slider in the Windows volume mixer changes; other apps keep theirs.
 
 ## Subtitles
 
-In a game with the overlay, ReflektorTTS can also show each line as a subtitle over the game, for example the translation while the original plays. Switch them on under Subtitles in the settings panel's Output section, where you also set their size and position. They sit at the top by default, so the game's own text, usually at the bottom, stays visible.
+In a game with the overlay, ReflektorTTS can also show each line as a subtitle over the game, for example the translation while the original plays. Switch them on under Subtitles in the settings panel's Output group box, where you also set their size and position. They sit at the top by default, so the game's own text, usually at the bottom, stays visible.
 
 ## Profiles
 
