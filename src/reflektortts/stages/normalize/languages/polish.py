@@ -59,6 +59,18 @@ ORDINAL_TENS = (
     *("", "", "dwudziestego", "trzydziestego", "czterdziestego"),
     *("pięćdziesiątego", "sześćdziesiątego", "siedemdziesiątego", "osiemdziesiątego", "dziewięćdziesiątego"),
 )
+FEW_UNITS = range(2, 5)
+"""The last digits that take a noun's few form, "dwa koty", except in FEW_TEENS."""
+FEW_TEENS = range(12, 15)
+"""The last two digits that take the many form though they end in FEW_UNITS: "dwanaście kotów"."""
+YEAR_CENTURIES = {
+    20: ("dwutysięcznego", "dwa tysiące"),
+    19: ("tysiąc dziewięćsetnego", "tysiąc dziewięćset"),
+}
+"""The centuries whose years are read as ordinals: the year that starts it, and the words before the
+others' ordinal."""
+ZERO_MINUTES = range(1, 10)
+"""The minutes read after a "zero": "dziewiąta zero pięć"."""
 # Hours are feminine ordinals: "czternasta trzydzieści".
 HOURS = (
     *("zero", "pierwsza", "druga", "trzecia", "czwarta", "piąta", "szósta", "siódma", "ósma", "dziewiąta"),
@@ -146,32 +158,28 @@ def _hour_in_case(match: re.Match[str]) -> str:
 def form(value: int, forms: Forms) -> str:
     if value == 1:
         return forms[0]
-    if 2 <= value % 10 <= 4 and not 12 <= value % 100 <= 14:
+    if value % 10 in FEW_UNITS and value % 100 not in FEW_TEENS:
         return forms[1]
     return forms[2]
 
 
 def ordinal_genitive(value: int) -> str:
     """1 to 99: "dwunastego", "dwudziestego pierwszego"."""
-    if value < 10:
-        return ORDINAL_UNITS[value]
-    if value < 20:
-        return ORDINAL_TEENS[value - 10]
     tens, units = divmod(value, 10)
+    if tens == 0:
+        return ORDINAL_UNITS[units]
+    if tens == 1:
+        return ORDINAL_TEENS[units]
     return ORDINAL_TENS[tens] + (f" {ORDINAL_UNITS[units]}" if units else "")
 
 
 def year_genitive(year: int) -> str:
     """Years are ordinals too: "dwa tysiące dwudziestego czwartego"; others read as numbers."""
-    if year == 2000:
-        return "dwutysięcznego"
-    if 2001 <= year <= 2099:
-        return f"dwa tysiące {ordinal_genitive(year - 2000)}"
-    if year == 1900:
-        return "tysiąc dziewięćsetnego"
-    if 1901 <= year <= 1999:
-        return f"tysiąc dziewięćset {ordinal_genitive(year - 1900)}"
-    return cardinal(year)
+    century, rest = divmod(year, 100)
+    if century not in YEAR_CENTURIES:
+        return cardinal(year)
+    first, before = YEAR_CENTURIES[century]
+    return f"{before} {ordinal_genitive(rest)}" if rest else first
 
 
 def fraction_words(fraction: str) -> str:
@@ -191,7 +199,7 @@ class PolishWords:
     def time(self, hour: int, minute: int) -> str:
         if minute == 0:
             return HOURS[hour]
-        return f"{HOURS[hour]} {'zero ' if minute < 10 else ''}{cardinal(minute)}"
+        return f"{HOURS[hour]} {'zero ' if minute in ZERO_MINUTES else ''}{cardinal(minute)}"
 
     def unit(self, unit: str, number: Number) -> str:
         one, few, many, of_fraction = UNITS[unit]

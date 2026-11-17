@@ -93,7 +93,8 @@ def overlay_folder(path: PurePosixPath) -> str | None:
     outside src/ (the injector)."""
     if path.parts[:2] != ("overlay", "src"):
         return None
-    return path.parts[2] if len(path.parts) > 3 else ""
+    folder, *rest = path.parts[2:]
+    return folder if rest else ""
 
 
 def judge(source: PurePosixPath, include: str, header: PurePosixPath) -> str | None:

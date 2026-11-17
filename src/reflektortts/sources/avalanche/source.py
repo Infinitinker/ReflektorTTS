@@ -10,6 +10,7 @@ from reflektortts.sources.avalanche.line_texts import LineTexts
 logger = logging.getLogger(__name__)
 
 NO_LINE = 0
+LINE_ID_BYTES = 4
 
 
 class AvalancheSource:
@@ -48,8 +49,8 @@ class AvalancheSource:
         address = resolve(self._memory, self._chain.base, self._chain.offsets)
         if address is None:
             return NO_LINE
-        raw = self._memory.read(address, 4)
-        if len(raw) < 4:
+        raw = self._memory.read(address, LINE_ID_BYTES)
+        if len(raw) < LINE_ID_BYTES:
             raise MemoryReadError(
                 "The subtitle could not be read from the game: if this lasts, the profile may not fit this build of it."
             ) from MemoryReadError(f"The shown line’s ID could not be read at {address:X}")

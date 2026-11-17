@@ -165,6 +165,10 @@ def _digest(file: tuple[str, dict[str, Any]]) -> str:
     return str(file[1].get("md5_digest", ""))
 
 
+SAVED_DETAIL = 2
+"""A saved detail's length: its checksum and its value."""
+
+
 def _saved_details(path: Path) -> dict[str, list[str]]:
     """The details read before, as checksum and value by voice; those not in that form are left
     out, to be read again."""
@@ -174,7 +178,7 @@ def _saved_details(path: Path) -> dict[str, list[str]]:
         return {}
     if not isinstance(saved, dict):
         return {}
-    return {key: value for key, value in saved.items() if isinstance(value, list) and len(value) == 2}
+    return {key: value for key, value in saved.items() if isinstance(value, list) and len(value) == SAVED_DETAIL}
 
 
 def _card(data: bytes) -> str:

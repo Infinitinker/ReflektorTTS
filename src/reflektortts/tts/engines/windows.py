@@ -34,10 +34,14 @@ def find_voice(name: str, voices: "Iterable[VoiceInformation]") -> "VoiceInforma
     )
 
 
+SAMPLE_BYTES = 2
+"""Windows' voices speak in 16-bit samples."""
+
+
 def wav_to_chunk(wav_bytes: bytes) -> AudioChunk:
     """Converts a 16-bit PCM WAV file into a mono AudioChunk."""
     with wave.open(io.BytesIO(wav_bytes)) as wav:
-        if wav.getsampwidth() != 2:
+        if wav.getsampwidth() != SAMPLE_BYTES:
             raise ValueError(f"Expected 16-bit audio from Windows, got {wav.getsampwidth() * 8}-bit")
         channels = wav.getnchannels()
         samples = np.frombuffer(wav.readframes(wav.getnframes()), dtype="<i2")

@@ -131,13 +131,17 @@ def shipped_distributions(root: str) -> list[Distribution]:
     return sorted(found.values(), key=lambda package: canonicalize_name(package.metadata["Name"]))
 
 
+MAX_LICENSE_NAME = 100
+"""A License field longer than this is the license's text, not its name."""
+
+
 def license_name(package: Distribution) -> str:
     """The license as the package's metadata names it."""
     metadata = package.metadata
     if expression := metadata.get("License-Expression"):
         return str(expression)
     license_field = metadata.get("License") or ""
-    if license_field and "\n" not in license_field and len(license_field) <= 100:
+    if license_field and "\n" not in license_field and len(license_field) <= MAX_LICENSE_NAME:
         return str(license_field)
     classifiers = [
         classifier.split(" :: ")[-1]

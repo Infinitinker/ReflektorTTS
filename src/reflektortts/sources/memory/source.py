@@ -8,6 +8,8 @@ from reflektortts.process_memory.memory import MemoryReadError, ProcessMemory
 from reflektortts.process_memory.pointer import PointerChain, resolve
 
 MAX_CHARS = 400
+DIALOGUE_CHARACTERS = (range(0x20, 0x250), range(0x400, 0x500), range(0x2010, 0x2070))
+"""Latin letters (with Polish and other accents), Cyrillic, spaces and common punctuation."""
 
 _CONTROL = re.compile("[\x00-\x1f�]+")
 
@@ -38,9 +40,9 @@ def clean(text: str) -> str:
 
 
 def can_appear_in_dialogue(character: str) -> bool:
-    """Latin letters (with Polish and other accents), Cyrillic, spaces and common punctuation."""
+    """Whether it is one of DIALOGUE_CHARACTERS."""
     code = ord(character)
-    return 0x20 <= code < 0x250 or 0x400 <= code < 0x500 or 0x2010 <= code < 0x2070
+    return any(code in characters for characters in DIALOGUE_CHARACTERS)
 
 
 def looks_like_text(text: str) -> bool:

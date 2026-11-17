@@ -12,6 +12,7 @@ import tkinter as tk
 import webbrowser
 from collections.abc import Callable
 from dataclasses import replace
+from http import HTTPStatus
 from pathlib import Path
 from tkinter import filedialog, messagebox
 from typing import Any
@@ -337,7 +338,7 @@ class Application:
                 request_json("POST", "/profiles", body)
             except ApiClientError as error:
                 message = str(error)
-                if error.status == 409:
+                if error.status == HTTPStatus.CONFLICT:
                     self._later(lambda: self._confirm_replace(message, path))
                 else:
                     self._later(lambda: self._show_error(error_text(f"{Path(path).name} was not imported", message)))

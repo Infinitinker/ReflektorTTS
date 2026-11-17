@@ -7,6 +7,7 @@ import urllib.error
 import urllib.request
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
+from http import HTTPStatus
 from typing import Any
 
 from reflektortts.sources.vlc.errors import VlcError
@@ -91,7 +92,7 @@ class VlcClient:
 
 
 def _refused(code: int, port: int) -> VlcError:
-    if code == 401:
+    if code == HTTPStatus.UNAUTHORIZED:
         return VlcError("VLC did not accept the web interface password: close VLC and start it again.")
     if code in (403, 404):
         # VLC 3 turns its web interface off, answering 403 and 404, if it started without a password.

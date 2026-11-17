@@ -14,6 +14,7 @@ WEB_INTERFACES = frozenset({"http", "luahttp"})
 INTERFACE_LISTS = ("extraintf", "control", "intf")
 """The settings that name the interfaces VLC starts: any of them may hold the web interface."""
 DEFAULT_PORT = 8080
+PORTS = range(1, 65536)
 REACHABLE_HOSTS = frozenset({"", "0.0.0.0", "127.0.0.1", "localhost"})
 """Values of http-host with which the web interface answers on 127.0.0.1 (empty: on every
 network interface)."""
@@ -49,7 +50,7 @@ def _port(value: bytes | None) -> int:
         port = int((value or b"").decode("ascii"), 0)
     except ValueError:
         return DEFAULT_PORT
-    return port if 1 <= port <= 65535 else DEFAULT_PORT
+    return port if port in PORTS else DEFAULT_PORT
 
 
 class SettingsFile:

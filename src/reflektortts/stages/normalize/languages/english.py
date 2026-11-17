@@ -13,6 +13,11 @@ CURRENCIES: dict[str, tuple[tuple[str, str], tuple[str, str] | None]] = {
     "PLN": (("zloty", "zlotys"), ("grosz", "groszy")),
 }
 
+O_CLOCK_HOURS = range(13)
+"""The hours read as "ten o'clock" on the hour; the others as "fourteen hundred"."""
+OH_MINUTES = range(1, 10)
+"""The minutes read after an "oh": "nine oh five"."""
+
 UNITS: dict[str, tuple[str, str]] = {
     "km": ("kilometer", "kilometers"),
     "m": ("meter", "meters"),
@@ -70,8 +75,8 @@ class EnglishWords:
     def time(self, hour: int, minute: int) -> str:
         """24-hour times as said aloud: "fourteen thirty", "nine oh five", "ten o'clock"."""
         if minute == 0:
-            return f"{cardinal(hour)} o'clock" if hour <= 12 else f"{cardinal(hour)} hundred"
-        return f"{cardinal(hour)} {'oh ' if minute < 10 else ''}{cardinal(minute)}"
+            return f"{cardinal(hour)} o'clock" if hour in O_CLOCK_HOURS else f"{cardinal(hour)} hundred"
+        return f"{cardinal(hour)} {'oh ' if minute in OH_MINUTES else ''}{cardinal(minute)}"
 
     def unit(self, unit: str, number: Number) -> str:
         one, many = UNITS[unit]

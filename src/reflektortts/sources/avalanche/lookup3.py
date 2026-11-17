@@ -1,6 +1,8 @@
 """Bob Jenkins' lookup3 hashlittle (public domain), which Avalanche's archives name files by."""
 
 MASK = 0xFFFFFFFF
+BLOCK = 12
+"""The bytes mixed in at a time, as three 32-bit words."""
 
 
 def _rotate(value: int, bits: int) -> int:
@@ -11,7 +13,7 @@ def hashlittle(data: bytes, seed: int = 0) -> int:
     length = len(data)
     a = b = c = (0xDEADBEEF + length + seed) & MASK
     position = 0
-    while length > 12:
+    while length > BLOCK:
         a = (a + int.from_bytes(data[position : position + 4], "little")) & MASK
         b = (b + int.from_bytes(data[position + 4 : position + 8], "little")) & MASK
         c = (c + int.from_bytes(data[position + 8 : position + 12], "little")) & MASK

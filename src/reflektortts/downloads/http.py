@@ -6,6 +6,7 @@ import urllib.error
 import urllib.request
 from collections.abc import Callable, Iterable
 from concurrent.futures import ThreadPoolExecutor
+from http import HTTPStatus
 from pathlib import Path
 
 from reflektortts.downloads.source import DownloadError, Progress
@@ -34,7 +35,7 @@ def fetch(url: str) -> bytes:
             data: bytes = response.read()
             return data
     except urllib.error.HTTPError as error:
-        if error.code == 404:
+        if error.code == HTTPStatus.NOT_FOUND:
             raise NotFoundError(f"{url} was not found: it may have moved. Try again later.") from error
         raise DownloadError(f"Could not fetch {url}: the server answered {error.code} {error.reason}.") from error
     except (urllib.error.URLError, OSError) as error:
@@ -67,7 +68,7 @@ def download(url: str, destination: Path, progress: Progress) -> None:
         response = urllib.request.urlopen(_request(url), timeout=TIMEOUT)
     except urllib.error.HTTPError as error:
         logger.warning("Could not download %s: %s", url, error)
-        if error.code == 404:
+        if error.code == HTTPStatus.NOT_FOUND:
             raise NotFoundError(f"{url} was not found: it may have moved. Try again later.") from error
         raise DownloadError(
             f"Could not download {url}: the server answered {error.code} {error.reason}. Try again later."
