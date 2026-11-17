@@ -15,7 +15,7 @@ INTERFACE_LISTS = ("extraintf", "control", "intf")
 """The settings that name the interfaces VLC starts: any of them may hold the web interface."""
 DEFAULT_PORT = 8080
 PORTS = range(1, 65536)
-REACHABLE_HOSTS = frozenset({"", "0.0.0.0", "127.0.0.1", "localhost"})
+REACHABLE_HOSTS = frozenset({"", "0.0.0.0", "127.0.0.1", "localhost"})  # noqa: S104 - read from VLC's settings
 """Values of http-host with which the web interface answers on 127.0.0.1 (empty: on every
 network interface)."""
 

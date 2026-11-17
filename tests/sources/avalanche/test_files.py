@@ -33,6 +33,15 @@ def test_a_table_of_another_kind_is_an_error(tmp_path: Path) -> None:
         Archive(tmp_path / "game0.tab")
 
 
+def read_data(tab: Path) -> bytes:
+    """data.bin from the archive whose table is tab."""
+    archive = Archive(tab)
+    try:
+        return archive.read(archive.entries[hashlittle(b"data.bin")])
+    finally:
+        archive.close()
+
+
 @pytest.mark.parametrize("damage", ["no arc", "short arc", "short tab"])
 def test_a_damaged_archive_says_what_to_do_and_logs_why(tmp_path: Path, damage: str) -> None:
     tab = tmp_path / "game0.tab"
@@ -46,11 +55,7 @@ def test_a_damaged_archive_says_what_to_do_and_logs_why(tmp_path: Path, damage: 
         tab.write_bytes(tab.read_bytes()[:6])
 
     with pytest.raises(ArchiveError) as raised:
-        archive = Archive(tab)
-        try:
-            archive.read(archive.entries[hashlittle(b"data.bin")])
-        finally:
-            archive.close()
+        read_data(tab)
 
     assert str(raised.value).endswith(
         "could not be read: check the game’s files in Steam or GOG Galaxy, then start the game again."

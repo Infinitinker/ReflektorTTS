@@ -1,7 +1,6 @@
 """Lists of downloads, kept on disk so they also show without an internet connection."""
 
 import logging
-import os
 import tempfile
 from collections.abc import Callable
 from pathlib import Path
@@ -31,11 +30,10 @@ def save(path: Path, data: bytes) -> None:
     """Writes through a temporary file of its own, so a crash never leaves a half-written list and
     two writers never write into one file."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    file = tempfile.NamedTemporaryFile(dir=path.parent, prefix=f"{path.stem}.", suffix=".tmp", delete=False)
-    try:
-        with file:
-            file.write(data)
-        os.replace(file.name, path)
-    except BaseException:
-        Path(file.name).unlink(missing_ok=True)
-        raise
+    # Deleted on leaving, unless it has replaced the list by then.
+    with tempfile.NamedTemporaryFile(
+        dir=path.parent, prefix=f"{path.stem}.", suffix=".tmp", delete_on_close=False
+    ) as file:
+        file.write(data)
+        file.close()
+        Path(file.name).replace(path)

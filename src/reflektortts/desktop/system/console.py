@@ -7,6 +7,7 @@ import ctypes
 import sys
 from collections.abc import Iterator
 from contextlib import contextmanager
+from pathlib import Path
 
 ATTACH_PARENT_PROCESS = 0xFFFFFFFF
 """AttachConsole's process ID for the console of the process that started this one."""
@@ -26,7 +27,7 @@ def printing_to_parent_terminal() -> Iterator[None]:
         return
     stdout, stderr = sys.stdout, sys.stderr
     try:
-        with open("CONOUT$", "w", encoding="utf-8") as terminal:
+        with Path("CONOUT$").open("w", encoding="utf-8") as terminal:
             sys.stdout = sys.stderr = terminal
             try:
                 yield

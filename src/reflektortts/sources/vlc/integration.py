@@ -39,7 +39,7 @@ LOCAL_HOSTS = frozenset({LOOPBACK, "localhost"})
 """Values of http-host with which the web interface answers only on this computer."""
 INTERFACES = "extraintf"
 HOST = "http-host"
-PASSWORD = "http-password"
+PASSWORD = "http-password"  # noqa: S105 - the name of VLC's setting
 
 CLOSE_VLC = "Close VLC first, then try again: VLC writes back its own settings when it closes."
 TURN_OFF_IN_VLC = "Tools > Preferences, Show settings: All, then Interface > Main interfaces: clear Web"
@@ -198,7 +198,7 @@ class VlcIntegration:
         try:
             temporary.write_bytes(rc.to_bytes())
             shutil.copymode(target, temporary)
-            os.replace(temporary, target)
+            temporary.replace(target)
         except OSError as error:
             with contextlib.suppress(OSError):
                 temporary.unlink(missing_ok=True)

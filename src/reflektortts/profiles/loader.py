@@ -268,15 +268,22 @@ def _check_builds(
                 )
 
 
+def _strings(builds: Iterable[object]) -> tuple[str, ...]:
+    """The builds a plugin's builds hook returned, which must be strings."""
+    returned = tuple(builds)
+    strings = tuple(build for build in returned if isinstance(build, str))
+    if len(strings) != len(returned):
+        raise TypeError(f"builds must be strings, got {returned!r}")
+    return strings
+
+
 def _source_builds(
     hook: Callable[[Mapping[str, Any]], Iterable[str]], source: SourceSettings, where: str
 ) -> tuple[str, ...]:
     """The plugin's builds hook, which must not stop profile loading: if it fails or returns
     something other than strings, the profile is refused and the failure is logged."""
     try:
-        builds = tuple(hook(source.settings))
-        if not all(isinstance(build, str) for build in builds):
-            raise TypeError(f"builds must be strings, got {builds!r}")
+        builds = _strings(hook(source.settings))
     except Exception as error:
         logger.exception("The %s source plugin cannot tell which builds %s is for", source.type, where)
         raise ProfileError(

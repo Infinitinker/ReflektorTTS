@@ -19,8 +19,14 @@ def voice(family: str, code: str, name: str, model: bytes = MODEL) -> tuple[str,
     key = f"{code}-{name}-medium"
     folder = f"{family}/{code}/{name}/medium"
     files = {
-        f"{folder}/{key}.onnx": {"size_bytes": len(MODEL), "md5_digest": hashlib.md5(model).hexdigest()},
-        f"{folder}/{key}.onnx.json": {"size_bytes": len(CONFIG), "md5_digest": hashlib.md5(CONFIG).hexdigest()},
+        f"{folder}/{key}.onnx": {
+            "size_bytes": len(MODEL),
+            "md5_digest": hashlib.md5(model, usedforsecurity=False).hexdigest(),
+        },
+        f"{folder}/{key}.onnx.json": {
+            "size_bytes": len(CONFIG),
+            "md5_digest": hashlib.md5(CONFIG, usedforsecurity=False).hexdigest(),
+        },
         f"{folder}/MODEL_CARD": {"size_bytes": 10, "md5_digest": "x"},
     }
     return key, {"key": key, "language": {"family": family, "code": code}, "quality": "medium", "files": files}

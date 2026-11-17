@@ -89,7 +89,7 @@ def test_a_failed_change_leaves_task_managers_mark_alone() -> None:
     registry = FailingRegistry()
     registry.values[(APPROVED_KEY, NAME)] = DISABLED_BY_TASK_MANAGER
 
-    with pytest.raises(OSError):
+    with pytest.raises(OSError, match="Access is denied"):
         Autostart(registry, EXE, NAME).enable(enabled=True)
 
     assert registry.values == {(APPROVED_KEY, NAME): DISABLED_BY_TASK_MANAGER}

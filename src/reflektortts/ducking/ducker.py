@@ -139,7 +139,8 @@ class Ducker:
         """The next volume change, or None and how long to wait for one. Called with the lock held."""
         app = self._app
         if lowered is not None and (app is None or app.pid != lowered.app.pid):
-            return (self._put_back if self._put_back_left else self._forget), None
+            done = self._put_back if self._put_back_left else self._forget
+            return lambda _: done(lowered), None
         if app is None:
             return None, None
         if lowered is None and self._restore_leftover:
@@ -149,7 +150,9 @@ class Ducker:
         silent_for = self._clock() - self._silent_since
         holding = not self._speaking and silent_for < self._timing.hold
         if not (self._enabled and (self._speaking or holding)):
-            return (self._release, None) if lowered is not None else (None, None)
+            if lowered is None:
+                return None, None
+            return lambda _: self._release(lowered), None
         if lowered is None:
             if self._tried_stretch == self._stretch:
                 return None, None
@@ -158,7 +161,7 @@ class Ducker:
             return lambda _: self._lower(app, lowered_volume), None
         target = lowered.original * self._lowered_volume
         if not math.isclose(lowered.current, target, abs_tol=1e-6):
-            return lambda current: self._fade_to(current, target), None
+            return lambda _: self._fade_to(lowered, target), None
         return None, self._timing.hold - silent_for if holding else None
 
     def _lower(self, app: ProcessInfo, lowered_volume: float) -> _Lowered | None:
@@ -174,28 +177,24 @@ class Ducker:
         self._records.put(app.name, original)
         return self._fade_to(_Lowered(app, volume, original, current), original * lowered_volume)
 
-    def _fade_to(self, lowered: _Lowered | None, target: float) -> _Lowered | None:
-        assert lowered is not None
+    def _fade_to(self, lowered: _Lowered, target: float) -> _Lowered:
         seconds = self._timing.fade_down if target < lowered.current else self._timing.fade_up
         self._fade(lowered, target, seconds, interrupted=lambda: False)
         return lowered
 
-    def _release(self, lowered: _Lowered | None) -> _Lowered | None:
-        assert lowered is not None
+    def _release(self, lowered: _Lowered) -> _Lowered | None:
         # Speech starting again stops the fade; the app is then lowered again from where it got to.
         if not self._fade(lowered, lowered.original, self._timing.fade_up, lambda: self._enabled and self._speaking):
             return lowered
         self._records.remove(lowered.app.name)
         return None
 
-    def _put_back(self, lowered: _Lowered | None) -> None:
-        assert lowered is not None
+    def _put_back(self, lowered: _Lowered) -> None:
         self._set(lowered, lowered.original)
         self._records.remove(lowered.app.name)
         logger.info("Put the volume of %s back, as it is no longer read", lowered.app.name)
 
-    def _forget(self, lowered: _Lowered | None) -> None:
-        assert lowered is not None
+    def _forget(self, lowered: _Lowered) -> None:
         logger.info("%s exited while lowered; its volume is restored when it starts again", lowered.app.name)
 
     def _restore(self, app: ProcessInfo) -> None:

@@ -11,7 +11,7 @@ from reflektortts.user_dirs import config_dir, data_dir, log_dir
 def explorer() -> str:
     """Explorer by its full path: by name alone, Windows would first look for an explorer.exe in
     ReflektorTTS's folder and the current folder, where anyone could have put one."""
-    return str(Path(os.environ.get("SystemRoot", r"C:\Windows")) / "explorer.exe")
+    return str(Path(os.environ.get("SYSTEMROOT", r"C:\Windows")) / "explorer.exe")
 
 
 def shown_path(path: Path) -> str:

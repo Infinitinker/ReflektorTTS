@@ -31,7 +31,7 @@ class RuntimeSourceError(Exception):
 
 
 def windows_folder() -> Path:
-    return Path(os.environ.get("SystemRoot", r"C:\Windows"))
+    return Path(os.environ.get("SYSTEMROOT", r"C:\Windows"))
 
 
 def runtime_source() -> Path:
@@ -95,7 +95,11 @@ def check_versions(versions: dict[str, Version | None], required: Toolset | None
             "Visual C++ redistributable (x64), then build again."
         )
     version = found.pop()
-    assert version is not None
+    if version is None:
+        raise RuntimeSourceError(
+            f"The Visual C++ runtime in {runtime_source()} has no version: install the latest "
+            "Visual C++ redistributable (x64), then build again."
+        )
     if required is not None and version[:2] < required:
         raise RuntimeSourceError(
             f"The Visual C++ runtime in {runtime_source()} is {'.'.join(map(str, version))}, older than the "

@@ -132,6 +132,6 @@ def read_tab(tab: Path) -> dict[int, ArchiveEntry]:
             "<IIII", data[position : len(data) - (len(data) - position) % 16]
         ):
             entries[name_hash] = ArchiveEntry(offset, compressed_size, size, chunks.get(name_hash, ()))
-        return entries
     except (OSError, struct.error) as error:
         raise ArchiveError(damaged(tab.name)) from error
+    return entries

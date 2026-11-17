@@ -140,9 +140,13 @@ def _subtitle_files(media: Path) -> Iterator[tuple[Path, int]]:
             continue
         seen.add(folder.resolve())
         for path in folder.iterdir():
-            if path.suffix.lower() in SUBTITLE_SUFFIXES and not path.name.startswith(".") and path != media:
-                if path.is_file():
-                    yield path, depth
+            if (
+                path.suffix.lower() in SUBTITLE_SUFFIXES
+                and not path.name.startswith(".")
+                and path != media
+                and path.is_file()
+            ):
+                yield path, depth
 
 
 def _extra_words(media_words: list[str], name_words: list[str]) -> tuple[str, ...] | None:

@@ -49,8 +49,9 @@ def profile_views(
     views = []
     for choice in choices:
         state = profile_state(choice, integrations, read, unsupported)
+        shown = choice
         if state is ProfileState.NOT_SET_UP and choice.entry.profile is not None:
             missing = missing_integrations(choice.entry.profile, integrations)
-            choice = replace(choice, reason=f"Not read until {integration_names(missing)} is enabled.")
-        views.append(ProfileView(choice, state))
+            shown = replace(choice, reason=f"Not read until {integration_names(missing)} is enabled.")
+        views.append(ProfileView(shown, state))
     return views

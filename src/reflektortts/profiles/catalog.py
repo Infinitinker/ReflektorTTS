@@ -8,7 +8,6 @@ clash, and neither is used until one is disabled.
 """
 
 import json
-import os
 import re
 import shutil
 from collections.abc import Collection
@@ -151,7 +150,7 @@ class ProfileStore:
         path.parent.mkdir(parents=True, exist_ok=True)
         temporary = path.with_name(f".{path.name}.tmp")
         temporary.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", "utf-8")
-        os.replace(temporary, path)
+        temporary.replace(path)
         return path
 
     def copy(self, profile_id: str) -> Path:
@@ -238,8 +237,8 @@ class ProfileView:
 def _shared_executable(first: CatalogEntry, second: CatalogEntry) -> str | None:
     """The executable both profiles match a build of: the same name, and a build in both (a
     profile listing no builds matches every one)."""
-    assert first.profile is not None
-    assert second.profile is not None
+    if first.profile is None or second.profile is None:
+        return None
     for one in first.profile.match.executables:
         for other in second.profile.match.executables:
             if one.name.lower() != other.name.lower():

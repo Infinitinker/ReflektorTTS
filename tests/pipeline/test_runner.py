@@ -240,10 +240,9 @@ def test_a_source_failing_for_another_reason_is_reported_as_still_failing() -> N
 
 def caused(message: str, cause: str) -> Exception:
     """An error for the user, raised from a lower-level one, as plugins raise them."""
-    try:
-        raise RuntimeError(message) from OSError(cause)
-    except RuntimeError as error:
-        return error
+    error = RuntimeError(message)
+    error.__cause__ = OSError(cause)
+    return error
 
 
 def test_what_caused_a_failure_is_only_logged_once_per_message(caplog: pytest.LogCaptureFixture) -> None:

@@ -75,7 +75,7 @@ class PiperVoices:
             for name, (path, file) in zip(voice_files(key), files.items(), strict=True):
                 target = Path(staging) / name
                 self._download(FILE_URL + path, target, overall)
-                if hashlib.md5(target.read_bytes()).hexdigest() != file["md5_digest"]:
+                if hashlib.md5(target.read_bytes(), usedforsecurity=False).hexdigest() != file["md5_digest"]:
                     raise DownloadError(f"The downloaded voice {key} is damaged. Try again.")
                 done += file["size_bytes"]
             for name in voice_files(key):

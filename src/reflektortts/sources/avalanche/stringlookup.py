@@ -44,6 +44,6 @@ def read_stringlookup(data: bytes) -> dict[int, str]:
                 if end == -1:
                     raise StringLookupError("A line in a stringlookup file has no end.")
                 lines[line_id] = " ".join(texts[text_offset:end].decode("utf-8", errors="replace").split())
-        return lines
     except (struct.error, OverflowError) as error:
         raise StringLookupError(f"A stringlookup file is damaged: {error}") from error
+    return lines
