@@ -8,7 +8,7 @@ It comes in three parts:
 - **`overlay/`**: the overlay, a DLL loaded into the app's process (Windows only), and the injector that loads it. It hooks the point where the app shows each frame and draws the settings panel and the subtitles on top.
 - **`sidebar/`**: the settings panel in a window of its own (`reflektortts-sidebar.exe`), for one profile whether or not its app runs, so apps without the overlay, and games before they start, can be set up too.
 
-The overlay and the sidebar build on the shared library, so `shared/` includes nothing from `overlay/` or `sidebar/`, and `sidebar/` nothing from `overlay/`. These directions, and the overlay's own below, are checked by `tools/check_includes.py` (see [Import directions](../docs/architecture.md#import-directions)).
+The overlay and the sidebar build on the shared library, so `shared/` includes nothing from `overlay/` or `sidebar/`, and `sidebar/` nothing from `overlay/`. The tests in `tests/` may include from every part. These directions, and the overlay's own below, are checked by `tools/check_includes.py` (see [Import directions](../docs/architecture.md#import-directions)).
 
 ## The overlay
 
@@ -146,7 +146,7 @@ It is built for Windows only, by the 64-bit build: other systems need a transpor
 
 ## Building
 
-`CMakeLists.txt` here is the root project: it fetches the dependencies and builds `shared/`, on Windows `overlay/`, and in the 64-bit Windows build `sidebar/`. Dependencies, fetched by CMake at configure time, each pinned to the commit of a release: [Dear ImGui](https://github.com/ocornut/imgui) (MIT), [nlohmann/json](https://github.com/nlohmann/json) (MIT), for the overlay [MinHook](https://github.com/TsudaKageyu/minhook) (BSD-2-Clause), and for the settings panel [SDL3](https://github.com/libsdl-org/SDL) (zlib), built as a static library with only its video and events parts. WinHTTP is part of Windows. Their license texts are kept in `tools/licenses/` and listed in `NATIVE_NOTICES` in `tools/notices.py`, which writes them into `THIRD-PARTY-NOTICES.md` in the repository root, and whose licenses `tools/licenses.py` checks against its allow list; update both when a library moves to another version.
+`CMakeLists.txt` here is the root project: it fetches the dependencies and builds `shared/`, on Windows `overlay/`, in the 64-bit Windows build `sidebar/`, and in the `ci` and `debug` presets the tests in `tests/`. Dependencies, fetched by CMake at configure time, each pinned to the commit of a release: [Dear ImGui](https://github.com/ocornut/imgui) (MIT), [nlohmann/json](https://github.com/nlohmann/json) (MIT), for the overlay [MinHook](https://github.com/TsudaKageyu/minhook) (BSD-2-Clause), and for the settings panel [SDL3](https://github.com/libsdl-org/SDL) (zlib), built as a static library with only its video and events parts. WinHTTP is part of Windows. For the tests only, the `ci` and `debug` presets also fetch [Catch2](https://github.com/catchorg/Catch2) (BSL-1.0) v3, which no release ships, so it is in neither the notices nor `tools/licenses.py`. The others' license texts are kept in `tools/licenses/` and listed in `NATIVE_NOTICES` in `tools/notices.py`, which writes them into `THIRD-PARTY-NOTICES.md` in the repository root, and whose licenses `tools/licenses.py` checks against its allow list; update both when a library moves to another version.
 
 ### On Windows with MSYS2
 
@@ -165,8 +165,8 @@ The builds are named in `CMakePresets.json`, each a Ninja build with the toolcha
 |---|---|---|---|
 | `release-x86` | 32-bit, Release: the overlay for 32-bit apps | `native/build` | MSYS2 MINGW32 |
 | `release` | 64-bit, Release: the overlay for 64-bit apps, and the sidebar | `native/build64` | MSYS2 MINGW64 |
-| `debug` | 64-bit, Debug: debug information and no optimization | `build/native-debug` | MSYS2 MINGW64 |
-| `ci` | 64-bit, Release, with the compiler's warnings as errors: the compile commands clang-tidy reads for the 64-bit code, and the build that checks GCC's warnings | `build/native-ci` | MSYS2 MINGW64 |
+| `debug` | 64-bit, Debug: debug information and no optimization, and the tests | `build/native-debug` | MSYS2 MINGW64 |
+| `ci` | 64-bit, Release, with the compiler's warnings as errors: the compile commands clang-tidy reads for the 64-bit code, and the build that checks GCC's warnings, and the tests | `build/native-ci` | MSYS2 MINGW64 |
 
 The folders are relative to the repository root. Each preset also writes `compile_commands.json` into its folder, for clang-tidy and editors. Every build shows the compiler's warnings for ReflektorTTS's own code, those `CMakeLists.txt` turns on; the `ci` preset makes them errors.
 
@@ -190,4 +190,4 @@ The results are in `native/build/bin/` and `native/build64/bin/`: `reflektortts-
 
 ### Checks
 
-The `C++ checks` job of the `Checks` workflow checks this code: the include directions with `tools/check_includes.py`, the formatting with clang-format (`.clang-format` in the repository root) the code with clang-tidy (`.clang-tidy`), which reports the compiler's warnings as Clang sees them, for each build: the 64-bit code through the `ci` preset's compile commands and the 32-bit code through the `release-x86` preset's; and GCC's warnings, by building the `ci` preset, which makes them errors. Every finding fails it. [C++ checks](../docs/development.md#c-checks) in docs/development.md says how to install clang-format and clang-tidy in MSYS2 and run them; run them, and both builds, before committing a change here.
+The `C++ checks` job of the `Checks` workflow checks this code: the include directions with `tools/check_includes.py`, the formatting with clang-format (`.clang-format` in the repository root) the code with clang-tidy (`.clang-tidy`), which reports the compiler's warnings as Clang sees them, for each build: the 64-bit code through the `ci` preset's compile commands and the 32-bit code through the `release-x86` preset's; GCC's warnings, by building the `ci` preset, which makes them errors; and the tests in `tests/`, with ctest. Every finding fails it. [C++ checks](../docs/development.md#c-checks) in docs/development.md says how to install clang-format and clang-tidy in MSYS2 and run them; run them, and both builds, before committing a change here.

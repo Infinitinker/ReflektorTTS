@@ -194,10 +194,10 @@ cmake -S native --preset ci
 git ls-files 'native/*.cpp' | xargs -P 4 -n 1 clang-tidy -p build/native-ci --quiet
 ```
 
-For the 32-bit build, it reads those of the `release-x86` preset, configured in the **MSYS2 MINGW32** shell as for [building it](../native/README.md#on-windows-with-msys2) (`cmake -S native --preset release-x86`), and runs in MINGW64, whose clang-tidy is told the 32-bit target; it reads MINGW32's headers. The sidebar is left out, as the 32-bit build does not make it:
+For the 32-bit build, it reads those of the `release-x86` preset, configured in the **MSYS2 MINGW32** shell as for [building it](../native/README.md#on-windows-with-msys2) (`cmake -S native --preset release-x86`), and runs in MINGW64, whose clang-tidy is told the 32-bit target; it reads MINGW32's headers. The sidebar and the tests are left out, as the 32-bit build does not make them:
 
 ```bash
-git ls-files 'native/*.cpp' ':!native/sidebar/*' | xargs -P 4 -n 1 clang-tidy -p native/build --quiet --extra-arg=--target=i686-w64-mingw32
+git ls-files 'native/*.cpp' ':!native/sidebar/*' ':!native/tests/*' | xargs -P 4 -n 1 clang-tidy -p native/build --quiet --extra-arg=--target=i686-w64-mingw32
 ```
 
 Any finding fails it. Clang and GCC warn about different things, so the `ci` preset also makes GCC's warnings errors when it is built, as CI does; the other presets only show them:
@@ -205,6 +205,14 @@ Any finding fails it. Clang and GCC warn about different things, so the `ci` pre
 ```bash
 cmake --build build/native-ci
 ```
+
+The `ci` and `debug` presets also build the C++ tests in `native/tests/`, written with Catch2, which ctest runs:
+
+```bash
+ctest --test-dir build/native-ci --output-on-failure
+```
+
+A test is a `TEST_CASE` in the file for the part it tests (`native/tests/sidebar/test_arguments.cpp`), and a new file goes into `native/tests/CMakeLists.txt` with the source files it tests.
 
 ### Generated files
 
