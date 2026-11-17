@@ -86,7 +86,7 @@ Once a month Dependabot opens a pull request to `dev` with new versions of the a
 
 ### Lint
 
-Ruff's lint rules and formatting (configured in `pyproject.toml`):
+Ruff's lint rules and formatting, configured in `pyproject.toml`. Ruff checks with every rule except those `pyproject.toml` turns off, each with its reason there; a `# noqa` in the code names its rule and says why:
 
 ```powershell
 .venv\Scripts\python -m ruff check
