@@ -65,6 +65,7 @@ class Runner:
 
     def __init__(
         self,
+        *,
         routes: Sequence[Route],
         sinks: Mapping[Output, Sequence[Sink]],
         on_error: Callable[[ErrorEvent], None] = log_error,

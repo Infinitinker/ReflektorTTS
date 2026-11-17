@@ -117,7 +117,7 @@ class ProfileFiles(Protocol):
 
     def load(self) -> list[CatalogEntry]: ...
 
-    def add(self, profile_id: str, data: Any, replace: bool) -> Path: ...
+    def add(self, profile_id: str, data: Any, *, replace: bool) -> Path: ...
 
     def copy(self, profile_id: str) -> Path: ...
 
@@ -136,7 +136,7 @@ class ProfileStore:
     def load(self) -> list[CatalogEntry]:
         return load_catalog(self.user_dir, self._bundled_dir, self._schemas)
 
-    def add(self, profile_id: str, data: Any, replace: bool) -> Path:
+    def add(self, profile_id: str, data: Any, *, replace: bool) -> Path:
         """Saves a profile to the user's folder once it is checked; a broken one raises
         ProfileError and nothing is written."""
         if not PROFILE_ID.fullmatch(profile_id):

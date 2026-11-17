@@ -30,9 +30,9 @@ def test_the_voice_is_unloaded_once_the_sample_is_spoken_and_the_preview_ends() 
     preview(clients, events).play("piper:a", "Hello.")
     client = clients.started[0]
 
-    client.on_speaking(True)
+    client.on_speaking(True)  # noqa: FBT003 - on_speaking(active)
     assert not client.closed
-    client.on_speaking(False)
+    client.on_speaking(False)  # noqa: FBT003 - on_speaking(active)
 
     assert client.closed
     assert events == [PreviewEvent("piper:a", playing=True), PreviewEvent("piper:a", playing=False)]

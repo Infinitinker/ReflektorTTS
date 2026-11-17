@@ -17,6 +17,7 @@ class SettingsTab:
         notebook: ttk.Notebook,
         status_bar: StatusBar,
         files_text: str,
+        *,
         autostart_supported: bool,
         on_start_with_windows: Callable[[bool], None],
         on_open_settings: Callable[[], None],
@@ -68,7 +69,7 @@ class SettingsTab:
         status_bar.hint(logs, lambda: "Open the logs folder, e.g. to report a problem.")
         status_bar.hint(profiles, lambda: "Open the folder for custom profiles, which the Profiles tab lists too.")
 
-    def show_start_with_windows(self, enabled: bool | None) -> None:
+    def show_start_with_windows(self, *, enabled: bool | None) -> None:
         """Whether ReflektorTTS starts with Windows; None where it cannot."""
         self._available = enabled is not None
         self._start_with_windows.set(bool(enabled))

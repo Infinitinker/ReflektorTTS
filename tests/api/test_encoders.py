@@ -17,7 +17,7 @@ def rules_of(stages: Collection[str]) -> dict[str, tuple[str, ...]]:
     return {rule: languages for stage in sorted(stages) for rule, languages in RULES.get(stage, {}).items()}
 
 
-def view(glossary: bool) -> ProfileView:
+def view(*, glossary: bool) -> ProfileView:
     assert MAD_MAX.profile is not None
     profile = MAD_MAX.profile if glossary else replace(MAD_MAX.profile, glossary={})
     return ProfileView(Choice(replace(MAD_MAX, profile=profile), Standing.USED), ProfileState.NOT_RUNNING)

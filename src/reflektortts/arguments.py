@@ -18,7 +18,7 @@ class Arguments:
     """The desktop app starts with only its tray icon, as when Windows starts it at sign-in."""
 
 
-def parse_arguments(program: str, argv: list[str] | None = None, desktop: bool = False) -> Arguments:
+def parse_arguments(program: str, argv: list[str] | None = None, *, desktop: bool = False) -> Arguments:
     """desktop adds the desktop app's own options."""
     parser = argparse.ArgumentParser(prog=program, description="Your app, read aloud.")
     parser.add_argument(

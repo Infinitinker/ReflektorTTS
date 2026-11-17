@@ -57,7 +57,7 @@ class Tray:
         self._icon.stop()
         self._thread.join()
 
-    def show_status(self, text: str, paused: bool, connected: bool) -> None:
+    def show_status(self, text: str, *, paused: bool, connected: bool) -> None:
         self._paused = paused
         self._connected = connected
         title = f"ReflektorTTS: {text}"

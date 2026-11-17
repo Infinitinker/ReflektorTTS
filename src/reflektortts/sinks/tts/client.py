@@ -41,7 +41,7 @@ def receive_events(
     finally:
         events.close()
         if speaking:
-            on_speaking(False)
+            on_speaking(False)  # noqa: FBT003 - on_speaking(active)
         on_exit()
 
 
@@ -83,7 +83,7 @@ class TtsClient:
         """Speaks text at rate, doing with the lines spoken and waiting as new_line says."""
         self._send(Say(text, rate, new_line))
 
-    def stop(self, drop_waiting: bool) -> None:
+    def stop(self, *, drop_waiting: bool) -> None:
         """Stops the line being spoken, and with drop_waiting the lines waiting their turn."""
         self._send(Stop(drop_waiting))
 

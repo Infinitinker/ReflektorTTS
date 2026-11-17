@@ -56,6 +56,7 @@ class Watcher:
 
     def __init__(
         self,
+        *,
         core: WatchedCore,
         sources: Mapping[str, SourcePlugin],
         stages: Mapping[str, StagePlugin],
@@ -91,17 +92,17 @@ class Watcher:
                 self.wait_while_unsupported(app, stop)
                 continue
             core.enter(app)
-            self._watch_sound(app.process, False)
+            self._watch_sound(app.process, False)  # noqa: FBT003 - watch_sound(app, still_running)
             if app.profile.overlay and self._overlay_dirs:
                 inject_overlay(app.process.pid, self._overlay_dirs, self._api_port)
             routes = build_routes(
-                app,
-                self._sources,
-                self._stages,
-                core.report,
-                core.stage_switch,
-                core.is_source_enabled,
-                core.languages,
+                app=app,
+                sources=self._sources,
+                stages=self._stages,
+                on_error=core.report,
+                stage_switch=core.stage_switch,
+                is_source_enabled=core.is_source_enabled,
+                languages=core.languages,
             )
             if routes:
                 logger.info("Reading %s aloud", app.profile.app.title)
@@ -110,12 +111,12 @@ class Watcher:
             else:
                 logger.error("%s is running, but none of its sources could start.", app.profile.app.title)
             read_app(
-                app,
-                routes,
-                sinks,
-                stop,
-                core.report,
-                self.watching(app),
+                app=app,
+                routes=routes,
+                sinks=sinks,
+                stop=stop,
+                on_error=core.report,
+                is_running=self.watching(app),
                 languages=core.languages,
                 on_works_again=core.works_again,
                 on_still_failing=core.still_failing,

@@ -127,7 +127,7 @@ async def patch_profile_sources(request: web.Request) -> web.Response:
         return error_response(SOURCES_HELP)
     name, enabled = body["name"], body["enabled"]
     return await profile_settings_response(
-        request, lambda core, profile_id: core.set_source_enabled(profile_id, name, enabled)
+        request, lambda core, profile_id: core.set_source_enabled(profile_id, name, enabled=enabled)
     )
 
 
@@ -142,7 +142,7 @@ async def patch_profile_stages(request: web.Request) -> web.Response:
         return error_response(STAGES_HELP)
     key, output, enabled = body["key"], Output(body["output"]), body["enabled"]
     return await profile_settings_response(
-        request, lambda core, profile_id: core.set_stage_enabled(profile_id, key, output, enabled)
+        request, lambda core, profile_id: core.set_stage_enabled(profile_id, key, output, enabled=enabled)
     )
 
 
@@ -157,7 +157,7 @@ async def patch_profiles(request: web.Request) -> web.Response:
     if body is None or not isinstance(body.get("id"), str) or not isinstance(body.get("enabled"), bool):
         return error_response(PROFILES_HELP)
     try:
-        status = await asyncio.to_thread(request.app[CORE].set_profile_enabled, body["id"], body["enabled"])
+        status = await asyncio.to_thread(request.app[CORE].set_profile_enabled, body["id"], enabled=body["enabled"])
     except UnknownProfileError as error:
         return error_response(str(error))
     return web.json_response(status_json(status))
@@ -169,7 +169,7 @@ async def post_profiles(request: web.Request) -> web.Response:
     if body is None or not isinstance(body.get("id"), str) or "profile" not in body or not isinstance(replace, bool):
         return error_response(IMPORT_HELP)
     try:
-        status = await asyncio.to_thread(request.app[CORE].import_profile, body["id"], body["profile"], replace)
+        status = await asyncio.to_thread(request.app[CORE].import_profile, body["id"], body["profile"], replace=replace)
     except ProfileExistsError as error:
         return error_response(str(error), 409)
     except (ProfileError, ProfileChangeError) as error:
@@ -213,7 +213,7 @@ async def patch_integration(request: web.Request) -> web.Response:
         return error_response(INTEGRATION_HELP)
     try:
         view = await asyncio.to_thread(
-            request.app[CORE].set_integration_enabled, request.match_info["id"], body["enabled"]
+            request.app[CORE].set_integration_enabled, request.match_info["id"], enabled=body["enabled"]
         )
     except UnknownIntegrationError as error:
         return error_response(str(error), 404)
@@ -222,8 +222,8 @@ async def patch_integration(request: web.Request) -> web.Response:
     return web.json_response(integration_json(view))
 
 
-async def downloads_response(request: web.Request, refresh: bool) -> web.Response:
-    listing: Listing = await asyncio.to_thread(request.app[CORE].downloads, refresh)
+async def downloads_response(request: web.Request, *, refresh: bool) -> web.Response:
+    listing: Listing = await asyncio.to_thread(request.app[CORE].downloads, refresh=refresh)
     return web.json_response(
         {"entries": [listed_json(listed) for listed in listing.entries], "errors": list(listing.errors)}
     )
@@ -266,11 +266,11 @@ async def delete_download(request: web.Request) -> web.Response:
 
 
 async def post_pause(request: web.Request) -> web.Response:
-    return web.json_response(status_json(await asyncio.to_thread(request.app[CORE].set_paused, True)))
+    return web.json_response(status_json(await asyncio.to_thread(request.app[CORE].set_paused, paused=True)))
 
 
 async def post_resume(request: web.Request) -> web.Response:
-    return web.json_response(status_json(await asyncio.to_thread(request.app[CORE].set_paused, False)))
+    return web.json_response(status_json(await asyncio.to_thread(request.app[CORE].set_paused, paused=False)))
 
 
 async def post_stop(request: web.Request) -> web.Response:

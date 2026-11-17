@@ -68,6 +68,6 @@ def action(item: IntegrationItem) -> tuple[str, bool]:
     return ACTION_LABELS[0], item.state != "unavailable"
 
 
-def failure_text(item: IntegrationItem, enabled: bool) -> str:
+def failure_text(item: IntegrationItem, *, enabled: bool) -> str:
     """Introduces the core's message when a change fails, e.g. "The VLC integration could not be enabled"."""
     return f"The {item.name} could not be {'enabled' if enabled else 'disabled'}"

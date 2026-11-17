@@ -60,7 +60,9 @@ def announce_running(name: str | None = None) -> bool:
     ):
         logger.warning("Cannot describe who may see the %s mutex (error %d)", name, ctypes.get_last_error())
         return False
-    attributes = _SecurityAttributes(ctypes.sizeof(_SecurityAttributes), descriptor, False)
+    attributes = _SecurityAttributes(
+        nLength=ctypes.sizeof(_SecurityAttributes), lpSecurityDescriptor=descriptor, bInheritHandle=False
+    )
     held = True
     for full_name in (name, f"Global\\{name}"):
         # Asking only for SYNCHRONIZE also opens one another user created, which this process keeps alive.

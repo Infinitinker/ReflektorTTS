@@ -29,7 +29,7 @@ class FakeEvents:
 
 
 def test_speaking_events_are_passed_on() -> None:
-    events = FakeEvents([Speaking(True), "garbage", Speaking(False)])
+    events = FakeEvents([Speaking(active=True), "garbage", Speaking(active=False)])
     reported: list[bool] = []
 
     receive_events(cast("Connection", events), reported.append)
@@ -41,7 +41,7 @@ def test_speaking_events_are_passed_on() -> None:
 def test_a_process_that_exits_mid_line_counts_as_silent() -> None:
     reported: list[bool] = []
 
-    receive_events(cast("Connection", FakeEvents([Speaking(True)])), reported.append)
+    receive_events(cast("Connection", FakeEvents([Speaking(active=True)])), reported.append)
 
     assert reported == [True, False]
 
@@ -49,13 +49,15 @@ def test_a_process_that_exits_mid_line_counts_as_silent() -> None:
 def test_the_exit_is_reported_after_the_last_event() -> None:
     reported: list[object] = []
 
-    receive_events(cast("Connection", FakeEvents([Speaking(True)])), reported.append, lambda: reported.append("exited"))
+    receive_events(
+        cast("Connection", FakeEvents([Speaking(active=True)])), reported.append, lambda: reported.append("exited")
+    )
 
     assert reported == [True, False, "exited"]
 
 
 class FakeProcess:
-    def __init__(self, target: object, args: tuple[Any, ...], name: str, daemon: bool) -> None:
+    def __init__(self, target: object, args: tuple[Any, ...], name: str, *, daemon: bool) -> None:
         self.args = args
 
     def start(self) -> None:
@@ -66,12 +68,12 @@ class FakeContext:
     def __init__(self) -> None:
         self.processes: list[FakeProcess] = []
 
-    def Pipe(self, duplex: bool = True) -> tuple[Any, Any]:
+    def Pipe(self, *, duplex: bool = True) -> tuple[Any, Any]:
         """Real pipes, whose class differs by system (PipeConnection on Windows)."""
         return multiprocessing.Pipe(duplex)
 
-    def Process(self, target: object, args: tuple[Any, ...], name: str, daemon: bool) -> FakeProcess:
-        self.processes.append(FakeProcess(target, args, name, daemon))
+    def Process(self, target: object, args: tuple[Any, ...], name: str, *, daemon: bool) -> FakeProcess:
+        self.processes.append(FakeProcess(target, args, name, daemon=daemon))
         return self.processes[-1]
 
 

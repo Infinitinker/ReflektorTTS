@@ -224,7 +224,7 @@ class SpeakingRecorder:
         self.states: list[bool] = []
         self.changed = threading.Semaphore(0)
 
-    def __call__(self, active: bool) -> None:
+    def __call__(self, active: bool) -> None:  # noqa: FBT001 - called as on_speaking(active)
         self.states.append(active)
         self.changed.release()
 
@@ -283,7 +283,7 @@ class RecordingSpeaker:
     def say(self, text: str, rate: float = 1.0, new_line: NewLine = NewLine.CUT_OFF) -> None:
         self.calls.append(("say", text, rate, new_line))
 
-    def stop(self, drop_waiting: bool = True) -> None:
+    def stop(self, *, drop_waiting: bool = True) -> None:
         self.calls.append(("stop", drop_waiting))
 
     def close(self) -> None:

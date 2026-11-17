@@ -82,7 +82,7 @@ class IntegrationControl:
         """E.g. "the VLC integration", or "the A or the B" when either would do."""
         return " or ".join(f"the {self._integrations[integration_id].name}" for integration_id in integration_ids)
 
-    def set_enabled(self, integration_id: str, enabled: bool) -> None:
+    def set_enabled(self, integration_id: str, *, enabled: bool) -> None:
         """Enables or disables an integration. Raises UnknownIntegrationError, or IntegrationError
         with what to do, e.g. for one that is unavailable."""
         integration = self._find(integration_id)

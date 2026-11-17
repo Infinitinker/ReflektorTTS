@@ -11,7 +11,7 @@ from reflektortts.downloads.source import DownloadError, details
 logger = logging.getLogger(__name__)
 
 
-def cached(path: Path, fetch: Callable[[], bytes], refresh: bool) -> bytes:
+def cached(path: Path, fetch: Callable[[], bytes], *, refresh: bool) -> bytes:
     """The file at path, fetched again first if refresh or if there is none yet. If fetching
     fails, the saved copy is used; without one, the error is raised."""
     if path.is_file() and not refresh:

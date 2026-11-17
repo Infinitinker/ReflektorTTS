@@ -117,9 +117,17 @@ class Playback:
 
         vlc = replace(source_plugins()["vlc"], create=create)
         app = RunningApp(PROFILE, ProcessInfo(pid=1, name="vlc.exe"))
-        routes = build_routes(app, {"vlc": vlc}, stage_plugins(), self.errors.append, languages=lambda: ENGLISH)
+        routes = build_routes(
+            app=app,
+            sources={"vlc": vlc},
+            stages=stage_plugins(),
+            on_error=self.errors.append,
+            languages=lambda: ENGLISH,
+        )
         sinks = {Output.SPEECH: [self.spoken], Output.TEXT: []}
-        self.runner = Runner(routes, sinks, self.errors.append, self.clock, lambda: ENGLISH)
+        self.runner = Runner(
+            routes=routes, sinks=sinks, on_error=self.errors.append, clock=self.clock, languages=lambda: ENGLISH
+        )
 
     def connect(self, port: int, password: bytes) -> VlcClient:
         return VlcClient(port, password, self.vlc)

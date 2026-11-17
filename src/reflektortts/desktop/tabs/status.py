@@ -67,6 +67,7 @@ def profile_settings_hint(status: CoreStatus | None, missing: str | None) -> str
 class StatusTab:
     def __init__(
         self,
+        *,
         notebook: ttk.Notebook,
         status_bar: StatusBar,
         on_pause_toggle: Callable[[], None],

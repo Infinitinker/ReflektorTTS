@@ -45,7 +45,7 @@ class VoicePreview:
         self._client: NarratorClient | None = None
 
     def play(self, voice: str, text: str) -> None:
-        def speaking(active: bool) -> None:
+        def speaking(active: bool) -> None:  # noqa: FBT001 - called as on_speaking(active)
             if not active:
                 self._in_background(client.close)
 

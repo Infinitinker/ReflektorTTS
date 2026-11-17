@@ -46,7 +46,7 @@ class Autostart:
         # Task Manager marks a disabled entry with an odd first byte (3), an enabled one with an even one.
         return not (isinstance(approved, bytes) and approved[:1] and approved[0] % 2 == 1)
 
-    def enable(self, enabled: bool) -> None:
+    def enable(self, *, enabled: bool) -> None:
         """Raises OSError if the registry cannot be changed."""
         if enabled:
             self._registry.write(RUN_KEY, self._name, self._command)

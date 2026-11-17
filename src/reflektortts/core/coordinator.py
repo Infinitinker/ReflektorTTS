@@ -137,6 +137,7 @@ class Core:
 
     def __init__(
         self,
+        *,
         profiles: ProfileFiles,
         settings_dir: Path,
         overlay_dirs: Sequence[Path] = (),
@@ -177,11 +178,11 @@ class Core:
         self._ducker = Ducker(
             open_app_volume(),
             DuckRecords(records_path()) if duck_records is None else duck_records,
-            self._settings.ducking,
-            self._settings.lowered_volume,
+            enabled=self._settings.ducking,
+            lowered_volume=self._settings.lowered_volume,
         )
         self._bus = EventBus()
-        self._subtitles = SubtitlesSink(self._bus.publish, self._settings.subtitles)
+        self._subtitles = SubtitlesSink(self._bus.publish, enabled=self._settings.subtitles)
         self._narrator = narrator_factory(self._settings.voice, self._speaking)
         self._narrator.configure(self._settings.speech_rate, self._settings.new_line)
         self._app: AppInfo | None = None
@@ -193,7 +194,15 @@ class Core:
         downloads = load_download_sources() if download_sources is None else download_sources
         self._downloads = Downloads(downloads, self._downloaded)
         self._preview = preview_factory(self._bus.publish)
-        self._watcher = Watcher(self, sources, self._stages, overlay_dirs, api_port, is_running, self._ducker.watch)
+        self._watcher = Watcher(
+            core=self,
+            sources=sources,
+            stages=self._stages,
+            overlay_dirs=overlay_dirs,
+            api_port=api_port,
+            is_running=is_running,
+            watch_sound=self._ducker.watch,
+        )
 
     @_serialized
     def status(self) -> Status:
@@ -269,7 +278,7 @@ class Core:
         return view
 
     @_serialized
-    def set_paused(self, paused: bool) -> Status:
+    def set_paused(self, *, paused: bool) -> Status:
         if paused:
             self._narrator.pause()
         else:
@@ -286,23 +295,25 @@ class Core:
         return name not in self._settings.disabled_sources
 
     @_serialized
-    def set_source_enabled(self, profile_id: str, name: str, enabled: bool) -> ProfileSettingsView:
+    def set_source_enabled(self, profile_id: str, name: str, *, enabled: bool) -> ProfileSettingsView:
         """Switches a profile's source on or off; see _save. Raises UnknownProfileError,
         BrokenProfileError, or SourceError if the profile has no such source."""
         profile = self._find_profile(profile_id)
-        return self._save(profile, with_source_switched(profile, self._settings_of(profile), name, enabled))
+        return self._save(profile, with_source_switched(profile, self._settings_of(profile), name, enabled=enabled))
 
     def stage_switch(self, key: str, output: Output) -> bool | None:
         """How the user switched a stage of the app being read for an output, or None if they have not."""
         return stage_switch(self._settings, key, output)
 
     @_serialized
-    def set_stage_enabled(self, profile_id: str, key: str, output: Output, enabled: bool) -> ProfileSettingsView:
+    def set_stage_enabled(self, profile_id: str, key: str, output: Output, *, enabled: bool) -> ProfileSettingsView:
         """Switches a profile's stage on or off for an output; see _save. From then on the profile
         no longer decides it. Raises UnknownProfileError, BrokenProfileError, or StageError if the
         profile has no such stage."""
         profile = self._find_profile(profile_id)
-        return self._save(profile, with_stage_switched(profile, self._settings_of(profile), key, output, enabled))
+        return self._save(
+            profile, with_stage_switched(profile, self._settings_of(profile), key, output, enabled=enabled)
+        )
 
     @_serialized
     def profiles(self) -> list[ProfileView]:
@@ -316,22 +327,22 @@ class Core:
         )
 
     @_serialized
-    def set_profile_enabled(self, profile_id: str, enabled: bool) -> Status:
+    def set_profile_enabled(self, profile_id: str, *, enabled: bool) -> Status:
         """Enables or disables a profile, saved for the user. A disabled profile's app is not
         watched, and stops being read at once; which profiles clash is decided again."""
         self._check_profile(profile_id)
-        disabled = switched(self._shared.disabled_profiles, profile_id, enabled)
+        disabled = switched(self._shared.disabled_profiles, profile_id, enabled=enabled)
         self._shared = replace(self._shared, disabled_profiles=disabled)
         save_shared(self._shared, self._settings_dir)
         self._choices = choose(self._catalog, disabled)
         return self._publish_status()
 
     @_serialized
-    def import_profile(self, profile_id: str, data: Any, replace: bool) -> Status:
+    def import_profile(self, profile_id: str, data: Any, *, replace: bool) -> Status:
         """Adds a profile to the user's own, once checked. Raises ProfileError for a broken one,
         ProfileExistsError if the user has one with that ID and replace is False, and
         ProfileChangeError for an ID that cannot be a file name."""
-        self._profile_files.add(profile_id, data, replace)
+        self._profile_files.add(profile_id, data, replace=replace)
         return self._reload_profiles()
 
     @_serialized
@@ -362,18 +373,18 @@ class Core:
         return self._integrations.views()
 
     @_serialized
-    def set_integration_enabled(self, integration_id: str, enabled: bool) -> IntegrationView:
+    def set_integration_enabled(self, integration_id: str, *, enabled: bool) -> IntegrationView:
         """Enables or disables an integration; a profile it sets up is read from the next check on.
         Raises UnknownIntegrationError, or IntegrationError with what to do, e.g. for one that is
         unavailable."""
-        self._integrations.set_enabled(integration_id, enabled)
+        self._integrations.set_enabled(integration_id, enabled=enabled)
         self._log_choices()
         self._publish_status()
         return self._integrations.view(integration_id)
 
-    def downloads(self, refresh: bool) -> Listing:
+    def downloads(self, *, refresh: bool) -> Listing:
         """What can be downloaded, with what is installed or downloading; refresh fetches the lists."""
-        return self._downloads.listing(refresh)
+        return self._downloads.listing(refresh=refresh)
 
     def start_download(self, entry_id: str) -> None:
         """Starts downloading an entry; progress comes as DownloadEvents. Raises DownloadError."""
@@ -530,7 +541,7 @@ class Core:
 
     def _settings_view(self, profile: Profile, settings: ProfileSettings) -> ProfileSettingsView:
         voice = self._voice_for(settings.output_language, settings.voice) or settings.voice
-        return settings_view(profile, settings, self._is_read(profile.id), voice, self._stages)
+        return settings_view(profile, settings, running=self._is_read(profile.id), voice=voice, plugins=self._stages)
 
     def _voice_for(self, language: str, preferred: str) -> str | None:
         """An installed voice for an output language; see voice_for."""
@@ -561,17 +572,17 @@ class Core:
             self._speak()
             self._publish_status()
 
-    def _speaking(self, active: bool) -> None:
+    def _speaking(self, active: bool) -> None:  # noqa: FBT001 - called as on_speaking(active)
         """The narrator started speaking or fell silent: the app's sound and the subtitle follow."""
-        self._ducker.speaking(active)
-        self._subtitles.speaking(active)
+        self._ducker.speaking(active=active)
+        self._subtitles.speaking(active=active)
 
     def _use(self, settings: ProfileSettings) -> None:
         """Switches to an app's settings, or to the defaults; _speak then switches the voice."""
         self._settings = settings
         self._narrator.configure(settings.speech_rate, settings.new_line)
-        self._ducker.configure(settings.ducking, settings.lowered_volume)
-        self._subtitles.configure(settings.subtitles)
+        self._ducker.configure(enabled=settings.ducking, lowered_volume=settings.lowered_volume)
+        self._subtitles.configure(enabled=settings.subtitles)
 
     def _publish_status(self) -> Status:
         status = self.status()
@@ -583,7 +594,9 @@ def run(profiles_dir: Path, settings_dir: Path, overlay_dirs: Sequence[Path], st
     """Starts the core and its API, and runs until stop is set or the process is interrupted.
     profiles_dir holds the user's own profiles, next to the bundled ones."""
     port = api_port()
-    core = Core(ProfileStore(profiles_dir), settings_dir, overlay_dirs, port)
+    core = Core(
+        profiles=ProfileStore(profiles_dir), settings_dir=settings_dir, overlay_dirs=overlay_dirs, api_port=port
+    )
     server = ApiServer(core, port)
     try:
         server.start()

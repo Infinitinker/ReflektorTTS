@@ -25,7 +25,7 @@ class FakeClient:
         self.said.append(text)
         self.how.append((rate, new_line))
 
-    def stop(self, drop_waiting: bool) -> None:
+    def stop(self, *, drop_waiting: bool) -> None:
         self.stopped += 1
         self.dropped_waiting.append(drop_waiting)
 
@@ -116,11 +116,11 @@ def test_speaking_is_reported_across_a_voice_switch() -> None:
     reported: list[bool] = []
     narrator = started(clients, on_speaking=reported.append)
 
-    clients.started[0].on_speaking(True)
+    clients.started[0].on_speaking(True)  # noqa: FBT003 - on_speaking(active)
     narrator.use_voice("windows:Microsoft Adam")
-    clients.started[1].on_speaking(True)
-    clients.started[0].on_speaking(False)
-    clients.started[1].on_speaking(False)
+    clients.started[1].on_speaking(True)  # noqa: FBT003 - on_speaking(active)
+    clients.started[0].on_speaking(False)  # noqa: FBT003 - on_speaking(active)
+    clients.started[1].on_speaking(False)  # noqa: FBT003 - on_speaking(active)
 
     assert reported == [True, False]
 
@@ -159,7 +159,7 @@ def test_pause_and_stop_work_after_the_tts_process_died() -> None:
     clients = Clients()
     narrator = started(clients)
 
-    def dead(drop_waiting: bool) -> None:
+    def dead(*, drop_waiting: bool) -> None:
         raise TtsProcessError("Speech stopped working (exit code 1): see the log.")
 
     clients.started[0].stop = dead  # type: ignore[method-assign]  # Its TTS process died.

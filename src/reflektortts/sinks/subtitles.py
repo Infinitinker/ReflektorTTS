@@ -40,6 +40,7 @@ class SubtitlesSink:
     def __init__(
         self,
         publish: Callable[[SubtitleEvent], None],
+        *,
         enabled: bool = False,
         timing: Timing = DEFAULT_TIMING,
         clock: Callable[[], float] = time.monotonic,
@@ -65,14 +66,14 @@ class SubtitlesSink:
             self._read_until = self._clock() + reading
             self._show(event.text)
 
-    def speaking(self, active: bool) -> None:
+    def speaking(self, *, active: bool) -> None:
         with self._changed:
             if not active and self._speaking:
                 self._silent_since = self._clock()
             self._speaking = active
             self._changed.notify()
 
-    def configure(self, enabled: bool) -> None:
+    def configure(self, *, enabled: bool) -> None:
         with self._changed:
             self._enabled = enabled
             if not enabled and self._text:

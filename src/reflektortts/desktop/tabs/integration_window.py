@@ -38,7 +38,7 @@ class IntegrationWindow:
         self.window = tk.Toplevel(parent)
         self.window.withdraw()  # Shown once centered, so it does not jump.
         self.window.title(title)
-        self.window.resizable(False, False)
+        self.window.resizable(width=False, height=False)
         self.window.transient(self._owner)
         self.window.protocol("WM_DELETE_WINDOW", self.close)
         self.window.bind("<Escape>", lambda event: self.close())

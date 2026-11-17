@@ -49,10 +49,20 @@ def test_models_between_known_languages_are_listed_with_an_unknown_license(tmp_p
             len(PACKAGE_BYTES),
             None,
             PAGE_URL,
-            False,
-            TITLE,
+            installed=False,
+            download_source_title=TITLE,
         ),
-        Entry("argos:pl-en", Kind.TRANSLATION, "Polish → English", ("pl", "en"), None, None, PAGE_URL, False, TITLE),
+        Entry(
+            "argos:pl-en",
+            Kind.TRANSLATION,
+            "Polish → English",
+            ("pl", "en"),
+            None,
+            None,
+            PAGE_URL,
+            installed=False,
+            download_source_title=TITLE,
+        ),
     ]
 
 

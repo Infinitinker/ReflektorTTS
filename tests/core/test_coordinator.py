@@ -77,7 +77,7 @@ class FixedProfiles:
     def load(self) -> list[CatalogEntry]:
         return self.catalog
 
-    def add(self, profile_id: str, data: Any, replace: bool) -> Path:
+    def add(self, profile_id: str, data: Any, *, replace: bool) -> Path:
         raise NotImplementedError
 
     def copy(self, profile_id: str) -> Path:
@@ -88,6 +88,7 @@ class FixedProfiles:
 
 
 def make_core(
+    *,
     tmp_path: Path,
     clients: Clients,
     voices: list[VoiceInfo] | None = None,
@@ -123,7 +124,7 @@ def test_a_voice_chosen_for_the_app_being_read_is_used_saved_and_remembered_for_
     tmp_path: Path,
 ) -> None:
     clients = Clients()
-    core = make_core(tmp_path, clients)
+    core = make_core(tmp_path=tmp_path, clients=clients)
     core.enter(playing(GTA2))
     change(core, output_language="pl")
     events: list[Event] = []
@@ -142,7 +143,7 @@ def test_a_voice_chosen_for_the_app_being_read_is_used_saved_and_remembered_for_
 
 def test_a_profile_whose_app_does_not_run_is_changed_and_saved_but_nothing_is_applied(tmp_path: Path) -> None:
     clients = Clients()
-    core = make_core(tmp_path, clients)
+    core = make_core(tmp_path=tmp_path, clients=clients)
     events: list[Event] = []
     core.subscribe(events.append)
 
@@ -160,7 +161,7 @@ def test_a_profile_whose_app_does_not_run_is_changed_and_saved_but_nothing_is_ap
 
 
 def test_without_an_app_the_status_shows_the_defaults(tmp_path: Path) -> None:
-    core = make_core(tmp_path, Clients())
+    core = make_core(tmp_path=tmp_path, clients=Clients())
 
     assert core.status() == Status(
         app=None,
@@ -179,7 +180,7 @@ def test_without_an_app_the_status_shows_the_defaults(tmp_path: Path) -> None:
 
 
 def test_the_status_names_the_profile_of_the_app_being_read(tmp_path: Path) -> None:
-    core = make_core(tmp_path, Clients())
+    core = make_core(tmp_path=tmp_path, clients=Clients())
 
     core.enter(playing(GTA2))
 
@@ -187,7 +188,7 @@ def test_the_status_names_the_profile_of_the_app_being_read(tmp_path: Path) -> N
 
 
 def test_a_profile_s_settings_are_shown_with_its_sources_also_before_its_app_runs(tmp_path: Path) -> None:
-    core = make_core(tmp_path, Clients())
+    core = make_core(tmp_path=tmp_path, clients=Clients())
 
     view = core.profile_settings(GTA2.id)
 
@@ -201,26 +202,26 @@ def test_unknown_and_broken_profiles_have_no_settings(tmp_path: Path) -> None:
     profiles = FixedProfiles(GTA2)
     error = "broken-2000.json: must contain a JSON object."
     profiles.catalog.append(CatalogEntry("broken-2000", Origin.CUSTOM, Path("broken-2000.json"), None, error))
-    core = make_core(tmp_path, Clients(), profiles=profiles)
+    core = make_core(tmp_path=tmp_path, clients=Clients(), profiles=profiles)
 
     with pytest.raises(UnknownProfileError, match='no profile "nope"'):
         core.profile_settings("nope")
     with pytest.raises(UnknownProfileError, match='no profile "nope"'):
         core.change_profile_settings("nope", SettingsChange(ducking=False))
     with pytest.raises(BrokenProfileError, match=r'"broken-2000" cannot be read \(broken-2000\.json: must contain'):
-        core.set_source_enabled("broken-2000", "messages", False)
+        core.set_source_enabled("broken-2000", "messages", enabled=False)
     assert not (tmp_path / "settings" / "profiles").exists()
 
 
 def test_core_rejects_voices_that_are_not_available(tmp_path: Path) -> None:
-    core = make_core(tmp_path, Clients())
+    core = make_core(tmp_path=tmp_path, clients=Clients())
 
     with pytest.raises(VoiceError, match=r'no voice "piper:missing"\. Available: piper:en_US'):
         change(core, voice="piper:missing")
 
 
 def test_a_change_with_one_bad_setting_changes_nothing(tmp_path: Path) -> None:
-    core = make_core(tmp_path, Clients())
+    core = make_core(tmp_path=tmp_path, clients=Clients())
     core.enter(playing(GTA2))
     events: list[Event] = []
     core.subscribe(events.append)
@@ -237,7 +238,7 @@ def test_a_change_with_one_bad_setting_changes_nothing(tmp_path: Path) -> None:
 
 def test_a_voice_is_previewed_in_its_language_without_touching_the_game_voice(tmp_path: Path) -> None:
     clients, previews = Clients(), Clients()
-    core = make_core(tmp_path, clients, previews=previews)
+    core = make_core(tmp_path=tmp_path, clients=clients, previews=previews)
     core.enter(playing(GTA2))
 
     core.preview_voice(ADAM.id)
@@ -252,7 +253,7 @@ def test_a_voice_is_previewed_in_its_language_without_touching_the_game_voice(tm
 def test_a_voice_in_a_language_without_a_sample_says_the_language_s_name(tmp_path: Path) -> None:
     previews = Clients()
     pavel = VoiceInfo("windows:Microsoft Pavel", "windows", "Microsoft Pavel", "ru-RU", "Windows")
-    core = make_core(tmp_path, Clients(), voices=[pavel], previews=previews)
+    core = make_core(tmp_path=tmp_path, clients=Clients(), voices=[pavel], previews=previews)
 
     core.preview_voice(pavel.id)
 
@@ -260,7 +261,7 @@ def test_a_voice_in_a_language_without_a_sample_says_the_language_s_name(tmp_pat
 
 
 def test_output_language_switches_to_the_voice_last_used_for_it(tmp_path: Path) -> None:
-    core = make_core(tmp_path, Clients())
+    core = make_core(tmp_path=tmp_path, clients=Clients())
     change(core, voice=PAULINA.id)
     change(core, voice=LJSPEECH.id)
 
@@ -270,20 +271,20 @@ def test_output_language_switches_to_the_voice_last_used_for_it(tmp_path: Path) 
 
 
 def test_output_language_without_a_remembered_voice_takes_the_first_that_speaks_it(tmp_path: Path) -> None:
-    core = make_core(tmp_path, Clients())
+    core = make_core(tmp_path=tmp_path, clients=Clients())
 
     assert change(core, output_language="pl").voice == ADAM.id
 
 
 def test_output_language_keeps_a_voice_that_already_speaks_it(tmp_path: Path) -> None:
-    core = make_core(tmp_path, Clients())
+    core = make_core(tmp_path=tmp_path, clients=Clients())
     change(core, voice=PAULINA.id)
 
     assert change(core, output_language="pl").voice == PAULINA.id
 
 
 def test_output_language_without_any_voice_keeps_the_current_voice(tmp_path: Path) -> None:
-    core = make_core(tmp_path, Clients(), voices=[LJSPEECH])
+    core = make_core(tmp_path=tmp_path, clients=Clients(), voices=[LJSPEECH])
 
     view = change(core, output_language="pl")
 
@@ -291,7 +292,7 @@ def test_output_language_without_any_voice_keeps_the_current_voice(tmp_path: Pat
 
 
 def test_a_voice_chosen_with_an_output_language_wins_over_the_one_the_language_picks(tmp_path: Path) -> None:
-    core = make_core(tmp_path, Clients())
+    core = make_core(tmp_path=tmp_path, clients=Clients())
 
     view = change(core, output_language="pl", voice=PAULINA.id)
 
@@ -299,7 +300,7 @@ def test_a_voice_chosen_with_an_output_language_wins_over_the_one_the_language_p
 
 
 def test_languages_are_saved_and_checked(tmp_path: Path) -> None:
-    core = make_core(tmp_path, Clients())
+    core = make_core(tmp_path=tmp_path, clients=Clients())
     core.enter(playing(GTA2))
 
     change(core, input_language="pl", output_language="pl")
@@ -314,7 +315,7 @@ def test_languages_are_saved_and_checked(tmp_path: Path) -> None:
 
 
 def test_ducking_settings_are_saved(tmp_path: Path) -> None:
-    core = make_core(tmp_path, Clients())
+    core = make_core(tmp_path=tmp_path, clients=Clients())
     core.enter(playing(GTA2))
 
     view = change(core, ducking=False, lowered_volume=0.5)
@@ -328,7 +329,7 @@ def test_ducking_settings_are_saved(tmp_path: Path) -> None:
 
 def test_speech_settings_are_saved_and_used_for_the_next_line(tmp_path: Path) -> None:
     clients = Clients()
-    core = make_core(tmp_path, clients)
+    core = make_core(tmp_path=tmp_path, clients=clients)
     core.enter(playing(GTA2))
 
     view = change(core, speech_rate=1.5, new_line=NewLine.CUT_OFF)
@@ -342,7 +343,7 @@ def test_speech_settings_are_saved_and_used_for_the_next_line(tmp_path: Path) ->
 
 
 def test_subtitle_settings_are_saved(tmp_path: Path) -> None:
-    core = make_core(tmp_path, Clients())
+    core = make_core(tmp_path=tmp_path, clients=Clients())
     core.enter(playing(GTA2))
 
     view = change(core, subtitles=True, subtitle_size="large", subtitle_position="bottom")
@@ -356,78 +357,78 @@ def test_subtitle_settings_are_saved(tmp_path: Path) -> None:
 
 def test_pause_resume_and_stop_line(tmp_path: Path) -> None:
     clients = Clients()
-    core = make_core(tmp_path, clients)
+    core = make_core(tmp_path=tmp_path, clients=clients)
     core.enter(playing(GTA2))
 
     core.stop_line()
-    assert core.set_paused(True).paused is True
+    assert core.set_paused(paused=True).paused is True
     assert clients.started[0].stopped == 2
-    assert core.set_paused(False).paused is False
+    assert core.set_paused(paused=False).paused is False
 
 
 BOTH_ON = {Output.TEXT: True, Output.SPEECH: True}
 
 
 def test_stages_of_the_app_being_read_are_switched_per_output_and_stay_switched(tmp_path: Path) -> None:
-    core = make_core(tmp_path, Clients())
+    core = make_core(tmp_path=tmp_path, clients=Clients())
     core.enter(playing(GTA2))
 
-    view = core.set_stage_enabled(GTA2.id, "messages/1:suffix", Output.SPEECH, False)
+    view = core.set_stage_enabled(GTA2.id, "messages/1:suffix", Output.SPEECH, enabled=False)
 
     assert [stage.enabled for stage in view.sources[0].stages] == [BOTH_ON, {Output.TEXT: True, Output.SPEECH: False}]
     assert (view.sources[0].stages[0].type, view.sources[0].stages[0].summary) == ("suffix", "adds a suffix")
     assert core.status().sources == view.sources
     assert core.stage_switch("messages/1:suffix", Output.SPEECH) is False
     assert core.stage_switch("messages/1:suffix", Output.TEXT) is None
-    core.set_stage_enabled(GTA2.id, "messages/1:suffix", Output.TEXT, True)
+    core.set_stage_enabled(GTA2.id, "messages/1:suffix", Output.TEXT, enabled=True)
     assert saved_for(tmp_path, GTA2).stage_switches == {"messages/1:suffix": {Output.SPEECH: False, Output.TEXT: True}}
 
 
 def test_the_user_can_switch_on_a_stage_its_profile_starts_off(tmp_path: Path) -> None:
-    core = make_core(tmp_path, Clients())
+    core = make_core(tmp_path=tmp_path, clients=Clients())
     speech_only = StageSettings("suffix", {}, text=False)
     core.enter(playing(replace(GTA2, sources=(replace(GTA2.sources[0], stages=(speech_only,)),))))
 
     assert core.status().sources[0].stages[0].enabled == {Output.TEXT: False, Output.SPEECH: True}
-    view = core.set_stage_enabled(GTA2.id, "messages/0:suffix", Output.TEXT, True)
+    view = core.set_stage_enabled(GTA2.id, "messages/0:suffix", Output.TEXT, enabled=True)
     assert view.sources[0].stages[0].enabled == BOTH_ON
 
 
 def test_stages_of_a_profile_whose_app_does_not_run_are_switched_and_saved(tmp_path: Path) -> None:
-    core = make_core(tmp_path, Clients())
+    core = make_core(tmp_path=tmp_path, clients=Clients())
     events: list[Event] = []
     core.subscribe(events.append)
 
-    view = core.set_stage_enabled(GTA2.id, "messages/0:suffix", Output.TEXT, False)
+    view = core.set_stage_enabled(GTA2.id, "messages/0:suffix", Output.TEXT, enabled=False)
 
     assert view.sources[0].stages[0].enabled == {Output.TEXT: False, Output.SPEECH: True}
     assert events == [view]
     assert saved_for(tmp_path, GTA2).stage_switches == {"messages/0:suffix": {Output.TEXT: False}}
     with pytest.raises(StageError, match='has no stage "messages/9:x"'):
-        core.set_stage_enabled(GTA2.id, "messages/9:x", Output.TEXT, False)
+        core.set_stage_enabled(GTA2.id, "messages/9:x", Output.TEXT, enabled=False)
     with pytest.raises(UnknownProfileError):
-        core.set_stage_enabled("nope", "messages/0:suffix", Output.TEXT, False)
+        core.set_stage_enabled("nope", "messages/0:suffix", Output.TEXT, enabled=False)
 
 
 def test_sources_of_the_game_being_read_can_be_switched_off_and_stay_off(tmp_path: Path) -> None:
-    core = make_core(tmp_path, Clients())
+    core = make_core(tmp_path=tmp_path, clients=Clients())
     core.enter(playing(GTA2))
 
-    view = core.set_source_enabled(GTA2.id, "messages", False)
+    view = core.set_source_enabled(GTA2.id, "messages", enabled=False)
 
     assert (view.sources[0].type, view.sources[0].enabled) == ("fixed", False)
     assert not core.is_source_enabled("messages")
     assert saved_for(tmp_path, GTA2).disabled_sources == ("messages",)
-    core.set_source_enabled(GTA2.id, "messages", True)
+    core.set_source_enabled(GTA2.id, "messages", enabled=True)
     assert saved_for(tmp_path, GTA2).disabled_sources == ()
     with pytest.raises(SourceError, match='has no source "signs"'):
-        core.set_source_enabled(GTA2.id, "signs", False)
+        core.set_source_enabled(GTA2.id, "signs", enabled=False)
 
 
 def test_sources_of_a_profile_whose_app_does_not_run_are_switched_and_saved(tmp_path: Path) -> None:
-    core = make_core(tmp_path, Clients())
+    core = make_core(tmp_path=tmp_path, clients=Clients())
 
-    view = core.set_source_enabled(GTA2.id, "messages", False)
+    view = core.set_source_enabled(GTA2.id, "messages", enabled=False)
 
     assert (view.running, view.sources[0].enabled) == (False, False)
     assert saved_for(tmp_path, GTA2).disabled_sources == ("messages",)
@@ -436,7 +437,7 @@ def test_sources_of_a_profile_whose_app_does_not_run_are_switched_and_saved(tmp_
 
 
 def test_each_game_keeps_its_own_settings(tmp_path: Path) -> None:
-    core = make_core(tmp_path, Clients())
+    core = make_core(tmp_path=tmp_path, clients=Clients())
     core.enter(playing(MAD_MAX))
     change(core, MAD_MAX, output_language="pl", speech_rate=1.5)
     core.leave()
@@ -452,10 +453,10 @@ def test_each_game_keeps_its_own_settings(tmp_path: Path) -> None:
 
 
 def test_a_game_played_for_the_first_time_starts_with_the_defaults(tmp_path: Path) -> None:
-    core = make_core(tmp_path, Clients())
+    core = make_core(tmp_path=tmp_path, clients=Clients())
     core.enter(playing(GTA2))
     change(core, input_language="pl", voice=PAULINA.id)
-    core.set_source_enabled(GTA2.id, "messages", False)
+    core.set_source_enabled(GTA2.id, "messages", enabled=False)
     core.leave()
 
     core.enter(playing(MAD_MAX))
@@ -468,7 +469,7 @@ def test_a_game_played_for_the_first_time_starts_with_the_defaults(tmp_path: Pat
 
 def test_a_voice_is_loaded_only_while_a_game_is_read(tmp_path: Path) -> None:
     clients = Clients()
-    core = make_core(tmp_path, clients)
+    core = make_core(tmp_path=tmp_path, clients=clients)
     core.enter(playing(MAD_MAX))
     change(core, MAD_MAX, output_language="pl")
     core.leave()
@@ -487,7 +488,7 @@ def test_a_game_whose_voice_is_not_installed_speaks_with_another_for_its_languag
         '{"voice": "piper:pl_PL-gone-medium", "output_language": "pl"}', "utf-8"
     )
     clients = Clients()
-    core = make_core(tmp_path, clients)
+    core = make_core(tmp_path=tmp_path, clients=clients)
 
     core.enter(playing(MAD_MAX))
 
@@ -497,7 +498,7 @@ def test_a_game_whose_voice_is_not_installed_speaks_with_another_for_its_languag
 
 def test_without_a_voice_for_the_output_language_nothing_is_spoken(tmp_path: Path) -> None:
     clients = Clients()
-    core = make_core(tmp_path, clients, voices=[LJSPEECH])
+    core = make_core(tmp_path=tmp_path, clients=clients, voices=[LJSPEECH])
     core.enter(playing(GTA2))
 
     view = change(core, output_language="pl")
@@ -512,7 +513,7 @@ def test_without_a_voice_for_the_output_language_nothing_is_spoken(tmp_path: Pat
 def test_a_voice_installed_while_a_game_is_read_is_used_right_away(tmp_path: Path) -> None:
     clients = Clients()
     installed = [LJSPEECH]
-    core = make_core(tmp_path, clients, voices=installed)
+    core = make_core(tmp_path=tmp_path, clients=clients, voices=installed)
     core.enter(playing(GTA2))
     change(core, output_language="pl")
     assert not clients.started[-1].said
@@ -531,13 +532,13 @@ def test_a_voice_installed_while_a_game_is_read_is_used_right_away(tmp_path: Pat
 
 def test_no_voice_is_loaded_while_waiting_for_a_app(tmp_path: Path) -> None:
     clients = Clients()
-    make_core(tmp_path, clients)
+    make_core(tmp_path=tmp_path, clients=clients)
 
     assert clients.started == []
 
 
 def test_the_defaults_apply_again_once_the_game_closes(tmp_path: Path) -> None:
-    core = make_core(tmp_path, Clients())
+    core = make_core(tmp_path=tmp_path, clients=Clients())
     core.enter(playing(GTA2))
     change(core, input_language="pl")
 
@@ -550,7 +551,7 @@ POLISH_ONLY = app_with(SourceSettings("fixed", "messages", 0.25, {}, (StageSetti
 
 
 def test_the_status_says_why_a_stage_does_nothing_and_keeps_its_tick(tmp_path: Path) -> None:
-    core = make_core(tmp_path, Clients())
+    core = make_core(tmp_path=tmp_path, clients=Clients())
     core.enter(playing(POLISH_ONLY))
 
     stage = core.status().sources[0].stages[0]
@@ -562,7 +563,7 @@ def test_the_status_says_why_a_stage_does_nothing_and_keeps_its_tick(tmp_path: P
 
 
 def test_a_profile_s_stages_are_shown_for_its_own_languages(tmp_path: Path) -> None:
-    core = make_core(tmp_path, Clients(), profiles=FixedProfiles(GTA2, POLISH_ONLY))
+    core = make_core(tmp_path=tmp_path, clients=Clients(), profiles=FixedProfiles(GTA2, POLISH_ONLY))
     core.enter(playing(GTA2))
 
     assert core.profile_settings(POLISH_ONLY.id).sources[0].stages[0].inactive == "Only Polish"
@@ -619,7 +620,7 @@ def test_source_errors_while_the_game_is_exiting_are_not_reported(tmp_path: Path
 
 
 def test_changes_made_at_the_same_time_are_all_kept(tmp_path: Path) -> None:
-    core = make_core(tmp_path, Clients())
+    core = make_core(tmp_path=tmp_path, clients=Clients())
     core.enter(playing(GTA2))
     rounds = 300
     start = threading.Barrier(2)
@@ -648,7 +649,7 @@ def test_changes_made_at_the_same_time_are_all_kept(tmp_path: Path) -> None:
 
 
 def test_an_unsupported_build_is_shown_until_it_exits(tmp_path: Path) -> None:
-    core = make_core(tmp_path, Clients())
+    core = make_core(tmp_path=tmp_path, clients=Clients())
     events: list[Event] = []
     core.subscribe(events.append)
 
@@ -663,23 +664,23 @@ def test_an_unsupported_build_is_shown_until_it_exits(tmp_path: Path) -> None:
 
 
 def test_a_disabled_profile_is_saved_stops_being_read_and_shows_its_state(tmp_path: Path) -> None:
-    core = make_core(tmp_path, Clients())
+    core = make_core(tmp_path=tmp_path, clients=Clients())
     core.enter(playing(GTA2))
     events: list[Event] = []
     core.subscribe(events.append)
 
     assert [view.state for view in core.profiles()] == [ProfileState.READING]
     assert core.used_profiles() == [GTA2]
-    status = core.set_profile_enabled(GTA2.id, False)
+    status = core.set_profile_enabled(GTA2.id, enabled=False)
 
     assert events == [status]
     assert core.used_profiles() == []
     assert [view.state for view in core.profiles()] == [ProfileState.DISABLED]
     assert load_shared(tmp_path).disabled_profiles == (GTA2.id,)
-    core.set_profile_enabled(GTA2.id, True)
+    core.set_profile_enabled(GTA2.id, enabled=True)
     assert load_shared(tmp_path).disabled_profiles == ()
     with pytest.raises(UnknownProfileError, match='no profile "nope"'):
-        core.set_profile_enabled("nope", False)
+        core.set_profile_enabled("nope", enabled=False)
 
 
 def test_profiles_imported_copied_or_removed_count_at_once(tmp_path: Path) -> None:
@@ -688,7 +689,7 @@ def test_profiles_imported_copied_or_removed_count_at_once(tmp_path: Path) -> No
     game = {"version": 1, "app": {"title": "Game", "year": 2000}, "match": {"executables": [{"name": "game.exe"}]}}
     (bundled / "game-2000.json").write_text(json.dumps(game), "utf-8")
     store = ProfileStore(tmp_path / "user", bundled, PluginSchemas(sources={}, stages={}))
-    core = make_core(tmp_path, Clients(), profiles=store)
+    core = make_core(tmp_path=tmp_path, clients=Clients(), profiles=store)
     events: list[Event] = []
     core.subscribe(events.append)
 
@@ -710,7 +711,7 @@ def test_profiles_imported_copied_or_removed_count_at_once(tmp_path: Path) -> No
 def test_without_a_game_the_status_shows_the_voice_a_new_game_would_get(tmp_path: Path) -> None:
     # The default voice is not installed; a new game would speak English with the installed one.
     alan = VoiceInfo("piper:en_GB-alan-low", "piper", "en_GB-alan-low", "en-GB", "Piper")
-    core = make_core(tmp_path, Clients(), voices=[alan, ADAM])
+    core = make_core(tmp_path=tmp_path, clients=Clients(), voices=[alan, ADAM])
 
     assert core.status().voice == alan.id
 
@@ -730,7 +731,9 @@ REMOTE = Profile(
 
 def test_a_profile_not_set_up_is_not_read_until_its_integration_is_enabled(tmp_path: Path) -> None:
     remote = FakeIntegration()
-    core = make_core(tmp_path, Clients(), profiles=FixedProfiles(GTA2, REMOTE), integrations={"remote": remote})
+    core = make_core(
+        tmp_path=tmp_path, clients=Clients(), profiles=FixedProfiles(GTA2, REMOTE), integrations={"remote": remote}
+    )
     events: list[Event] = []
     core.subscribe(events.append)
 
@@ -742,7 +745,7 @@ def test_a_profile_not_set_up_is_not_read_until_its_integration_is_enabled(tmp_p
         "Not read until the Fake integration is enabled.",
     )
 
-    view = core.set_integration_enabled("remote", True)
+    view = core.set_integration_enabled("remote", enabled=True)
 
     assert view == IntegrationView(
         "remote", "Fake integration", FakeIntegration.description, IntegrationState(IntegrationStatus.ENABLED)
@@ -750,20 +753,20 @@ def test_a_profile_not_set_up_is_not_read_until_its_integration_is_enabled(tmp_p
     assert [type(event) for event in events] == [Status]
     assert [profile.id for profile in core.used_profiles()] == [GTA2.id, REMOTE.id]
     assert [view.state for view in core.profiles()] == [ProfileState.NOT_RUNNING, ProfileState.NOT_RUNNING]
-    core.set_integration_enabled("remote", False)
+    core.set_integration_enabled("remote", enabled=False)
     assert remote.calls == ["enable", "disable"]
     assert [view.state for view in core.profiles()][1] == ProfileState.NOT_SET_UP
 
 
 def test_a_profile_is_no_longer_watched_once_its_integration_is_disabled(tmp_path: Path) -> None:
     core = make_core(
-        tmp_path,
-        Clients(),
+        tmp_path=tmp_path,
+        clients=Clients(),
         profiles=FixedProfiles(REMOTE),
         integrations={"remote": FakeIntegration(IntegrationStatus.ENABLED)},
     )
     assert core.used_profiles() == [REMOTE]
-    core.set_integration_enabled("remote", False)
+    core.set_integration_enabled("remote", enabled=False)
 
     assert core.used_profiles() == []
 
@@ -773,7 +776,12 @@ def test_integrations_are_listed_and_one_that_cannot_be_checked_is_unavailable(
 ) -> None:
     remote, other = FakeIntegration(), FakeIntegration(IntegrationStatus.ENABLED)
     remote.failure = OSError("Access is denied")
-    core = make_core(tmp_path, Clients(), profiles=FixedProfiles(REMOTE), integrations={"remote": remote, "a": other})
+    core = make_core(
+        tmp_path=tmp_path,
+        clients=Clients(),
+        profiles=FixedProfiles(REMOTE),
+        integrations={"remote": remote, "a": other},
+    )
 
     views = core.integrations()
     core.integrations()
@@ -789,23 +797,23 @@ def test_an_integration_that_cannot_change_now_changes_nothing(tmp_path: Path) -
     refusing.refusal = "Close the app first, then try again."
     unavailable = FakeIntegration(IntegrationStatus.UNAVAILABLE, "The app is not installed.")
     integrations = {"refusing": refusing, "unavailable": unavailable}
-    core = make_core(tmp_path, Clients(), integrations=integrations)
+    core = make_core(tmp_path=tmp_path, clients=Clients(), integrations=integrations)
     events: list[Event] = []
     core.subscribe(events.append)
 
     with pytest.raises(IntegrationError, match="Close the app first"):
-        core.set_integration_enabled("refusing", True)
+        core.set_integration_enabled("refusing", enabled=True)
     with pytest.raises(IntegrationError, match="The app is not installed."):
-        core.set_integration_enabled("unavailable", True)
+        core.set_integration_enabled("unavailable", enabled=True)
     with pytest.raises(UnknownIntegrationError, match='no integration "nope". Integrations: refusing, unavailable.'):
-        core.set_integration_enabled("nope", True)
+        core.set_integration_enabled("nope", enabled=True)
 
     assert events == []
     assert unavailable.calls == []
 
 
 def test_the_status_shows_the_last_source_error_until_it_works_again_or_the_app_changes(tmp_path: Path) -> None:
-    core = make_core(tmp_path, Clients())
+    core = make_core(tmp_path=tmp_path, clients=Clients())
     core.enter(playing(GTA2))
     messages = ErrorEvent("source.error", "messages", "Cannot read the text.")
     help_box = ErrorEvent("source.error", "help", "Cannot read the help box.")
@@ -835,7 +843,7 @@ def test_the_status_shows_why_a_failing_source_fails_now(tmp_path: Path) -> None
         checks.append(pid)
         return True
 
-    core = make_core(tmp_path, Clients(), is_running=running)
+    core = make_core(tmp_path=tmp_path, clients=Clients(), is_running=running)
     core.enter(playing(GTA2))
     first = ErrorEvent("source.error", "messages", "No subtitles for A.")
     help_box = ErrorEvent("source.error", "help", "Cannot read the help box.")

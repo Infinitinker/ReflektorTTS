@@ -190,7 +190,7 @@ def copyright_line() -> str:
     return next(line for line in COPYRIGHT.read_text("utf-8").splitlines() if line.startswith("Copyright"))
 
 
-def source_commit(draft: bool) -> str:
+def source_commit(*, draft: bool) -> str:
     """The commit the release is built from. A release needs every change committed; a draft may
     have changes, which the commit then lacks."""
     changes = git("status", "--porcelain")
@@ -316,10 +316,10 @@ def main() -> None:
     draft = parser.parse_args().draft
     release = version("reflektortts")
     source = source_address()
-    commit = source_commit(draft)
+    commit = source_commit(draft=draft)
     compiler = iscc()
     copyright = copyright_line()
-    third_party = notices("reflektortts", draft)
+    third_party = notices("reflektortts", draft=draft)
     if not draft and not is_current(third_party):
         raise SystemExit(f"{NOTICES} is out of date: run python tools/notices.py, then commit it.")
     packages = shipped_distributions("reflektortts")

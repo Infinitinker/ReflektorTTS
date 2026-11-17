@@ -23,7 +23,7 @@ def test_routes_get_their_sources_and_stages_and_broken_sources_are_reported() -
         SourceSettings("fixed", "messages", 0.25, {"text": "hi"}, (StageSettings("suffix", {"suffix": "!"}),)),
     )
 
-    routes = build_routes(app, SOURCES, STAGES, errors.append)
+    routes = build_routes(app=app, sources=SOURCES, stages=STAGES, on_error=errors.append)
 
     assert len(routes) == 1
     assert routes[0].source.name == "messages"
@@ -46,7 +46,9 @@ def test_stages_are_given_the_profiles_glossary() -> None:
     app = app_with(SourceSettings("fixed", "messages", 0.25, {"text": "hi"}, (StageSettings("suffix", {}),)))
     app = RunningApp(replace(app.profile, glossary=glossary), app.process)
 
-    build_routes(app, SOURCES, {"suffix": StagePlugin("suffix", {}, create)}, lambda error: None)
+    build_routes(
+        app=app, sources=SOURCES, stages={"suffix": StagePlugin("suffix", {}, create)}, on_error=lambda error: None
+    )
 
     assert given == [glossary, glossary]
 
@@ -65,7 +67,9 @@ def test_a_source_whose_stage_cannot_start_is_reported_closed_and_skipped() -> N
     stages = {"broken": StagePlugin("broken", {}, broken_stage)}
     app = app_with(SourceSettings("fixed", "messages", 0.25, {}, (StageSettings("broken", {}),)))
 
-    routes = build_routes(app, {"fixed": SourcePlugin("fixed", {}, create)}, stages, errors.append)
+    routes = build_routes(
+        app=app, sources={"fixed": SourcePlugin("fixed", {}, create)}, stages=stages, on_error=errors.append
+    )
 
     assert routes == []
     assert created[0].closed
@@ -86,10 +90,10 @@ def test_read_game_runs_until_the_game_exits_then_closes_sources() -> None:
         return running.is_set()
 
     read_app(
-        app_with(),
-        [Route(source, {Output.SPEECH: Chain([Suffix("!")])})],
-        {Output.SPEECH: [sink]},
-        threading.Event(),
+        app=app_with(),
+        routes=[Route(source, {Output.SPEECH: Chain([Suffix("!")])})],
+        sinks={Output.SPEECH: [sink]},
+        stop=threading.Event(),
         is_running=is_running,
         check_seconds=0.01,
     )
@@ -103,7 +107,9 @@ def test_read_game_returns_when_stopped() -> None:
     stop = threading.Event()
     stop.set()
 
-    read_app(app_with(), [Route(source)], {}, stop, is_running=lambda pid: True, check_seconds=0.01)
+    read_app(
+        app=app_with(), routes=[Route(source)], sinks={}, stop=stop, is_running=lambda pid: True, check_seconds=0.01
+    )
 
     assert source.closed
 
@@ -122,7 +128,14 @@ def test_build_routes_asks_whether_each_source_and_stage_is_enabled() -> None:
         asked.append(name)
         return False
 
-    routes = build_routes(app, SOURCES, STAGES, lambda error: None, stage_switch, is_source_enabled)
+    routes = build_routes(
+        app=app,
+        sources=SOURCES,
+        stages=STAGES,
+        on_error=lambda error: None,
+        stage_switch=stage_switch,
+        is_source_enabled=is_source_enabled,
+    )
 
     assert routes[0].chains[Output.TEXT].is_enabled(0) is False
     assert routes[0].is_source_enabled() is False
@@ -133,7 +146,7 @@ def test_each_output_starts_with_the_stages_its_profile_starts_on_there() -> Non
     stage = StageSettings("suffix", {"suffix": "!"}, text=False)
     app = app_with(SourceSettings("fixed", "messages", 0.25, {"text": "hi"}, (stage,)))
 
-    [route] = build_routes(app, SOURCES, STAGES, lambda error: None)
+    [route] = build_routes(app=app, sources=SOURCES, stages=STAGES, on_error=lambda error: None)
 
     assert route.chains[Output.TEXT].is_enabled(0) is False
     assert route.chains[Output.SPEECH].is_enabled(0) is True
@@ -145,7 +158,9 @@ def test_a_stage_that_does_nothing_with_the_languages_is_skipped() -> None:
     )
     current = [Languages("en", "en")]
 
-    routes = build_routes(app, SOURCES, STAGES, lambda error: None, languages=lambda: current[0])
+    routes = build_routes(
+        app=app, sources=SOURCES, stages=STAGES, on_error=lambda error: None, languages=lambda: current[0]
+    )
 
     assert routes[0].chains[Output.SPEECH].is_enabled(0) is False
     current[0] = Languages("en", "pl")

@@ -16,7 +16,7 @@ class _Respelling:
     """A language's respelled terms, and how to find them: as whole words, unless the text read
     or spoken is written without spaces between words."""
 
-    def __init__(self, terms: TermFinder, language: str, spaced: bool) -> None:
+    def __init__(self, terms: TermFinder, language: str, *, spaced: bool) -> None:
         self._terms = terms
         self._language = language
         endings = NAME_ENDINGS.get(language, ())
@@ -24,7 +24,7 @@ class _Respelling:
         declined = (
             r"(?:'?(?P<ending>(?i:" + "|".join(sorted(endings, key=len, reverse=True)) + ")))?" if endings else ""
         )
-        self._pattern = re.compile(word_bounded(rf"(?P<term>{terms.alternation}){declined}", spaced))
+        self._pattern = re.compile(word_bounded(rf"(?P<term>{terms.alternation}){declined}", separates_words=spaced))
 
     def apply(self, text: str) -> str:
         return self._pattern.sub(self._respell, text)
@@ -55,7 +55,7 @@ class Pronounce:
             glossary = self._glossaries.get(read_in, ())
             terms = TermFinder(term for term in glossary if spoken_in in term.pronounce)
             spaced = separates_words(read_in) and separates_words(spoken_in)
-            self._respellings[languages] = _Respelling(terms, spoken_in, spaced) if terms else None
+            self._respellings[languages] = _Respelling(terms, spoken_in, spaced=spaced) if terms else None
         return self._respellings[languages]
 
 

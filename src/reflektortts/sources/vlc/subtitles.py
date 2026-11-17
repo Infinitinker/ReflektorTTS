@@ -162,12 +162,12 @@ def _match(media_words: list[str], path: Path, depth: int, language: str) -> Can
     the media; None if it is neither, so it is not read."""
     name_words = words(path.name)
     if name_words == media_words:
-        return Candidate(path, False, depth, ())
+        return Candidate(path, tagged=False, depth=depth, extra=())
     extra = _extra_words(media_words, name_words)
     regions = set(REGION.findall(unicodedata.normalize("NFC", path.name).lower()))
     if extra is None or _languages_in(extra, regions) != {language}:
         return None
-    return Candidate(path, True, depth, extra)
+    return Candidate(path, tagged=True, depth=depth, extra=extra)
 
 
 def find_subtitles(media: Path, language: str) -> SubtitleFile | None:

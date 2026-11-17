@@ -34,12 +34,12 @@ def test_enabling_adds_a_hidden_start_of_this_exe_and_disabling_removes_it() -> 
     autostart = Autostart(registry, EXE, NAME)
     assert not autostart.enabled()
 
-    autostart.enable(True)
+    autostart.enable(enabled=True)
 
     assert registry.values == {(RUN_KEY, NAME): COMMAND}
     assert autostart.enabled()
 
-    autostart.enable(False)
+    autostart.enable(enabled=False)
 
     assert registry.values == {}
     assert not autostart.enabled()
@@ -66,7 +66,7 @@ def test_an_entry_disabled_in_task_manager_is_off_until_enabled_again() -> None:
     autostart = Autostart(registry, EXE, NAME)
     assert not autostart.enabled()
 
-    autostart.enable(True)
+    autostart.enable(enabled=True)
 
     assert autostart.enabled()
     assert (APPROVED_KEY, NAME) not in registry.values
@@ -90,7 +90,7 @@ def test_a_failed_change_leaves_task_managers_mark_alone() -> None:
     registry.values[(APPROVED_KEY, NAME)] = DISABLED_BY_TASK_MANAGER
 
     with pytest.raises(OSError):
-        Autostart(registry, EXE, NAME).enable(True)
+        Autostart(registry, EXE, NAME).enable(enabled=True)
 
     assert registry.values == {(APPROVED_KEY, NAME): DISABLED_BY_TASK_MANAGER}
 

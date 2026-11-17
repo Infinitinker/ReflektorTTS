@@ -30,6 +30,7 @@ PREVIEW_LABELS = ("Preview", "Playing…")
 class DownloadsTab:
     def __init__(
         self,
+        *,
         parent: ttk.Notebook,
         status_bar: StatusBar,
         on_download: Callable[[DownloadItem], None],
@@ -147,7 +148,7 @@ class DownloadsTab:
         self._status_bar.set_text(self.frame, summary_text(items))
         self._show_selected()
 
-    def show_preview(self, voice: str, playing: bool) -> None:
+    def show_preview(self, voice: str, *, playing: bool) -> None:
         """A voice's preview started (also while it loads) or ended; one plays at a time."""
         if playing:
             self._playing = voice
@@ -231,7 +232,7 @@ class DownloadsTab:
     def _play_preview(self) -> None:
         item = self._selected()
         if item is not None and self._on_preview is not None:
-            self.show_preview(item.id, True)
+            self.show_preview(item.id, playing=True)
             self._on_preview(item)
 
     def _act(self) -> None:

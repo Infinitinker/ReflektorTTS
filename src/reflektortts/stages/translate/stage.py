@@ -61,7 +61,9 @@ class Translate:
     def _rules_for(self, language: str) -> GlossaryRules:
         """The glossary rules for lines in an input language, made the first time they are needed."""
         if language not in self._rules:
-            self._rules[language] = GlossaryRules(self._glossaries.get(language, ()), separates_words(language))
+            self._rules[language] = GlossaryRules(
+                self._glossaries.get(language, ()), separates_words=separates_words(language)
+            )
         return self._rules[language]
 
     def _translate(self, pair: Pair, text: str, rules: GlossaryRules) -> str:

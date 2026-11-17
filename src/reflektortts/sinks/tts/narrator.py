@@ -17,7 +17,7 @@ class NarratorClient(Protocol):
 
     def say(self, text: str, rate: float, new_line: NewLine) -> None: ...
 
-    def stop(self, drop_waiting: bool) -> None: ...
+    def stop(self, *, drop_waiting: bool) -> None: ...
 
     def close(self) -> None: ...
 
@@ -111,21 +111,21 @@ class Narrator:
         if client is not None:
             client.close()
 
-    def _stop(self, drop_waiting: bool) -> None:
+    def _stop(self, *, drop_waiting: bool) -> None:
         """Stops speech, if any: a TTS process that has died has nothing to stop. That is only
         logged here; the next line spoken reports it to the user."""
         if self._client is None:
             return
         try:
-            self._client.stop(drop_waiting)
+            self._client.stop(drop_waiting=drop_waiting)
         except TtsProcessError as error:
             logger.warning("Nothing to stop: %s", error)
 
     def _start(self, voice: str) -> NarratorClient:
         client_id = next(self._client_ids)
-        return self._start_client(voice, lambda active: self._client_speaking(client_id, active))
+        return self._start_client(voice, lambda active: self._client_speaking(client_id, active=active))
 
-    def _client_speaking(self, client_id: int, active: bool) -> None:
+    def _client_speaking(self, client_id: int, *, active: bool) -> None:
         with self._speaking_lock:
             was_speaking = bool(self._speaking)
             if active:

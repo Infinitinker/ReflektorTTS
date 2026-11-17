@@ -45,7 +45,7 @@ _psapi.GetModuleBaseNameW.restype = wintypes.DWORD
 
 class WindowsProcessMemory:
     def __init__(self, pid: int) -> None:
-        handle = _kernel32.OpenProcess(PROCESS_QUERY_INFORMATION | PROCESS_VM_READ, False, pid)
+        handle = _kernel32.OpenProcess(PROCESS_QUERY_INFORMATION | PROCESS_VM_READ, False, pid)  # noqa: FBT003 - OpenProcess(access, inherit, pid)
         if not handle:
             raise ProcessMemoryError(
                 f"Cannot open the app’s process (Windows error {ctypes.get_last_error()}). "

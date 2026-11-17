@@ -37,7 +37,9 @@ def test_windows_always_has_a_tray(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 @pytest.mark.parametrize(("owner", "expected"), [(TRAY_OWNER, True), (NONE, False)])
-def test_on_linux_a_tray_owns_the_tray_selection(monkeypatch: pytest.MonkeyPatch, owner: int, expected: bool) -> None:
+def test_on_linux_a_tray_owns_the_tray_selection(
+    monkeypatch: pytest.MonkeyPatch, owner: int, *, expected: bool
+) -> None:
     xlib = pytest.importorskip("Xlib.display", reason="python-xlib is installed only on Linux")
     display = FakeDisplay(owner)
     monkeypatch.setattr(sys, "platform", "linux")

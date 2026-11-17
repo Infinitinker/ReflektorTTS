@@ -18,7 +18,7 @@ from reflektortts.languages import (
 
 def test_every_iso_639_1_language_is_known_with_its_names_and_codes() -> None:
     assert len(LANGUAGES) == 182
-    assert LANGUAGES["de"] == Language("de", "Deutsch", "German", "ger", "deu", "cp1252", True)
+    assert LANGUAGES["de"] == Language("de", "Deutsch", "German", "ger", "deu", "cp1252", separates_words=True)
     assert LANGUAGES["pl"].name == "Polski"
     assert LANGUAGES["sr"].code_page == "cp1251"
     assert not LANGUAGES["ja"].separates_words

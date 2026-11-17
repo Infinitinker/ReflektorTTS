@@ -133,7 +133,7 @@ def simple_microphone() -> list[Image.Image]:
     return [layer(BLACK, body, 19), layer(SMALL_HEAD, head)]
 
 
-def icon(simple: bool) -> Image.Image:
+def icon(*, simple: bool) -> Image.Image:
     image = spotlight()
     # Drawn with the pop filter on the left, then mirrored: microphone left, pop filter right.
     for part in simple_microphone() if simple else [*microphone(), *pop_filter()]:

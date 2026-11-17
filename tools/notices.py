@@ -159,7 +159,7 @@ def license_texts(package: Distribution) -> list[str]:
     return texts + _kept(canonicalize_name(package.metadata["Name"]))
 
 
-def notices(root: str, draft: bool) -> str:
+def notices(root: str, *, draft: bool) -> str:
     """The text of THIRD-PARTY-NOTICES.md. Raises MissingNoticeError naming every package without
     license text, unless draft, which marks them in the text instead."""
     packages = shipped_distributions(root)

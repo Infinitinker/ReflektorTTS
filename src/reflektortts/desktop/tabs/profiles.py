@@ -63,6 +63,7 @@ user's attention; others have the default color."""
 class ProfilesTab:
     def __init__(
         self,
+        *,
         parent: ttk.Notebook,
         status_bar: StatusBar,
         on_enable: Callable[[ProfileItem, bool], None],

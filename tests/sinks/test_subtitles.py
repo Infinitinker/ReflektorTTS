@@ -43,8 +43,8 @@ def published() -> Published:
 def make_subtitles(published: Published) -> Iterator[Callable[..., SubtitlesSink]]:
     made: list[SubtitlesSink] = []
 
-    def make(enabled: bool = True, timing: Timing = QUICK) -> SubtitlesSink:
-        made.append(SubtitlesSink(published, enabled, timing))
+    def make(*, enabled: bool = True, timing: Timing = QUICK) -> SubtitlesSink:
+        made.append(SubtitlesSink(published, enabled=enabled, timing=timing))
         return made[-1]
 
     yield make
@@ -68,21 +68,21 @@ def test_a_spoken_line_stays_until_a_moment_after_the_voice_stops(
     subtitles = make_subtitles()
 
     subtitles.deliver(line("Nice wheels."))
-    subtitles.speaking(True)
+    subtitles.speaking(active=True)
     time.sleep(0.2)
     assert published.texts == ["Nice wheels."]
-    subtitles.speaking(False)
+    subtitles.speaking(active=False)
 
     wait_until(lambda: published.texts == ["Nice wheels.", ""])
 
 
 def test_a_new_line_replaces_the_one_shown(make_subtitles: Callable[..., SubtitlesSink], published: Published) -> None:
     subtitles = make_subtitles()
-    subtitles.speaking(True)
+    subtitles.speaking(active=True)
 
     subtitles.deliver(line("First."))
     subtitles.deliver(line("Second."))
-    subtitles.speaking(False)
+    subtitles.speaking(active=False)
 
     wait_until(lambda: published.texts == ["First.", "Second.", ""])
 
@@ -91,7 +91,7 @@ def test_long_lines_stay_longer_than_short_ones() -> None:
     timing = Timing(min_seconds=2.0, characters_per_second=15.0, hold=1.0)
     published = Published()
     clock = [100.0]
-    subtitles = SubtitlesSink(published, True, timing, clock=lambda: clock[0])
+    subtitles = SubtitlesSink(published, enabled=True, timing=timing, clock=lambda: clock[0])
     try:
         subtitles.deliver(line("x" * 60))
         clock[0] += 3.9
@@ -108,17 +108,17 @@ def test_nothing_is_shown_while_switched_off_and_switching_off_hides_the_subtitl
     subtitles.deliver(line("Hidden."))
     assert published.texts == []
 
-    subtitles.configure(True)
-    subtitles.speaking(True)
+    subtitles.configure(enabled=True)
+    subtitles.speaking(active=True)
     subtitles.deliver(line("Shown."))
-    subtitles.configure(False)
+    subtitles.configure(enabled=False)
 
     assert published.texts == ["Shown.", ""]
 
 
 def test_close_hides_the_subtitle(published: Published) -> None:
-    subtitles = SubtitlesSink(published, True, QUICK)
-    subtitles.speaking(True)
+    subtitles = SubtitlesSink(published, enabled=True, timing=QUICK)
+    subtitles.speaking(active=True)
     subtitles.deliver(line("Bye."))
 
     subtitles.close()

@@ -23,21 +23,23 @@ def languages_of(settings: ProfileSettings) -> Languages:
     return Languages(input=settings.input_language, output=settings.output_language)
 
 
-def switched(disabled: tuple[str, ...], key: str, enabled: bool) -> tuple[str, ...]:
+def switched(disabled: tuple[str, ...], key: str, *, enabled: bool) -> tuple[str, ...]:
     """Switched-off keys, with key switched on or off."""
     return tuple(sorted(set(disabled) - {key} if enabled else set(disabled) | {key}))
 
 
-def with_source_switched(profile: Profile, settings: ProfileSettings, name: str, enabled: bool) -> ProfileSettings:
+def with_source_switched(profile: Profile, settings: ProfileSettings, name: str, *, enabled: bool) -> ProfileSettings:
     """The settings with a source switched on or off. Raises SourceError if the profile has no such source."""
     names = [source.name for source in profile.sources]
     if name not in names:
         raise SourceError(f'{profile.app.title} has no source "{name}". Its sources: {", ".join(names)}.')
-    return ProfileSettings(**{**vars(settings), "disabled_sources": switched(settings.disabled_sources, name, enabled)})
+    return ProfileSettings(
+        **{**vars(settings), "disabled_sources": switched(settings.disabled_sources, name, enabled=enabled)}
+    )
 
 
 def with_stage_switched(
-    profile: Profile, settings: ProfileSettings, key: str, output: Output, enabled: bool
+    profile: Profile, settings: ProfileSettings, key: str, output: Output, *, enabled: bool
 ) -> ProfileSettings:
     """The settings with a stage switched on or off for an output; from then on the profile no
     longer decides it. Raises StageError if the profile has no such stage."""
@@ -62,7 +64,7 @@ def stage_state(
         type=stage.type,
         summary=plugin.summary if plugin is not None else "",
         warning=plugin.warning_when_disabled if plugin is not None else None,
-        enabled={output: stage_on(stage, output, stage_switch(settings, key, output)) for output in Output},
+        enabled={output: stage_on(stage, output, switch=stage_switch(settings, key, output)) for output in Output},
         inactive=inactive_reason(plugin, languages_of(settings)) if plugin is not None else None,
     )
 
@@ -85,7 +87,7 @@ def source_stages(
 
 
 def settings_view(
-    profile: Profile, settings: ProfileSettings, running: bool, voice: str, plugins: Mapping[str, StagePlugin]
+    profile: Profile, settings: ProfileSettings, *, running: bool, voice: str, plugins: Mapping[str, StagePlugin]
 ) -> ProfileSettingsView:
     """voice is the one the settings speak with (see voice_for)."""
     return ProfileSettingsView(

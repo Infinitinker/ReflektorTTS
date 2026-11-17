@@ -87,7 +87,7 @@ class Application:
         self._feed = StatusFeed(
             lambda status: self._later(lambda: self._show(status)),
             lambda progress: self._later(lambda: self._download_progress(progress)),
-            lambda preview: self._later(lambda: self._show_preview(preview.voice, preview.playing)),
+            lambda preview: self._later(lambda: self._show_preview(preview.voice, playing=preview.playing)),
         )
         self._tray = Tray(
             on_open=lambda: self._later(self._window_show),
@@ -99,7 +99,7 @@ class Application:
             ),
         )
         self._window = Window(
-            root,
+            root=root,
             on_pause_toggle=self._toggle_pause,
             on_open_logs=lambda: open_folder(log_dir()),
             on_open_settings=lambda: open_folder(config_dir() / SETTINGS_FOLDER),
@@ -131,7 +131,7 @@ class Application:
             autostart_supported=autostart_supported(),
             has_tray=self._has_tray,
         )
-        self._window.settings.show_start_with_windows(self._start_with_windows())
+        self._window.settings.show_start_with_windows(enabled=self._start_with_windows())
 
     def start(self) -> None:
         quit_on_sign_out(self._root, self._quit)
@@ -175,7 +175,9 @@ class Application:
             self._fetching_names = True
             self._in_background(self._fetch_names)
         self._window.status.show(status)
-        self._tray.show_status(describe(status), status is not None and status.paused, status is not None)
+        self._tray.show_status(
+            describe(status), paused=status is not None and status.paused, connected=status is not None
+        )
 
     def _fetch_names(self) -> None:
         """Runs in the background; the status is shown again with the names on Tkinter's thread."""
@@ -216,9 +218,9 @@ class Application:
     def _check_port(self) -> None:
         """Runs in the background: asks whatever holds the port, then hands the answer to Tkinter."""
         by_reflektortts = reflektortts_answers()
-        self._later(lambda: self._port_taken(by_reflektortts))
+        self._later(lambda: self._port_taken(by_reflektortts=by_reflektortts))
 
-    def _port_taken(self, by_reflektortts: bool) -> None:
+    def _port_taken(self, *, by_reflektortts: bool) -> None:
         """The local API could not open its port: tells the user why, then quits."""
         if by_reflektortts:
             message = f"{app_name()} is already running: look for its icon next to the clock."
@@ -266,11 +268,11 @@ class Application:
             return
         self._later(lambda: self._window.profiles.show(items, integrations))
 
-    def _change_integration(self, item: IntegrationItem, enabled: bool) -> None:
+    def _change_integration(self, item: IntegrationItem, enabled: bool) -> None:  # noqa: FBT001 - called as on_integration(item, enabled)
         body = {"enabled": enabled}
-        self._profile_request("PATCH", f"/integrations/{item.id}", body, failure_text(item, enabled))
+        self._profile_request("PATCH", f"/integrations/{item.id}", body, failure_text(item, enabled=enabled))
 
-    def _enable_profile(self, item: ProfileItem, enabled: bool) -> None:
+    def _enable_profile(self, item: ProfileItem, enabled: bool) -> None:  # noqa: FBT001 - called as on_enable_profile(item, enabled)
         action = "enabled" if enabled else "disabled"
         body = {"id": item.id, "enabled": enabled}
         self._profile_request("PATCH", "/profiles", body, f"{name_text(item)} could not be {action}")
@@ -310,7 +312,7 @@ class Application:
         if messagebox.askyesno("ReflektorTTS", question, parent=self._root):
             self._profile_request("DELETE", f"/profiles/{item.id}", None, f"{file_name(item)} could not be removed")
 
-    def _import_profile(self, replace: bool = False, chosen: str = "") -> None:
+    def _import_profile(self, *, replace: bool = False, chosen: str = "") -> None:
         """Asks for a profile file and sends its contents; the core checks it before saving it."""
         path = chosen or filedialog.askopenfilename(
             parent=self._root, title="Import a profile", filetypes=[("Profiles", "*.json"), ("All files", "*")]
@@ -369,7 +371,7 @@ class Application:
             tab.show_message("Loading…")
         self._in_background(lambda: self._fetch_list(refresh=True))
 
-    def _fetch_list(self, refresh: bool) -> None:
+    def _fetch_list(self, *, refresh: bool) -> None:
         """Runs in the background; the list is shown on Tkinter's thread. Errors are reported
         when the list is fetched from the internet, not each time it is shown again."""
         try:
@@ -388,7 +390,7 @@ class Application:
         listing = DownloadList((*downloads.items, *others), downloads.errors)
         self._later(lambda: self._show_list(listing, report_errors=refresh))
 
-    def _show_list(self, listing: DownloadList, report_errors: bool) -> None:
+    def _show_list(self, listing: DownloadList, *, report_errors: bool) -> None:
         self._items = {item.id: item for item in listing.items}
         for kind, tab in self._window.downloads.items():
             tab.show([item for item in listing.items if item.kind == kind])
@@ -444,21 +446,21 @@ class Application:
                 request_json("POST", "/voices/preview", {"voice": item.id})
             except ApiClientError as error:
                 message = str(error)
-                self._later(lambda: self._show_preview(item.id, False))
+                self._later(lambda: self._show_preview(item.id, playing=False))
                 self._later(lambda: self._show_error(error_text(f"{item.name} could not be previewed", message)))
 
         self._in_background(preview)
 
-    def _show_preview(self, voice: str, playing: bool) -> None:
+    def _show_preview(self, voice: str, *, playing: bool) -> None:
         for tab in self._window.downloads.values():
-            tab.show_preview(voice, playing)
+            tab.show_preview(voice, playing=playing)
 
     def _in_background(self, work: Callable[[], None]) -> None:
         threading.Thread(target=work, name="api request", daemon=True).start()
 
     def _window_show(self) -> None:
         # Task Manager may have changed it meanwhile.
-        self._window.settings.show_start_with_windows(self._start_with_windows())
+        self._window.settings.show_start_with_windows(enabled=self._start_with_windows())
         self._tray.refresh()
         self._window.show()
 
@@ -490,18 +492,18 @@ class Application:
         """Whether ReflektorTTS starts with Windows; None where it cannot. Called on any thread."""
         return None if self._autostart is None else self._autostart.enabled()
 
-    def _set_start_with_windows(self, enabled: bool) -> None:
+    def _set_start_with_windows(self, enabled: bool) -> None:  # noqa: FBT001 - called as on_start_with_windows(enabled)
         if self._autostart is None:
             return
         try:
-            self._autostart.enable(enabled)
+            self._autostart.enable(enabled=enabled)
         except OSError:
             logger.exception("Cannot change whether ReflektorTTS starts with Windows")
             self._show_error(
                 "Start with Windows could not be changed: try again, or turn it on or off in Windows "
                 "Settings > Apps > Startup."
             )
-        self._window.settings.show_start_with_windows(self._start_with_windows())
+        self._window.settings.show_start_with_windows(enabled=self._start_with_windows())
         self._tray.refresh()
 
     def _quit(self) -> None:

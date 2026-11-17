@@ -72,7 +72,7 @@ def test_empty_text_passes_without_opening_the_engine() -> None:
     ],
 )
 def test_it_does_nothing_for_matching_languages_or_without_an_installed_model(
-    app: str, output: str, installed: bool, reason: str | None, monkeypatch: pytest.MonkeyPatch
+    app: str, output: str, *, installed: bool, reason: str | None, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(translate_stage, "installed_model", lambda package: Path("model") if installed else None)
 

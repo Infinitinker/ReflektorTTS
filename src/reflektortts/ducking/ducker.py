@@ -51,6 +51,7 @@ class Ducker:
         self,
         open_volume: OpenAppVolume,
         records: DuckRecords,
+        *,
         enabled: bool = True,
         lowered_volume: float = DEFAULT_LOWERED_VOLUME,
         timing: Timing = DEFAULT_TIMING,
@@ -77,7 +78,7 @@ class Ducker:
         self._thread = threading.Thread(target=self._run, name="ducker", daemon=True)
         self._thread.start()
 
-    def watch(self, app: ProcessInfo | None, still_running: bool = False) -> None:
+    def watch(self, app: ProcessInfo | None, still_running: bool = False) -> None:  # noqa: FBT001, FBT002 - called as watch_sound(app, still_running)
         """Sets the app to lower; None when no app is read. still_running tells, with None, that the
         app left still runs (reading stopped, or its profile was disabled), so a lowered app gets its
         volume back now; one that exited keeps its record, for when it starts again."""
@@ -87,7 +88,7 @@ class Ducker:
             self._put_back_left = still_running
             self._changed.notify()
 
-    def speaking(self, active: bool) -> None:
+    def speaking(self, *, active: bool) -> None:
         with self._changed:
             if active and not self._speaking:
                 self._stretch += 1
@@ -96,7 +97,7 @@ class Ducker:
             self._speaking = active
             self._changed.notify()
 
-    def configure(self, enabled: bool, lowered_volume: float) -> None:
+    def configure(self, *, enabled: bool, lowered_volume: float) -> None:
         with self._changed:
             self._enabled = enabled
             self._lowered_volume = lowered_volume

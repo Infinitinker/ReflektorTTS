@@ -28,6 +28,7 @@ DOWNLOAD_TABS = {Kind.VOICE: "Voices", Kind.TRANSLATION: "Translations"}
 class Window:
     def __init__(
         self,
+        *,
         root: tk.Tk,
         on_pause_toggle: Callable[[], None],
         on_open_logs: Callable[[], None],
@@ -62,7 +63,7 @@ class Window:
         root.title("ReflektorTTS")
         # Kept here: Tkinter drops an image nothing in Python refers to.
         self._icons = [icon_photo(size) for size in ICON_SIZES]
-        root.iconphoto(True, *self._icons)
+        root.iconphoto(True, *self._icons)  # noqa: FBT003 - Tk's iconphoto(default, *images)
         root.geometry(f"{SIZE[0]}x{SIZE[1]}")
         root.minsize(*SIZE)
         root.protocol("WM_DELETE_WINDOW", on_close)
@@ -73,32 +74,32 @@ class Window:
         self._notebook.grid(row=0, column=0, sticky="nsew", padx=8, pady=(8, 6))
         self._status_bar = StatusBar(root, row=1)
         self.status = StatusTab(
-            self._notebook,
-            self._status_bar,
-            on_pause_toggle,
-            on_read_profile_settings,
-            profile_settings_missing,
-            on_quit,
-            on_open_link,
-            about,
-            languages_text,
-            voice_title,
-            has_tray,
+            notebook=self._notebook,
+            status_bar=self._status_bar,
+            on_pause_toggle=on_pause_toggle,
+            on_read_profile_settings=on_read_profile_settings,
+            profile_settings_missing=profile_settings_missing,
+            on_quit=on_quit,
+            on_open_link=on_open_link,
+            about=about,
+            languages_text=languages_text,
+            voice_title=voice_title,
+            has_tray=has_tray,
         )
         self._notebook.add(self.status.frame, text="Status")
         self.profiles = ProfilesTab(
-            self._notebook,
-            self._status_bar,
-            on_enable_profile,
-            on_profile_settings,
-            profile_settings_missing,
-            on_copy_profile,
-            on_remove_profile,
-            on_import_profile,
-            on_reload_profiles,
-            on_open_profiles,
-            on_integration,
-            languages_text,
+            parent=self._notebook,
+            status_bar=self._status_bar,
+            on_enable=on_enable_profile,
+            on_profile_settings=on_profile_settings,
+            profile_settings_missing=profile_settings_missing,
+            on_copy=on_copy_profile,
+            on_remove=on_remove_profile,
+            on_import=on_import_profile,
+            on_reload=on_reload_profiles,
+            on_open_folder=on_open_profiles,
+            on_integration=on_integration,
+            languages_text=languages_text,
         )
         self._notebook.add(self.profiles.frame, text="Profiles")
 
@@ -107,18 +108,25 @@ class Window:
         for kind, title in DOWNLOAD_TABS.items():
             # Only voices can be heard before use.
             preview = on_preview if kind == Kind.VOICE else None
-            tab = DownloadsTab(self._notebook, self._status_bar, on_download, on_remove, preview, languages_text)
+            tab = DownloadsTab(
+                parent=self._notebook,
+                status_bar=self._status_bar,
+                on_download=on_download,
+                on_remove=on_remove,
+                on_preview=preview,
+                languages_text=languages_text,
+            )
             self._notebook.add(tab.frame, text=title)
             self.downloads[kind.value] = tab
         self.settings = SettingsTab(
             self._notebook,
             self._status_bar,
             files_text,
-            autostart_supported,
-            on_start_with_windows,
-            on_open_settings,
-            on_open_logs,
-            on_open_profiles,
+            autostart_supported=autostart_supported,
+            on_start_with_windows=on_start_with_windows,
+            on_open_settings=on_open_settings,
+            on_open_logs=on_open_logs,
+            on_open_profiles=on_open_profiles,
         )
         self._notebook.add(self.settings.frame, text="Settings")
         self._notebook.bind(

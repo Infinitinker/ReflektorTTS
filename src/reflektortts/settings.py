@@ -146,11 +146,11 @@ def _profile_settings(data: dict[str, Any]) -> ProfileSettings:
         # Unsupported languages, such as a leftover "auto", become the default.
         input_language=_choice(data, "input_language", tuple(LANGUAGES), defaults.input_language),
         output_language=_choice(data, "output_language", tuple(LANGUAGES), defaults.output_language),
-        ducking=_flag(data, "ducking", defaults.ducking),
+        ducking=_flag(data, "ducking", default=defaults.ducking),
         lowered_volume=_number(data, "lowered_volume", defaults.lowered_volume, 0.0, 1.0),
         speech_rate=_number(data, "speech_rate", defaults.speech_rate, MIN_RATE, MAX_RATE),
         new_line=NewLine(_choice(data, "new_line", tuple(NewLine), defaults.new_line)),
-        subtitles=_flag(data, "subtitles", defaults.subtitles),
+        subtitles=_flag(data, "subtitles", default=defaults.subtitles),
         subtitle_size=_choice(data, "subtitle_size", SIZES, defaults.subtitle_size),
         subtitle_position=_choice(data, "subtitle_position", POSITIONS, defaults.subtitle_position),
         disabled_sources=_texts(data.get("disabled_sources")),
@@ -163,7 +163,7 @@ def _text(data: dict[str, Any], key: str, default: str) -> str:
     return value if isinstance(value, str) else default
 
 
-def _flag(data: dict[str, Any], key: str, default: bool) -> bool:
+def _flag(data: dict[str, Any], key: str, *, default: bool) -> bool:
     value = data.get(key)
     return value if isinstance(value, bool) else default
 

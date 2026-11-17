@@ -105,7 +105,7 @@ class Speaker:
             self._waiting.append(_Line(text, rate, speed_up=new_line is NewLine.SPEED_UP))
             self._changed.notify()
 
-    def stop(self, drop_waiting: bool = True) -> None:
+    def stop(self, *, drop_waiting: bool = True) -> None:
         with self._changed:
             if drop_waiting:
                 self._waiting.clear()
@@ -125,7 +125,7 @@ class Speaker:
                 idle = not self._waiting
             if idle and speaking:
                 speaking = False
-                self._on_speaking(False)
+                self._on_speaking(False)  # noqa: FBT003 - on_speaking(active)
             with self._changed:
                 while not self._waiting:
                     if self._closed:
@@ -140,7 +140,7 @@ class Speaker:
                 cancel = self._cancel = threading.Event()
             if not speaking:
                 speaking = True
-                self._on_speaking(True)
+                self._on_speaking(True)  # noqa: FBT003 - on_speaking(active)
             try:
                 self._player.play(without_trailing_silence(self._engine.synthesize(line.text, rate)), cancel)
             except Exception:
@@ -157,7 +157,7 @@ def _catching_up(rate: float, late: int) -> float:
 class SpeakerControl(Protocol):
     def say(self, text: str, rate: float = 1.0, new_line: NewLine = NewLine.CUT_OFF) -> None: ...
 
-    def stop(self, drop_waiting: bool = True) -> None: ...
+    def stop(self, *, drop_waiting: bool = True) -> None: ...
 
     def close(self) -> None: ...
 
@@ -173,7 +173,7 @@ def serve(connection: Connection, speaker: SpeakerControl) -> None:
             if isinstance(message, Say):
                 speaker.say(message.text, message.rate, message.new_line)
             elif isinstance(message, Stop):
-                speaker.stop(message.drop_waiting)
+                speaker.stop(drop_waiting=message.drop_waiting)
             else:
                 logger.error("Ignoring unknown TTS message %r", message)
     finally:
@@ -183,7 +183,7 @@ def serve(connection: Connection, speaker: SpeakerControl) -> None:
 def report_to(events: Connection) -> Callable[[bool], None]:
     """Sends Speaking messages to the core; a core that has gone away is not an error here."""
 
-    def report(active: bool) -> None:
+    def report(active: bool) -> None:  # noqa: FBT001 - called as on_speaking(active)
         try:
             events.send(Speaking(active))
         except OSError:

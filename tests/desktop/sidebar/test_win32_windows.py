@@ -55,14 +55,14 @@ def test_a_window_is_measured_in_physical_pixels_on_its_display() -> None:
 class OldWindows:
     """A DLL of a Windows without the functions asked for."""
 
-    def __init__(self, name: str, use_last_error: bool = False) -> None:
+    def __init__(self, name: str, *, use_last_error: bool = False) -> None:
         self.name = name
 
     def __getattr__(self, function: str) -> object:
         raise AttributeError(f"function '{function}' not found")
 
 
-def missing_dll(name: str, use_last_error: bool = False) -> object:
+def missing_dll(name: str, *, use_last_error: bool = False) -> object:
     raise OSError(f"Could not find module '{name}'")
 
 

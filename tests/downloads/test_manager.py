@@ -13,7 +13,7 @@ from reflektortts.events import DownloadEvent
 TIMEOUT = 5
 
 
-def entry(entry_id: str, installed: bool = False) -> Entry:
+def entry(entry_id: str, *, installed: bool = False) -> Entry:
     return Entry(
         entry_id, Kind.VOICE, entry_id.split(":")[1], ("pl",), 100, None, "https://example.invalid", installed, "Fake"
     )
@@ -28,7 +28,7 @@ class FakeSource:
         self.release = threading.Event()
         self.removed: list[str] = []
 
-    def entries(self, refresh: bool) -> list[Entry]:
+    def entries(self, *, refresh: bool) -> list[Entry]:
         if self.failing:
             raise DownloadError(
                 "Could not reach the voice list. Check your internet connection, then close and open the window again."

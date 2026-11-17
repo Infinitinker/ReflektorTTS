@@ -22,7 +22,7 @@ def stage_key(source: str, position: int, stage_type: str) -> str:
     return f"{source}/{position}:{stage_type}"
 
 
-def stage_on(stage: StageSettings, output: Output, switch: bool | None) -> bool:
+def stage_on(stage: StageSettings, output: Output, *, switch: bool | None) -> bool:
     """Whether a stage is on for an output: as the user switched it, else as its profile starts it."""
     if switch is not None:
         return switch
@@ -41,7 +41,9 @@ def _enabled_check(
     stages = source.stages
     return lambda position: (
         stage_on(
-            stages[position], output, stage_switch(stage_key(source.name, position, stages[position].type), output)
+            stages[position],
+            output,
+            switch=stage_switch(stage_key(source.name, position, stages[position].type), output),
         )
         and inactive_reason(plugins[stages[position].type], languages()) is None
     )
@@ -52,6 +54,7 @@ def _source_check(source: str, is_source_enabled: Callable[[str], bool]) -> Call
 
 
 def build_routes(
+    *,
     app: RunningApp,
     sources: Mapping[str, SourcePlugin],
     stages: Mapping[str, StagePlugin],
@@ -91,6 +94,7 @@ def build_routes(
 
 
 def read_app(
+    *,
     app: RunningApp,
     routes: Sequence[Route],
     sinks: Mapping[Output, Sequence[Sink]],
@@ -106,9 +110,9 @@ def read_app(
     for on_error, on_works_again and on_still_failing."""
     runner_stop = threading.Event()
     runner = Runner(
-        routes,
-        sinks,
-        on_error,
+        routes=routes,
+        sinks=sinks,
+        on_error=on_error,
         languages=languages,
         on_works_again=on_works_again,
         on_still_failing=on_still_failing,

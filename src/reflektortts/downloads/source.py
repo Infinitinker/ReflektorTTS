@@ -61,7 +61,7 @@ class DownloadStateError(DownloadError):
 
 
 class DownloadSource(Protocol):
-    def entries(self, refresh: bool) -> list[Entry]:
+    def entries(self, *, refresh: bool) -> list[Entry]:
         """Its entries, in the languages ReflektorTTS supports. refresh fetches the list from the
         internet, falling back to the cached one; otherwise the cached list is used if there is one."""
 

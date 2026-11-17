@@ -17,8 +17,8 @@ class ClampedLabel:
         self._font = tkfont.Font(font=ttk.Style().lookup("TLabel", "font") or "TkDefaultFont")
         self._lines = lines
         self.frame = ttk.Frame(parent)
-        self.frame.grid_propagate(False)
-        self.frame.pack_propagate(False)
+        self.frame.grid_propagate(flag=False)
+        self.frame.pack_propagate(flag=False)
         self._label = ttk.Label(self.frame, text="", justify="left", anchor="nw")
         self._label.pack(fill="both", expand=True)
         # As tall as the label asks to be for that many lines, its own padding included.
@@ -58,7 +58,7 @@ class ClampedLabel:
         if not self._cut or self._tooltip is not None:
             return
         tooltip = tk.Toplevel(self.frame)
-        tooltip.wm_overrideredirect(True)
+        tooltip.wm_overrideredirect(boolean=True)
         ttk.Label(
             tooltip,
             text=self._text,

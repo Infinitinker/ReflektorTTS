@@ -64,7 +64,7 @@ def sources(native: Path) -> Iterator[PurePosixPath]:
                 yield relative
 
 
-def resolve(native: Path, source: PurePosixPath, name: str, quoted: bool) -> PurePosixPath | None:
+def resolve(native: Path, source: PurePosixPath, name: str, *, quoted: bool) -> PurePosixPath | None:
     """The project header an include names, relative to native/, as the compiler finds it: for a quoted
     include, first next to the including file, then in the part's include directories. None if it is
     none of the project's headers."""
@@ -141,7 +141,7 @@ def problems(native: Path) -> list[Problem]:
                 continue
             quoted = match.group(1) == '"'
             include = f'"{match.group(2)}"' if quoted else f"<{match.group(2)}>"
-            header = resolve(native, source, match.group(2), quoted)
+            header = resolve(native, source, match.group(2), quoted=quoted)
             if header is None:
                 if quoted:
                     unknown = "is none of the project's headers: include system and library headers with <>"

@@ -100,7 +100,7 @@ def test_module_lists_are_split_at_colons_in_lowercase() -> None:
 def test_vlcrc_is_in_vlcs_own_config_folder(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     calls = []
 
-    def config_path(name: str, appauthor: bool, roaming: bool) -> Path:
+    def config_path(name: str, *, appauthor: bool, roaming: bool) -> Path:
         calls.append((name, appauthor, roaming))
         return tmp_path
 

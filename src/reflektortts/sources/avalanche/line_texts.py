@@ -20,7 +20,7 @@ class UnsupportedLanguageError(Exception):
 
 
 class LineTexts:
-    def __init__(self, game_dir: Path, background: bool = True) -> None:
+    def __init__(self, game_dir: Path, *, background: bool = True) -> None:
         self._game_dir = game_dir
         self._background = background
         self._lines: dict[str, dict[int, str]] = {}
