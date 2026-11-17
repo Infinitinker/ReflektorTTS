@@ -95,6 +95,9 @@ testpaths = ["tests"]
 # The end-to-end test starts the desktop app, so it runs only when asked for: pytest -m e2e.
 addopts = "-m 'not e2e'"
 markers = ["e2e: the end-to-end test of the desktop app"]
+# Every warning fails the tests: Python's (DeprecationWarning, ResourceWarning …), the libraries' and
+# pytest's own. One let through is an "ignore:" entry after "error", under a comment that says why.
+filterwarnings = ["error"]
 
 [tool.ruff]
 line-length = 120
