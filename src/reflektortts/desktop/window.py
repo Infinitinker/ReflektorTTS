@@ -7,12 +7,12 @@ from tkinter import ttk
 
 from reflektortts.desktop.about import About
 from reflektortts.desktop.api.catalog import DownloadItem
-from reflektortts.desktop.api.integrations import IntegrationItem
 from reflektortts.desktop.api.profiles import ProfileItem
 from reflektortts.desktop.icon import icon_photo
 from reflektortts.desktop.tabs.downloads import DownloadsTab
-from reflektortts.desktop.tabs.profiles import ProfilesTab
-from reflektortts.desktop.tabs.settings import SettingsTab
+from reflektortts.desktop.tabs.integration_window import IntegrationChange
+from reflektortts.desktop.tabs.profiles import ProfileEnabling, ProfilesTab
+from reflektortts.desktop.tabs.settings import SettingsTab, StartWithWindowsChange
 from reflektortts.desktop.tabs.status import StatusTab
 from reflektortts.desktop.widgets.status_bar import StatusBar
 from reflektortts.downloads.source import Kind
@@ -41,7 +41,7 @@ class Window:
         languages_text: Callable[[Sequence[str]], str],
         voice_title: Callable[[str], str],
         on_profiles_opened: Callable[[], None],
-        on_enable_profile: Callable[[ProfileItem, bool], None],
+        on_enable_profile: ProfileEnabling,
         on_profile_settings: Callable[[ProfileItem], None],
         on_read_profile_settings: Callable[[str, str], None],
         profile_settings_missing: str | None,
@@ -50,8 +50,8 @@ class Window:
         on_import_profile: Callable[[], None],
         on_reload_profiles: Callable[[], None],
         on_open_profiles: Callable[[], None],
-        on_integration: Callable[[IntegrationItem, bool], None],
-        on_start_with_windows: Callable[[bool], None],
+        on_integration: IntegrationChange,
+        on_start_with_windows: StartWithWindowsChange,
         on_quit: Callable[[], None],
         on_open_link: Callable[[str], None],
         about: About,

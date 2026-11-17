@@ -9,6 +9,7 @@ button that does not apply to the selected profile is grayed out."""
 import tkinter as tk
 from collections.abc import Callable, Sequence
 from tkinter import ttk
+from typing import Protocol
 
 from reflektortts.desktop.api.integrations import IntegrationItem, integrations_hint, integrations_of
 from reflektortts.desktop.api.profiles import (
@@ -23,7 +24,7 @@ from reflektortts.desktop.api.profiles import (
     rating_text,
     summary_text,
 )
-from reflektortts.desktop.tabs.integration_window import IntegrationWindow
+from reflektortts.desktop.tabs.integration_window import IntegrationChange, IntegrationWindow
 from reflektortts.desktop.tabs.medals import GAP, MEDALS, medal_photo
 from reflektortts.desktop.widgets.status_bar import StatusBar
 from reflektortts.desktop.widgets.tables import (
@@ -60,13 +61,19 @@ STATE_COLORS = {
 user's attention; others have the default color."""
 
 
+class ProfileEnabling(Protocol):
+    """Given a profile and whether to enable it."""
+
+    def __call__(self, item: ProfileItem, /, *, enabled: bool) -> None: ...
+
+
 class ProfilesTab:
     def __init__(
         self,
         *,
         parent: ttk.Notebook,
         status_bar: StatusBar,
-        on_enable: Callable[[ProfileItem, bool], None],
+        on_enable: ProfileEnabling,
         on_profile_settings: Callable[[ProfileItem], None],
         profile_settings_missing: str | None,
         on_copy: Callable[[ProfileItem], None],
@@ -74,7 +81,7 @@ class ProfilesTab:
         on_import: Callable[[], None],
         on_reload: Callable[[], None],
         on_open_folder: Callable[[], None],
-        on_integration: Callable[[IntegrationItem, bool], None],
+        on_integration: IntegrationChange,
         languages_text: Callable[[Sequence[str]], str],
     ) -> None:
         """profile_settings_missing: why the sidebar cannot be opened, or None when it can.
@@ -348,4 +355,4 @@ class ProfilesTab:
     def _act(self) -> None:
         item = self._selected()
         if item is not None and item.state != "broken":
-            self._on_enable(item, item.state == "disabled")
+            self._on_enable(item, enabled=item.state == "disabled")

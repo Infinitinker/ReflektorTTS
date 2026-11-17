@@ -6,13 +6,13 @@ from collections.abc import Callable
 from reflektortts.events import PreviewEvent
 from reflektortts.sinks.tts.client import TtsClient
 from reflektortts.sinks.tts.narrator import NarratorClient
-from reflektortts.tts.process import NewLine
+from reflektortts.tts.process import NewLine, SpeakingListener
 
 LOG_FILE = "reflektortts-preview.log"
 """Apart from the narrator's, which may be running at the same time."""
 
 
-def _start_client(voice: str, on_speaking: Callable[[bool], None], on_exit: Callable[[], None]) -> NarratorClient:
+def _start_client(voice: str, on_speaking: SpeakingListener, on_exit: Callable[[], None]) -> NarratorClient:
     return TtsClient(voice, on_speaking, on_exit, log_name=LOG_FILE)
 
 
@@ -35,7 +35,7 @@ class VoicePreview:
     def __init__(
         self,
         on_change: Callable[[PreviewEvent], None] = lambda _event: None,
-        start_client: Callable[[str, Callable[[bool], None], Callable[[], None]], NarratorClient] = _start_client,
+        start_client: Callable[[str, SpeakingListener, Callable[[], None]], NarratorClient] = _start_client,
         in_background: Callable[[Callable[[], None]], None] = _in_background,
     ) -> None:
         self._on_change = on_change
@@ -45,7 +45,7 @@ class VoicePreview:
         self._client: NarratorClient | None = None
 
     def play(self, voice: str, text: str) -> None:
-        def speaking(active: bool) -> None:  # noqa: FBT001 - called as on_speaking(active)
+        def speaking(*, active: bool) -> None:
             if not active:
                 self._in_background(client.close)
 

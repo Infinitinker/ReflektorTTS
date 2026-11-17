@@ -6,6 +6,7 @@ and it follows the integrations' state while it is open."""
 import tkinter as tk
 from collections.abc import Callable, Sequence
 from tkinter import ttk
+from typing import Protocol
 
 from reflektortts.desktop.api.integrations import ACTION_LABELS, IntegrationItem, action, state_text
 from reflektortts.desktop.widgets.clamped_label import ClampedLabel
@@ -22,13 +23,19 @@ TEXT_WIDTH = 440
 PADDING = 12
 
 
+class IntegrationChange(Protocol):
+    """Given an integration and whether to enable it."""
+
+    def __call__(self, item: IntegrationItem, /, *, enabled: bool) -> None: ...
+
+
 class IntegrationWindow:
     def __init__(
         self,
         parent: tk.Misc,
         title: str,
         items: Sequence[IntegrationItem],
-        on_change: Callable[[IntegrationItem, bool], None],
+        on_change: IntegrationChange,
         on_close: Callable[[], None],
     ) -> None:
         """on_change is given an integration and whether to enable it; on_close is called once the
@@ -88,7 +95,7 @@ class _GroupBox:
         parent: ttk.Frame,
         row: int,
         item: IntegrationItem,
-        on_change: Callable[[IntegrationItem, bool], None],
+        on_change: IntegrationChange,
     ) -> None:
         self.item = item
         self._on_change = on_change
@@ -119,4 +126,4 @@ class _GroupBox:
     def _act(self) -> None:
         label, clickable = action(self.item)
         if clickable:
-            self._on_change(self.item, label == ACTION_LABELS[0])
+            self._on_change(self.item, enabled=label == ACTION_LABELS[0])

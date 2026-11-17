@@ -51,6 +51,13 @@ class WatchedCore(Protocol):
     def languages(self) -> Languages: ...
 
 
+class SoundWatch(Protocol):
+    """Given the app whose sound to lower while it is read, or None, and whether the app left still
+    runs (see Ducker.watch)."""
+
+    def __call__(self, app: ProcessInfo | None, /, *, still_running: bool) -> None: ...
+
+
 class Watcher:
     """Finds the running apps of the core's profiles and reads them; see run."""
 
@@ -63,11 +70,10 @@ class Watcher:
         overlay_dirs: Sequence[Path],
         api_port: int,
         is_running: Callable[[int], bool],
-        watch_sound: Callable[[ProcessInfo | None, bool], None],
+        watch_sound: SoundWatch,
     ) -> None:
         """api_port is the local API's, which the overlay is told to connect to. watch_sound is
-        given the app whose sound to lower while it is read, or None, and whether the app left
-        still runs (see Ducker.watch)."""
+        told which app's sound to lower (see SoundWatch)."""
         self._core = core
         self._sources = sources
         self._stages = stages
@@ -92,7 +98,7 @@ class Watcher:
                 self.wait_while_unsupported(app, stop)
                 continue
             core.enter(app)
-            self._watch_sound(app.process, False)  # noqa: FBT003 - watch_sound(app, still_running)
+            self._watch_sound(app.process, still_running=False)
             if app.profile.overlay and self._overlay_dirs:
                 inject_overlay(app.process.pid, self._overlay_dirs, self._api_port)
             routes = build_routes(
@@ -123,7 +129,7 @@ class Watcher:
             )
             still_running = self._is_running(app.process.pid)
             logger.info("Stopped reading %s" if still_running else "%s closed", app.profile.app.title)
-            self._watch_sound(None, still_running)
+            self._watch_sound(None, still_running=still_running)
             core.leave()
 
     def wait_while_unsupported(self, app: RunningApp, stop: threading.Event) -> None:

@@ -4,11 +4,18 @@ in the settings panel): whether it starts with Windows, and where its files are.
 import tkinter as tk
 from collections.abc import Callable
 from tkinter import ttk
+from typing import Protocol
 
 from reflektortts.desktop.widgets.status_bar import StatusBar
 from reflektortts.desktop.widgets.theme import DIM
 
 PADDING = 16
+
+
+class StartWithWindowsChange(Protocol):
+    """Given whether ReflektorTTS is to start with Windows."""
+
+    def __call__(self, *, enabled: bool) -> None: ...
 
 
 class SettingsTab:
@@ -19,7 +26,7 @@ class SettingsTab:
         files_text: str,
         *,
         autostart_supported: bool,
-        on_start_with_windows: Callable[[bool], None],
+        on_start_with_windows: StartWithWindowsChange,
         on_open_settings: Callable[[], None],
         on_open_logs: Callable[[], None],
         on_open_profiles: Callable[[], None],
@@ -39,7 +46,7 @@ class SettingsTab:
                 startup,
                 text="Start with Windows",
                 variable=self._start_with_windows,
-                command=lambda: on_start_with_windows(self._start_with_windows.get()),
+                command=lambda: on_start_with_windows(enabled=self._start_with_windows.get()),
                 state="disabled",
             )
             self._autostart.grid(row=0, column=0, sticky="w")

@@ -224,7 +224,7 @@ class SpeakingRecorder:
         self.states: list[bool] = []
         self.changed = threading.Semaphore(0)
 
-    def __call__(self, active: bool) -> None:  # noqa: FBT001 - called as on_speaking(active)
+    def __call__(self, *, active: bool) -> None:
         self.states.append(active)
         self.changed.release()
 

@@ -75,6 +75,7 @@ from reflektortts.sinks.tts.narrator import Narrator
 from reflektortts.sinks.tts.preview import VoicePreview
 from reflektortts.sinks.tts.sink import TtsSink
 from reflektortts.tts.engine import VoiceError, VoiceInfo, available_voices, find_voice
+from reflektortts.tts.process import SpeakingListener
 from reflektortts.user_dirs import cache_dir, state_dir
 
 if TYPE_CHECKING:
@@ -100,7 +101,7 @@ def load_download_sources() -> dict[str, DownloadSource]:
     return sources
 
 
-def start_narrator(voice: str, on_speaking: Callable[[bool], None]) -> Narrator:
+def start_narrator(voice: str, on_speaking: SpeakingListener) -> Narrator:
     return Narrator(voice, on_speaking=on_speaking)
 
 
@@ -142,7 +143,7 @@ class Core:
         settings_dir: Path,
         overlay_dirs: Sequence[Path] = (),
         api_port: int = API_PORTS[INSTALLED],
-        narrator_factory: Callable[[str, Callable[[bool], None]], Narrator] = start_narrator,
+        narrator_factory: Callable[[str, SpeakingListener], Narrator] = start_narrator,
         list_voices: Callable[[], list[VoiceInfo]] = available_voices,
         is_running: Callable[[int], bool] = psutil.pid_exists,
         stages: Mapping[str, StagePlugin] | None = None,
@@ -572,7 +573,7 @@ class Core:
             self._speak()
             self._publish_status()
 
-    def _speaking(self, active: bool) -> None:  # noqa: FBT001 - called as on_speaking(active)
+    def _speaking(self, *, active: bool) -> None:
         """The narrator started speaking or fell silent: the app's sound and the subtitle follow."""
         self._ducker.speaking(active=active)
         self._subtitles.speaking(active=active)

@@ -78,7 +78,7 @@ class Ducker:
         self._thread = threading.Thread(target=self._run, name="ducker", daemon=True)
         self._thread.start()
 
-    def watch(self, app: ProcessInfo | None, still_running: bool = False) -> None:  # noqa: FBT001, FBT002 - called as watch_sound(app, still_running)
+    def watch(self, app: ProcessInfo | None, *, still_running: bool = False) -> None:
         """Sets the app to lower; None when no app is read. still_running tells, with None, that the
         app left still runs (reading stopped, or its profile was disabled), so a lowered app gets its
         volume back now; one that exited keeps its record, for when it starts again."""

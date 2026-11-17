@@ -60,7 +60,7 @@ def watcher(core: FakeCore, running: set[int]) -> Watcher:
         overlay_dirs=(),
         api_port=47822,
         is_running=lambda pid: pid in running,
-        watch_sound=lambda app, still_running: None,
+        watch_sound=lambda app, *, still_running: None,
     )
 
 

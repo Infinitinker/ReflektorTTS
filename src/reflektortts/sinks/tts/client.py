@@ -10,7 +10,7 @@ from typing import Self
 
 from reflektortts.logs import file_log_dir
 from reflektortts.tts.main import run
-from reflektortts.tts.process import NewLine, Say, Speaking, Stop
+from reflektortts.tts.process import NewLine, Say, Speaking, SpeakingListener, Stop
 
 logger = logging.getLogger(__name__)
 
@@ -22,7 +22,7 @@ class TtsProcessError(Exception):
 
 
 def receive_events(
-    events: Connection, on_speaking: Callable[[bool], None], on_exit: Callable[[], None] = lambda: None
+    events: Connection, on_speaking: SpeakingListener, on_exit: Callable[[], None] = lambda: None
 ) -> None:
     """Passes the TTS process's Speaking messages on until it exits, then calls on_exit; one that ends
     mid-line counts as falling silent."""
@@ -35,13 +35,13 @@ def receive_events(
                 break
             if isinstance(message, Speaking):
                 speaking = message.active
-                on_speaking(speaking)
+                on_speaking(active=speaking)
             else:
                 logger.error("Ignoring unknown TTS event %r", message)
     finally:
         events.close()
         if speaking:
-            on_speaking(False)  # noqa: FBT003 - on_speaking(active)
+            on_speaking(active=False)
         on_exit()
 
 
@@ -56,7 +56,7 @@ class TtsClient:
     def __init__(
         self,
         voice: str,
-        on_speaking: Callable[[bool], None] = lambda _active: None,
+        on_speaking: SpeakingListener = lambda **_: None,
         on_exit: Callable[[], None] = lambda: None,
         log_name: str = LOG_FILE,
     ) -> None:

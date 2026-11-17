@@ -3,7 +3,7 @@
 import logging
 import threading
 from collections import deque
-from collections.abc import Callable, Iterable
+from collections.abc import Iterable
 from dataclasses import dataclass
 from enum import StrEnum
 from multiprocessing.connection import Connection
@@ -59,6 +59,12 @@ class Speaking:
     active: bool
 
 
+class SpeakingListener(Protocol):
+    """Told when speech starts after silence (active) and when it falls silent."""
+
+    def __call__(self, *, active: bool) -> None: ...
+
+
 class AudioPlayer(Protocol):
     def play(self, chunks: Iterable[AudioChunk], cancel: threading.Event) -> bool: ...
 
@@ -83,7 +89,7 @@ class Speaker:
         self,
         engine: TtsEngine,
         player: AudioPlayer,
-        on_speaking: Callable[[bool], None] = lambda _active: None,
+        on_speaking: SpeakingListener = lambda **_: None,
     ) -> None:
         self._engine = engine
         self._player = player
@@ -125,7 +131,7 @@ class Speaker:
                 idle = not self._waiting
             if idle and speaking:
                 speaking = False
-                self._on_speaking(False)  # noqa: FBT003 - on_speaking(active)
+                self._on_speaking(active=False)
             with self._changed:
                 while not self._waiting:
                     if self._closed:
@@ -140,7 +146,7 @@ class Speaker:
                 cancel = self._cancel = threading.Event()
             if not speaking:
                 speaking = True
-                self._on_speaking(True)  # noqa: FBT003 - on_speaking(active)
+                self._on_speaking(active=True)
             try:
                 self._player.play(without_trailing_silence(self._engine.synthesize(line.text, rate)), cancel)
             except Exception:
@@ -180,10 +186,10 @@ def serve(connection: Connection, speaker: SpeakerControl) -> None:
         speaker.close()
 
 
-def report_to(events: Connection) -> Callable[[bool], None]:
+def report_to(events: Connection) -> SpeakingListener:
     """Sends Speaking messages to the core; a core that has gone away is not an error here."""
 
-    def report(active: bool) -> None:  # noqa: FBT001 - called as on_speaking(active)
+    def report(*, active: bool) -> None:
         try:
             events.send(Speaking(active))
         except OSError:

@@ -4,13 +4,11 @@ from collections.abc import Callable
 
 from reflektortts.sinks.tts.client import TtsProcessError
 from reflektortts.sinks.tts.narrator import Narrator
-from reflektortts.tts.process import NewLine
+from reflektortts.tts.process import NewLine, SpeakingListener
 
 
 class FakeClient:
-    def __init__(
-        self, voice: str, on_speaking: Callable[[bool], None], on_exit: Callable[[], None] = lambda: None
-    ) -> None:
+    def __init__(self, voice: str, on_speaking: SpeakingListener, on_exit: Callable[[], None] = lambda: None) -> None:
         self.voice = voice
         self.on_speaking = on_speaking
         self.on_exit = on_exit
@@ -41,13 +39,13 @@ class Clients:
         self.started: list[FakeClient] = []
 
     def start(
-        self, voice: str, on_speaking: Callable[[bool], None], on_exit: Callable[[], None] = lambda: None
+        self, voice: str, on_speaking: SpeakingListener, on_exit: Callable[[], None] = lambda: None
     ) -> FakeClient:
         self.started.append(FakeClient(voice, on_speaking, on_exit))
         return self.started[-1]
 
 
-def started(clients: Clients, on_speaking: Callable[[bool], None] = lambda active: None) -> Narrator:
+def started(clients: Clients, on_speaking: SpeakingListener = lambda **_: None) -> Narrator:
     """A narrator with its voice loaded, as while an app is read."""
     narrator = Narrator("piper:a", clients.start, on_speaking)
     narrator.start()
@@ -114,13 +112,13 @@ def test_switching_voice_starts_a_new_process_and_closes_the_old_one() -> None:
 def test_speaking_is_reported_across_a_voice_switch() -> None:
     clients = Clients()
     reported: list[bool] = []
-    narrator = started(clients, on_speaking=reported.append)
+    narrator = started(clients, on_speaking=lambda *, active: reported.append(active))
 
-    clients.started[0].on_speaking(True)  # noqa: FBT003 - on_speaking(active)
+    clients.started[0].on_speaking(active=True)
     narrator.use_voice("windows:Microsoft Adam")
-    clients.started[1].on_speaking(True)  # noqa: FBT003 - on_speaking(active)
-    clients.started[0].on_speaking(False)  # noqa: FBT003 - on_speaking(active)
-    clients.started[1].on_speaking(False)  # noqa: FBT003 - on_speaking(active)
+    clients.started[1].on_speaking(active=True)
+    clients.started[0].on_speaking(active=False)
+    clients.started[1].on_speaking(active=False)
 
     assert reported == [True, False]
 

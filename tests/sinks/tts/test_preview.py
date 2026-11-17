@@ -7,7 +7,7 @@ import pytest
 from reflektortts.events import PreviewEvent
 from reflektortts.sinks.tts import preview as preview_module
 from reflektortts.sinks.tts.preview import VoicePreview
-from reflektortts.tts.process import NewLine
+from reflektortts.tts.process import NewLine, SpeakingListener
 from tests.sinks.tts.test_narrator import Clients, FakeClient
 
 
@@ -30,9 +30,9 @@ def test_the_voice_is_unloaded_once_the_sample_is_spoken_and_the_preview_ends() 
     preview(clients, events).play("piper:a", "Hello.")
     client = clients.started[0]
 
-    client.on_speaking(True)  # noqa: FBT003 - on_speaking(active)
+    client.on_speaking(active=True)
     assert not client.closed
-    client.on_speaking(False)  # noqa: FBT003 - on_speaking(active)
+    client.on_speaking(active=False)
 
     assert client.closed
     assert events == [PreviewEvent("piper:a", playing=True), PreviewEvent("piper:a", playing=False)]
@@ -64,9 +64,7 @@ def test_a_new_preview_cuts_off_the_one_playing() -> None:
 def test_a_preview_logs_apart_from_the_narrator(monkeypatch: pytest.MonkeyPatch) -> None:
     log_names: list[str] = []
 
-    def start(
-        voice: str, on_speaking: Callable[[bool], None], on_exit: Callable[[], None], log_name: str
-    ) -> FakeClient:
+    def start(voice: str, on_speaking: SpeakingListener, on_exit: Callable[[], None], log_name: str) -> FakeClient:
         log_names.append(log_name)
         return FakeClient(voice, on_speaking, on_exit)
 

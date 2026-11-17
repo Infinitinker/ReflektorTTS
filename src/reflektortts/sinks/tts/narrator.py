@@ -7,7 +7,7 @@ from collections.abc import Callable
 from typing import Protocol
 
 from reflektortts.sinks.tts.client import TtsClient, TtsProcessError
-from reflektortts.tts.process import NewLine
+from reflektortts.tts.process import NewLine, SpeakingListener
 
 logger = logging.getLogger(__name__)
 
@@ -36,8 +36,8 @@ class Narrator:
     def __init__(
         self,
         voice: str,
-        start_client: Callable[[str, Callable[[bool], None]], NarratorClient] = TtsClient,
-        on_speaking: Callable[[bool], None] = lambda _active: None,
+        start_client: Callable[[str, SpeakingListener], NarratorClient] = TtsClient,
+        on_speaking: SpeakingListener = lambda **_: None,
     ) -> None:
         self._start_client = start_client
         self._on_speaking = on_speaking
@@ -123,7 +123,7 @@ class Narrator:
 
     def _start(self, voice: str) -> NarratorClient:
         client_id = next(self._client_ids)
-        return self._start_client(voice, lambda active: self._client_speaking(client_id, active=active))
+        return self._start_client(voice, lambda *, active: self._client_speaking(client_id, active=active))
 
     def _client_speaking(self, client_id: int, *, active: bool) -> None:
         with self._speaking_lock:
@@ -133,4 +133,4 @@ class Narrator:
             else:
                 self._speaking.discard(client_id)
             if bool(self._speaking) != was_speaking:
-                self._on_speaking(not was_speaking)
+                self._on_speaking(active=not was_speaking)

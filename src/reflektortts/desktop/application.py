@@ -95,7 +95,7 @@ class Application:
             on_quit=lambda: self._later(self._quit),
             start_with_windows=self._start_with_windows,
             on_start_with_windows_toggle=lambda: self._later(
-                lambda: self._set_start_with_windows(not self._start_with_windows())
+                lambda: self._set_start_with_windows(enabled=not self._start_with_windows())
             ),
         )
         self._window = Window(
@@ -268,11 +268,11 @@ class Application:
             return
         self._later(lambda: self._window.profiles.show(items, integrations))
 
-    def _change_integration(self, item: IntegrationItem, enabled: bool) -> None:  # noqa: FBT001 - called as on_integration(item, enabled)
+    def _change_integration(self, item: IntegrationItem, *, enabled: bool) -> None:
         body = {"enabled": enabled}
         self._profile_request("PATCH", f"/integrations/{item.id}", body, failure_text(item, enabled=enabled))
 
-    def _enable_profile(self, item: ProfileItem, enabled: bool) -> None:  # noqa: FBT001 - called as on_enable_profile(item, enabled)
+    def _enable_profile(self, item: ProfileItem, *, enabled: bool) -> None:
         action = "enabled" if enabled else "disabled"
         body = {"id": item.id, "enabled": enabled}
         self._profile_request("PATCH", "/profiles", body, f"{name_text(item)} could not be {action}")
@@ -492,7 +492,7 @@ class Application:
         """Whether ReflektorTTS starts with Windows; None where it cannot. Called on any thread."""
         return None if self._autostart is None else self._autostart.enabled()
 
-    def _set_start_with_windows(self, enabled: bool) -> None:  # noqa: FBT001 - called as on_start_with_windows(enabled)
+    def _set_start_with_windows(self, *, enabled: bool) -> None:
         if self._autostart is None:
             return
         try:
