@@ -17,7 +17,7 @@ def log_error(error: ErrorEvent) -> None:
     logger.error("%s from %s: %s", error.kind, error.origin, error.message)
 
 
-def always_enabled(position: int) -> bool:
+def always_enabled(_position: int) -> bool:
     return True
 
 
@@ -71,8 +71,8 @@ class Runner:
         on_error: Callable[[ErrorEvent], None] = log_error,
         clock: Callable[[], float] = time.monotonic,
         languages: Callable[[], Languages] = lambda: Languages(DEFAULT_INPUT_LANGUAGE, DEFAULT_OUTPUT_LANGUAGE),
-        on_works_again: Callable[[str, str], None] = lambda kind, origin: None,
-        on_still_failing: Callable[[ErrorEvent], None] = lambda error: None,
+        on_works_again: Callable[[str, str], None] = lambda _kind, _origin: None,
+        on_still_failing: Callable[[ErrorEvent], None] = lambda _error: None,
     ) -> None:
         self._routes = routes
         self._sinks = sinks

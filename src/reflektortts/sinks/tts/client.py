@@ -56,7 +56,7 @@ class TtsClient:
     def __init__(
         self,
         voice: str,
-        on_speaking: Callable[[bool], None] = lambda active: None,
+        on_speaking: Callable[[bool], None] = lambda _active: None,
         on_exit: Callable[[], None] = lambda: None,
         log_name: str = LOG_FILE,
     ) -> None:

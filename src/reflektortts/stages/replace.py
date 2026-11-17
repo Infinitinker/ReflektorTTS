@@ -70,7 +70,7 @@ class Replace:
         return replace(event, text=text.strip())
 
 
-def create(settings: Mapping[str, Any], glossaries: Glossaries) -> Replace:
+def create(settings: Mapping[str, Any], glossaries: Glossaries) -> Replace:  # noqa: ARG001 - StagePlugin.create(settings, glossaries)
     return Replace([rule_from_settings(rule) for rule in settings["rules"]])
 
 

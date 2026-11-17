@@ -59,7 +59,7 @@ class MemorySource:
         self._chain = chain
         self._memory = memory
 
-    def read(self, languages: Languages) -> str | None:
+    def read(self, languages: Languages) -> str | None:  # noqa: ARG002 - Source.read(languages)
         address = resolve(self._memory, self._chain.base, self._chain.offsets)
         if address is None:
             return None

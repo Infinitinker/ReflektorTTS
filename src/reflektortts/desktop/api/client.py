@@ -100,8 +100,8 @@ class StatusFeed:
     def __init__(
         self,
         on_status: Callable[[CoreStatus | None], None],
-        on_download: Callable[[DownloadProgress], None] = lambda progress: None,
-        on_preview: Callable[[PreviewState], None] = lambda preview: None,
+        on_download: Callable[[DownloadProgress], None] = lambda _progress: None,
+        on_preview: Callable[[PreviewState], None] = lambda _preview: None,
         base_url: str | None = None,
     ) -> None:
         self._on_status = on_status

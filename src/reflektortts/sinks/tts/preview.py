@@ -34,7 +34,7 @@ class VoicePreview:
 
     def __init__(
         self,
-        on_change: Callable[[PreviewEvent], None] = lambda event: None,
+        on_change: Callable[[PreviewEvent], None] = lambda _event: None,
         start_client: Callable[[str, Callable[[bool], None], Callable[[], None]], NarratorClient] = _start_client,
         in_background: Callable[[Callable[[], None]], None] = _in_background,
     ) -> None:

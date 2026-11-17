@@ -67,7 +67,7 @@ async def get_voices(request: web.Request) -> web.Response:
     return web.json_response({"voices": [asdict(voice) for voice in voices]})
 
 
-async def get_languages(request: web.Request) -> web.Response:
+async def get_languages(_request: web.Request) -> web.Response:
     languages = sorted(LANGUAGES.values(), key=lambda language: language.english_name)
     return web.json_response(
         {

@@ -110,7 +110,7 @@ def app_volume() -> OpenAppVolume:
         return system_app_volume()
     except DuckingUnavailableError as error:
         logger.info("%s", error)
-        return lambda pid: None
+        return lambda _pid: None
 
 
 def _serialized[**P, R](method: Callable[Concatenate["Core", P], R]) -> Callable[Concatenate["Core", P], R]:

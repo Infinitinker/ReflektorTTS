@@ -127,7 +127,7 @@ class ProfilesTab:
         self._tree.configure(yscrollcommand=scroll.set)
         self._tree.grid(row=0, column=0, sticky="nsew")
         scroll.grid(row=0, column=1, sticky="ns")
-        self._tree.bind("<<TreeviewSelect>>", lambda event: self._show_selected())
+        self._tree.bind("<<TreeviewSelect>>", lambda _event: self._show_selected())
 
     def _build_details(
         self, on_import: Callable[[], None], on_reload: Callable[[], None], on_open_folder: Callable[[], None]

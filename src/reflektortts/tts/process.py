@@ -83,7 +83,7 @@ class Speaker:
         self,
         engine: TtsEngine,
         player: AudioPlayer,
-        on_speaking: Callable[[bool], None] = lambda active: None,
+        on_speaking: Callable[[bool], None] = lambda _active: None,
     ) -> None:
         self._engine = engine
         self._player = player

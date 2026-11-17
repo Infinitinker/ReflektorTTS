@@ -59,7 +59,7 @@ class Pronounce:
         return self._respellings[languages]
 
 
-def create(settings: Mapping[str, Any], glossaries: Glossaries) -> Pronounce:
+def create(settings: Mapping[str, Any], glossaries: Glossaries) -> Pronounce:  # noqa: ARG001 - StagePlugin.create(settings, glossaries)
     return Pronounce(glossaries)
 
 

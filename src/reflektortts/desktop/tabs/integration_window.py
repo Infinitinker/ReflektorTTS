@@ -41,7 +41,7 @@ class IntegrationWindow:
         self.window.resizable(width=False, height=False)
         self.window.transient(self._owner)
         self.window.protocol("WM_DELETE_WINDOW", self.close)
-        self.window.bind("<Escape>", lambda event: self.close())
+        self.window.bind("<Escape>", lambda _event: self.close())
         content = ttk.Frame(self.window, padding=PADDING)
         content.grid(row=0, column=0, sticky="nsew")
         content.columnconfigure(0, minsize=TEXT_WIDTH)

@@ -33,7 +33,7 @@ class SourcePlugin:
     settings_schema: Mapping[str, Any]
     """JSON Schema for the plugin's own fields in a profile's source entry."""
     create: Callable[[SourceSettings, RunningApp], Source]
-    builds: Callable[[Mapping[str, Any]], Iterable[str]] = lambda settings: ()
+    builds: Callable[[Mapping[str, Any]], Iterable[str]] = lambda _settings: ()
     """The builds of the app (SHA-256 of its executable) that the source's schema-validated fields
     are for, e.g. one per pointer chain. A profile that lists its builds must list each of these."""
     integration: Callable[[Path], Integration] | None = None
@@ -57,7 +57,7 @@ class StagePlugin:
     warning_when_disabled: str | None = None
     """Shown instead of the summary while the stage is switched off, if reading breaks without it;
     written like the summary."""
-    inactive_reason: Callable[[Languages], str | None] = lambda languages: None
+    inactive_reason: Callable[[Languages], str | None] = lambda _languages: None
     """Why the stage does nothing with the user's languages, written like the summary, e.g.
     "Input and output language are the same"; None if it works with them. Meanwhile the stage is
     skipped, and the settings panel grays it out and shows the reason instead of the summary."""

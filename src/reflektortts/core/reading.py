@@ -59,8 +59,8 @@ def build_routes(
     sources: Mapping[str, SourcePlugin],
     stages: Mapping[str, StagePlugin],
     on_error: Callable[[ErrorEvent], None],
-    stage_switch: Callable[[str, Output], bool | None] = lambda key, output: None,
-    is_source_enabled: Callable[[str], bool] = lambda name: True,
+    stage_switch: Callable[[str, Output], bool | None] = lambda _key, _output: None,
+    is_source_enabled: Callable[[str], bool] = lambda _name: True,
     languages: Callable[[], Languages] = lambda: Languages(DEFAULT_INPUT_LANGUAGE, DEFAULT_OUTPUT_LANGUAGE),
 ) -> list[Route]:
     """Creates the app's sources and, for each output, their stages; a source that cannot start,
@@ -103,8 +103,8 @@ def read_app(
     is_running: Callable[[int], bool] = psutil.pid_exists,
     check_seconds: float = APP_CHECK_SECONDS,
     languages: Callable[[], Languages] = lambda: Languages(DEFAULT_INPUT_LANGUAGE, DEFAULT_OUTPUT_LANGUAGE),
-    on_works_again: Callable[[str, str], None] = lambda kind, origin: None,
-    on_still_failing: Callable[[ErrorEvent], None] = lambda error: None,
+    on_works_again: Callable[[str, str], None] = lambda _kind, _origin: None,
+    on_still_failing: Callable[[ErrorEvent], None] = lambda _error: None,
 ) -> None:
     """Runs the pipeline until the app exits or stop is set, then closes the sources; see Runner
     for on_error, on_works_again and on_still_failing."""

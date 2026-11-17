@@ -37,7 +37,7 @@ class Narrator:
         self,
         voice: str,
         start_client: Callable[[str, Callable[[bool], None]], NarratorClient] = TtsClient,
-        on_speaking: Callable[[bool], None] = lambda active: None,
+        on_speaking: Callable[[bool], None] = lambda _active: None,
     ) -> None:
         self._start_client = start_client
         self._on_speaking = on_speaking

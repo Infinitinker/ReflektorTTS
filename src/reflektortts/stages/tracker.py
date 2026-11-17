@@ -47,7 +47,7 @@ class Tracker:
         return letters >= self._min_letters and letters >= MIN_LETTER_SHARE * visible
 
 
-def create(settings: Mapping[str, Any], glossaries: Glossaries) -> Tracker:
+def create(settings: Mapping[str, Any], glossaries: Glossaries) -> Tracker:  # noqa: ARG001 - StagePlugin.create(settings, glossaries)
     return Tracker(stable_seconds=settings.get("stable_ms", 500) / 1000, min_letters=settings.get("min_letters", 4))
 
 

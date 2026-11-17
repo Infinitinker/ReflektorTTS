@@ -32,7 +32,7 @@ def inactive_reason(languages: Languages) -> str | None:
     return None if languages.output in WORDS else "No rules for the output language yet"
 
 
-def create(settings: Mapping[str, Any], glossaries: Glossaries) -> Normalize:
+def create(settings: Mapping[str, Any], glossaries: Glossaries) -> Normalize:  # noqa: ARG001 - StagePlugin.create(settings, glossaries)
     return Normalize(WORDS)
 
 

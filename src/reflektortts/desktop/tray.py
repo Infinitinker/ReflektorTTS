@@ -31,14 +31,14 @@ class Tray:
         menu = pystray.Menu(
             pystray.MenuItem("Open", _menu_action(on_open), default=True),
             pystray.MenuItem(
-                lambda item: "Resume reading" if self._paused else "Pause reading",
+                lambda _item: "Resume reading" if self._paused else "Pause reading",
                 _menu_action(on_pause_toggle),
-                enabled=lambda item: self._connected,
+                enabled=lambda _item: self._connected,
             ),
             pystray.MenuItem(
                 "Start with Windows",
                 _menu_action(on_start_with_windows_toggle),
-                checked=lambda item: bool(start_with_windows()),
+                checked=lambda _item: bool(start_with_windows()),
                 visible=start_with_windows() is not None,
             ),
             pystray.Menu.SEPARATOR,

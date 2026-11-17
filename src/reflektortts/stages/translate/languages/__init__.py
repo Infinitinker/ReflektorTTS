@@ -28,10 +28,10 @@ class Undeclined:
     def tidy(self, translated: str) -> str:
         return translated
 
-    def declined(self, term: GlossaryTerm, ending: str) -> str:
+    def declined(self, term: GlossaryTerm, ending: str) -> str:  # noqa: ARG002 - OutputLanguage.declined(term, ending)
         return term.term
 
-    def before(self, word: str, term: GlossaryTerm) -> str:
+    def before(self, word: str, term: GlossaryTerm) -> str:  # noqa: ARG002 - OutputLanguage.before(word, term)
         return word
 
 

@@ -130,7 +130,7 @@ class Window:
         )
         self._notebook.add(self.settings.frame, text="Settings")
         self._notebook.bind(
-            "<<NotebookTabChanged>>", lambda event: self._tab_changed(on_profiles_opened, on_downloads_opened)
+            "<<NotebookTabChanged>>", lambda _event: self._tab_changed(on_profiles_opened, on_downloads_opened)
         )
 
     def show(self) -> None:

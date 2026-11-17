@@ -27,12 +27,12 @@ class ClampedLabel:
         self._text = ""
         self._cut = False
         self._tooltip: tk.Toplevel | None = None
-        self.frame.bind("<Configure>", lambda event: self._fit())
-        self._label.bind("<Enter>", lambda event: self._show_whole())
-        self._label.bind("<Leave>", lambda event: self._hide_whole())
+        self.frame.bind("<Configure>", lambda _event: self._fit())
+        self._label.bind("<Enter>", lambda _event: self._show_whole())
+        self._label.bind("<Leave>", lambda _event: self._hide_whole())
         # Hiding the window, or switching to another tab, comes without a <Leave>. The window is in
         # every widget's bindtags, so it hears the tab's frame being unmapped too.
-        self.frame.winfo_toplevel().bind("<Unmap>", lambda event: self._hide_whole(), add="+")
+        self.frame.winfo_toplevel().bind("<Unmap>", lambda _event: self._hide_whole(), add="+")
 
     def configure(self, text: str, foreground: str) -> None:
         if text != self._text:
