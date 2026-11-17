@@ -28,7 +28,7 @@ class Timing:
 DEFAULT_TIMING = Timing()
 
 
-class Subtitles:
+class SubtitlesSink:
     """Publishes each line as a subtitle and hides it once it has been both read and spoken.
 
     A subtitle stays at least as long as it takes to read, and while the narrator speaks plus a

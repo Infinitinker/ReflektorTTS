@@ -4,7 +4,7 @@ from reflektortts.bus import EventBus
 from reflektortts.events import TextEvent
 
 
-class BusSink:
+class EventsSink:
     name = "events"
 
     def __init__(self, bus: EventBus) -> None:

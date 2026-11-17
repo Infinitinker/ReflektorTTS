@@ -70,8 +70,8 @@ from reflektortts.settings import (
     save_profile_settings,
     save_shared,
 )
-from reflektortts.sinks.bus import BusSink
-from reflektortts.sinks.subtitles import Subtitles
+from reflektortts.sinks.events import EventsSink
+from reflektortts.sinks.subtitles import SubtitlesSink
 from reflektortts.sinks.tts.narrator import Narrator
 from reflektortts.sinks.tts.preview import VoicePreview
 from reflektortts.sinks.tts.sink import TtsSink
@@ -179,7 +179,7 @@ class Core:
             self._settings.duck_volume,
         )
         self._bus = EventBus()
-        self._subtitles = Subtitles(self._bus.publish, self._settings.subtitles)
+        self._subtitles = SubtitlesSink(self._bus.publish, self._settings.subtitles)
         self._narrator = narrator_factory(self._settings.voice, self._speaking)
         self._narrator.configure(self._settings.speech_rate, self._settings.new_line)
         self._app: AppInfo | None = None
@@ -387,7 +387,7 @@ class Core:
     def run(self, stop: threading.Event) -> None:
         """Reads every profiled app that starts, one at a time, until stop is set."""
         sinks: dict[Output, list[Sink]] = {
-            Output.TEXT: [self._subtitles, BusSink(self._bus)],
+            Output.TEXT: [self._subtitles, EventsSink(self._bus)],
             Output.SPEECH: [TtsSink(self._narrator)],
         }
         self._log_choices()
