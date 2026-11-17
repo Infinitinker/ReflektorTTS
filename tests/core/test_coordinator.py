@@ -32,7 +32,7 @@ from reflektortts.settings import ProfileSettings, SettingsChange, load_profile_
 from reflektortts.sinks.tts.narrator import Narrator
 from reflektortts.sinks.tts.preview import VoicePreview
 from reflektortts.tts.engine import DEFAULT_VOICE, VoiceError, VoiceInfo
-from reflektortts.tts.service import NewLine
+from reflektortts.tts.process import NewLine
 from tests.core.fake_plugins import SOURCES, STAGES, app_with
 from tests.fake_integration import FakeIntegration
 from tests.sinks.tts.test_narrator import Clients

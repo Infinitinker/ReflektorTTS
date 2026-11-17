@@ -7,7 +7,7 @@ import pytest
 from reflektortts.events import PreviewEvent
 from reflektortts.sinks.tts import preview as preview_module
 from reflektortts.sinks.tts.preview import VoicePreview
-from reflektortts.tts.service import NewLine
+from reflektortts.tts.process import NewLine
 from tests.sinks.tts.test_narrator import Clients, FakeClient
 
 

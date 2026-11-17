@@ -2,9 +2,9 @@
 
 from collections.abc import Callable
 
-from reflektortts.sinks.tts.client import TtsServiceError
+from reflektortts.sinks.tts.client import TtsProcessError
 from reflektortts.sinks.tts.narrator import Narrator
-from reflektortts.tts.service import NewLine
+from reflektortts.tts.process import NewLine
 
 
 class FakeClient:
@@ -96,7 +96,7 @@ def test_pause_stops_the_current_line_and_drops_new_ones_until_resumed() -> None
     assert not narrator.paused
 
 
-def test_switching_voice_starts_a_new_service_and_closes_the_old_one() -> None:
+def test_switching_voice_starts_a_new_process_and_closes_the_old_one() -> None:
     clients = Clients()
     narrator = started(clients)
 
@@ -145,7 +145,7 @@ def test_stopping_a_line_keeps_the_waiting_ones_and_pausing_drops_them() -> None
     assert clients.started[0].dropped_waiting == [False, True]
 
 
-def test_close_closes_the_service() -> None:
+def test_close_closes_the_process() -> None:
     clients = Clients()
     narrator = started(clients)
 
@@ -159,7 +159,7 @@ def test_pause_and_stop_work_after_the_tts_process_died() -> None:
     narrator = started(clients)
 
     def dead(drop_waiting: bool) -> None:
-        raise TtsServiceError("Speech stopped working (exit code 1): see the log.")
+        raise TtsProcessError("Speech stopped working (exit code 1): see the log.")
 
     clients.started[0].stop = dead  # type: ignore[method-assign]
 

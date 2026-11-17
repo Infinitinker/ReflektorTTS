@@ -1,11 +1,11 @@
-"""Sink that speaks text through the TTS service."""
+"""Sink that speaks text through the TTS process."""
 
 from typing import Protocol
 
 from reflektortts.events import LineEvent
 
 
-class SpeechService(Protocol):
+class SinkNarrator(Protocol):
     """The part of the Narrator the sink uses."""
 
     def say(self, text: str) -> None: ...
@@ -18,11 +18,11 @@ class TtsSink:
 
     name = "tts"
 
-    def __init__(self, service: SpeechService) -> None:
-        self._service = service
+    def __init__(self, narrator: SinkNarrator) -> None:
+        self._narrator = narrator
 
     def deliver(self, event: LineEvent) -> None:
-        self._service.say(event.text)
+        self._narrator.say(event.text)
 
     def close(self) -> None:
-        self._service.close()
+        self._narrator.close()

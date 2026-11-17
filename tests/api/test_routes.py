@@ -23,7 +23,7 @@ from reflektortts.integrations import (
 )
 from reflektortts.languages import LanguageError, check_language
 from reflektortts.settings import SettingsChange
-from reflektortts.tts.service import NewLine
+from reflektortts.tts.process import NewLine
 from tests.api.fake_core import (
     ADAM,
     GOSIA,

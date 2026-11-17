@@ -9,7 +9,7 @@ import numpy as np
 import pytest
 
 from reflektortts.tts.engine import AudioChunk
-from reflektortts.tts.service import NewLine, Say, Speaker, Stop, serve
+from reflektortts.tts.process import NewLine, Say, Speaker, Stop, serve
 
 TIMEOUT = 2.0
 

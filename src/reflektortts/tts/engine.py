@@ -1,4 +1,4 @@
-"""The contract between the TTS service and TTS engines, and how engines are found."""
+"""The contract between the TTS process and TTS engines, and how engines are found."""
 
 import logging
 from collections.abc import Callable, Iterator, Sequence

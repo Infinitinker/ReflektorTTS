@@ -9,7 +9,7 @@ from reflektortts.events import Output
 from reflektortts.settings import SettingsChange
 from reflektortts.sinks.subtitles import POSITIONS, SIZES
 from reflektortts.tts.engine import MAX_RATE, MIN_RATE
-from reflektortts.tts.service import NewLine
+from reflektortts.tts.process import NewLine
 
 SETTINGS_HELP = (
     'Send any of "input_language", "output_language" and "voice" (text), "ducking" and "subtitles" (true or '

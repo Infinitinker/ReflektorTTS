@@ -1,4 +1,4 @@
-"""The core's side of the TTS service: the speaking events it passes on, the service's exit, and its process's log."""
+"""The core's side of the TTS process: the speaking events it passes on, the process's exit, and its log."""
 
 import multiprocessing
 from multiprocessing.connection import Connection
@@ -9,7 +9,7 @@ import pytest
 
 from reflektortts.sinks.tts import client
 from reflektortts.sinks.tts.client import TtsClient, receive_events
-from reflektortts.tts.service import Speaking
+from reflektortts.tts.process import Speaking
 
 
 class FakeEvents:
@@ -36,7 +36,7 @@ def test_speaking_events_are_passed_on() -> None:
     assert events.closed
 
 
-def test_a_service_that_exits_mid_line_counts_as_silent() -> None:
+def test_a_process_that_exits_mid_line_counts_as_silent() -> None:
     reported: list[bool] = []
 
     receive_events(cast(Connection, FakeEvents([Speaking(True)])), reported.append)
@@ -57,7 +57,7 @@ class FakeProcess:
         self.args = args
 
     def start(self) -> None:
-        """Nothing runs; the client's ends of the pipes see the service's ends closed."""
+        """Nothing runs; the client's ends of the pipes see the process's ends closed."""
 
 
 class FakeContext:

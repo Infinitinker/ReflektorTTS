@@ -17,7 +17,7 @@ from reflektortts.events import Output
 from reflektortts.languages import DEFAULT_INPUT_LANGUAGE, DEFAULT_OUTPUT_LANGUAGE, LANGUAGES
 from reflektortts.sinks.subtitles import DEFAULT_POSITION, DEFAULT_SIZE, POSITIONS, SIZES
 from reflektortts.tts.engine import DEFAULT_VOICE, MAX_RATE, MIN_RATE
-from reflektortts.tts.service import NewLine
+from reflektortts.tts.process import NewLine
 
 logger = logging.getLogger(__name__)
 
