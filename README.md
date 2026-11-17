@@ -83,7 +83,7 @@ An app's voice is loaded when the app starts and unloaded when it closes. A tran
 In an app with the overlay, press **Ctrl+Shift+R** to open the settings panel. From top to bottom it follows a line through ReflektorTTS:
 
 - **Input**: the app's language, and which of its texts are read.
-- **Processing**: the steps each line goes through, such as translation, each switched on or off for the text shown and for speech.
+- **Processing**: the stages each line goes through, such as translation, each switched on or off for the text shown and for speech.
 - **Output**: your language, the voice, the speech rate, what a new line does while another is spoken, the app's sound, pause, and subtitles.
 
 It also shows the last line read. Everything chosen there is saved for each app, in `%LOCALAPPDATA%\ReflektorTTS\settings\profiles\`, one file per app; deleting an app's file resets it.
