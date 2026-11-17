@@ -63,10 +63,13 @@ Logs are written to `%LOCALAPPDATA%\ReflektorTTS Dev\logs` (on Linux `~/.local/s
 .venv\Scripts\python -m reflektortts --overlay native\build\bin --overlay native\build64\bin
 ```
 
-Both take the same options:
+Both take these options (`--help` lists them; a release's `reflektortts.exe`, which has no console of its own, prints it to the terminal it was started from):
 
-- `--overlay DIR`: folder with an overlay build. Repeat it to give both a 32-bit and a 64-bit build; the one matching the app is used. Without it, apps run without the overlay. A release finds its overlay builds next to `reflektortts.exe` by itself. The desktop app also finds the sidebar (`reflektortts-sidebar.exe`, which the 64-bit build makes) in the first of these folders that has it; a release has it in the `sidebar` folder next to `reflektortts.exe`.
-- `--profiles DIR`: folder with custom profiles, used next to the bundled ones. Default: `profiles` in the user data folder (`%LOCALAPPDATA%\ReflektorTTS Dev\profiles` from source, `%LOCALAPPDATA%\ReflektorTTS\profiles` in a release).
+- `--overlay FOLDER`: folder with an overlay build. Repeat it to give both a 32-bit and a 64-bit build; the one matching the app is used. Without it, apps run without the overlay. A release finds its overlay builds next to `reflektortts.exe` by itself. The desktop app also finds the sidebar (`reflektortts-sidebar.exe`, which the 64-bit build makes) in the first of these folders that has it; a release has it in the `sidebar` folder next to `reflektortts.exe`.
+- `--profiles FOLDER`: folder with custom profiles, used next to the bundled ones. Default: `profiles` in the user data folder (`%LOCALAPPDATA%\ReflektorTTS Dev\profiles` from source, `%LOCALAPPDATA%\ReflektorTTS\profiles` in a release).
+- `--hidden`, the desktop app only: starts with only the icon next to the clock, as when Windows starts it at sign-in.
+
+The sidebar (`reflektortts-sidebar.exe`) and the injector (`reflektortts-inject.exe`) take options of their own, which only ReflektorTTS passes them; [native/README.md](../native/README.md) describes them.
 
 ## Checks
 
