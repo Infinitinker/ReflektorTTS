@@ -172,7 +172,7 @@ def test_an_event_the_window_cannot_read_is_skipped() -> None:
 
     unreadable = ["not json", "[]", '{"type": "preview"}']
     for message in [*unreadable, '{"type": "preview", "voice": "piper:a", "playing": true}']:
-        feed._handle(message)
+        feed._handle(message)  # noqa: SLF001 - as the WebSocket hands it over
 
     assert previews == [PreviewState("piper:a", playing=True)]
 

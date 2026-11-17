@@ -74,7 +74,9 @@ class VlcClient:
 
     def _get(self, path: str) -> object:
         # Asked without commands: an answer to a command is the status from before it took effect.
-        request = urllib.request.Request(self._base + path, headers={"Authorization": self._authorization})
+        request = urllib.request.Request(  # noqa: S310 - VLC's web interface on http://127.0.0.1
+            self._base + path, headers={"Authorization": self._authorization}
+        )
         try:
             body = self._open_url(request, TIMEOUT)
         except urllib.error.HTTPError as error:

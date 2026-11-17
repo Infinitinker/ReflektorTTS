@@ -334,7 +334,7 @@ def test_speech_settings_are_saved_and_used_for_the_next_line(tmp_path: Path) ->
     core.enter(playing(GTA2))
 
     view = change(core, speech_rate=1.5, new_line=NewLine.CUT_OFF)
-    core._narrator.say("hi")
+    core._narrator.say("hi")  # noqa: SLF001 - said as the core says a line
 
     assert (view.speech_rate, view.new_line) == (1.5, "cut_off")
     saved = saved_for(tmp_path, GTA2)
@@ -523,7 +523,7 @@ def test_a_voice_installed_while_a_game_is_read_is_used_right_away(tmp_path: Pat
     core.subscribe(events.append)
 
     installed.append(ADAM)
-    core._downloaded(DownloadEvent("piper:pl_PL-adam", "installed"))
+    core._downloaded(DownloadEvent("piper:pl_PL-adam", "installed"))  # noqa: SLF001 - as the downloads call it
 
     assert clients.started[-1].voice == "windows:Microsoft Adam"
     assert not clients.started[-1].closed

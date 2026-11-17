@@ -62,7 +62,7 @@ def request_json(
     """Sends a request and returns its JSON answer. A refused request raises ApiClientError with
     the core's message for the user."""
     data = None if body is None else json.dumps(body).encode()
-    request = urllib.request.Request(
+    request = urllib.request.Request(  # noqa: S310 - the local API's own http URL
         f"{base_url or core_url()}{path}", data=data, method=method, headers={"Content-Type": "application/json"}
     )
     try:

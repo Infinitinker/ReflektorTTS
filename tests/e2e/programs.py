@@ -71,7 +71,7 @@ def vlc_program() -> Path:
 
 def start_fake_vlc(port: int, password: str, media: Path, log: Path) -> subprocess.Popen[bytes]:
     with log.open("wb") as output:
-        return subprocess.Popen(
+        return subprocess.Popen(  # noqa: S603 - the test's own fake VLC
             [str(vlc_program()), "-I", fake_vlc.__file__, str(port), password, str(media)],
             stdout=output,
             stderr=subprocess.STDOUT,

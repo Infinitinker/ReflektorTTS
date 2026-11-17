@@ -40,7 +40,7 @@ Fronter = Callable[[int], bool]
 
 
 def start_process(command: list[str]) -> Process:
-    return subprocess.Popen(command)
+    return subprocess.Popen(command)  # noqa: S603 - the sidebar program and its arguments
 
 
 def find_program(overlay: Sequence[Path]) -> Path | None:

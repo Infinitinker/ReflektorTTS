@@ -11,7 +11,7 @@ from reflektortts import logs
 def test_an_error_no_thread_catches_is_logged(
     monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:
-    monkeypatch.setattr(threading, "excepthook", logs._log_uncaught_in_thread)
+    monkeypatch.setattr(threading, "excepthook", logs._log_uncaught_in_thread)  # noqa: SLF001 - as logging sets it
 
     def fail() -> None:
         raise KeyError("voices")

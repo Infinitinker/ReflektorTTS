@@ -44,10 +44,10 @@ def open_folder(path: Path) -> None:
     # Explorer itself, not os.startfile: on some Windows set-ups the shell accepts a request to
     # open a folder and shows nothing, even from a plain script.
     command = [explorer(), str(path)] if sys.platform == "win32" else ["xdg-open", str(path)]
-    subprocess.Popen(command)
+    subprocess.Popen(command)  # noqa: S603 - the file manager and a folder of ReflektorTTS's
 
 
 def show_file(path: Path) -> None:
     """Shows the folder with the file selected, where the system can do that."""
     command = [explorer(), f"/select,{path}"] if sys.platform == "win32" else ["xdg-open", str(path.parent)]
-    subprocess.Popen(command)
+    subprocess.Popen(command)  # noqa: S603 - the file manager and a file of ReflektorTTS's

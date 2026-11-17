@@ -54,7 +54,7 @@ def tray(monkeypatch: pytest.MonkeyPatch, icon: type[FakeIcon] = FakeIcon) -> Tr
 
 
 def title(tray: Tray) -> str:
-    return str(tray._icon.title)
+    return str(tray._icon.title)  # noqa: SLF001 - the fake pystray icon
 
 
 def test_the_title_says_what_reflektortts_does(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -96,7 +96,7 @@ def test_an_icon_never_started_needs_no_stopping(monkeypatch: pytest.MonkeyPatch
 
     shown.stop()
 
-    assert not shown._icon.stopped
+    assert not shown._icon.stopped  # noqa: SLF001 - the fake pystray icon
 
 
 def test_latin1_keeps_what_latin_1_has() -> None:

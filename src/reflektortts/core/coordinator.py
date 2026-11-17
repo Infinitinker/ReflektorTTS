@@ -119,7 +119,7 @@ def _serialized[**P, R](method: Callable[Concatenate["Core", P], R]) -> Callable
 
     @functools.wraps(method)
     def serialized(core: "Core", /, *args: P.args, **kwargs: P.kwargs) -> R:
-        with core._lock:
+        with core._lock:  # noqa: SLF001 - the decorator of Core's own methods
             return method(core, *args, **kwargs)
 
     return serialized
