@@ -161,7 +161,7 @@ def test_pause_and_stop_work_after_the_tts_process_died() -> None:
     def dead(drop_waiting: bool) -> None:
         raise TtsProcessError("Speech stopped working (exit code 1): see the log.")
 
-    clients.started[0].stop = dead  # type: ignore[method-assign]
+    clients.started[0].stop = dead  # type: ignore[method-assign]  # Its TTS process died.
 
     narrator.stop_line()
     narrator.pause()

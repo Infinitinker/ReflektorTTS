@@ -89,7 +89,7 @@ class FakeRoot:
 def test_off_windows_tk_measures_the_window(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(sys, "platform", "linux")
 
-    screen = screen_of(FakeRoot())  # type: ignore[arg-type]
+    screen = screen_of(FakeRoot())  # type: ignore[arg-type]  # Only the measures read.
 
     assert screen == Screen(frame=Rect(10, 40, 810, 640), work_area=Rect(0, 0, 1920, 1080), scale=1.5)
 
@@ -105,8 +105,8 @@ def test_on_windows_windows_measures_the_window(monkeypatch: pytest.MonkeyPatch)
     monkeypatch.setattr(sys, "platform", "win32")
     monkeypatch.setattr(win32_windows, "window_screen", window_screen)
 
-    assert screen_of(FakeRoot()) == measured  # type: ignore[arg-type]
-    assert dock_of(FakeRoot()) == Dock("right", 900, 50, 640)  # type: ignore[arg-type]
+    assert screen_of(FakeRoot()) == measured  # type: ignore[arg-type]  # Only the measures read.
+    assert dock_of(FakeRoot()) == Dock("right", 900, 50, 640)  # type: ignore[arg-type]  # Only the measures read.
     assert asked == [42, 42]
 
 
@@ -115,5 +115,5 @@ def test_where_windows_cannot_tell_it_opens_centered(monkeypatch: pytest.MonkeyP
     monkeypatch.setattr(sys, "platform", "win32")
     monkeypatch.setattr(win32_windows, "window_screen", lambda widget: None)
 
-    assert screen_of(FakeRoot()) is None  # type: ignore[arg-type]
-    assert dock_of(FakeRoot()) is None  # type: ignore[arg-type]
+    assert screen_of(FakeRoot()) is None  # type: ignore[arg-type]  # Only the measures read.
+    assert dock_of(FakeRoot()) is None  # type: ignore[arg-type]  # Only the measures read.

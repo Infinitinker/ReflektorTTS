@@ -143,7 +143,7 @@ def test_a_core_that_holds_its_lock_does_not_stall_other_requests() -> None:
         release.wait(timeout=5)
         return core.current
 
-    core.stop_line = slow_stop_line  # type: ignore[method-assign]
+    core.stop_line = slow_stop_line  # type: ignore[method-assign]  # Slowed down for this test.
 
     async def test(client: TestClient[Any, Any]) -> None:
         stopping = asyncio.create_task(client.post("/v1/stop"))

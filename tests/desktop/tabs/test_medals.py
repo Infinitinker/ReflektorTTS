@@ -26,4 +26,4 @@ def test_each_medal_has_a_color_of_its_own_and_none_looks_unrated() -> None:
     centers = [medal_image(rating, 16).getpixel((8, 8)) for rating in ("bronze", "silver", "gold", "platinum")]
 
     assert len(set(centers)) == 4
-    assert all(center[3] == 255 and min(center[:3]) < 230 for center in centers)  # type: ignore[index]
+    assert all(center[3] == 255 and min(center[:3]) < 230 for center in centers)  # type: ignore[index]  # An RGBA pixel is a tuple.
