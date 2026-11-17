@@ -25,12 +25,14 @@ def parse_arguments(program: str, argv: list[str] | None = None, desktop: bool =
         "--profiles",
         type=Path,
         default=profiles_dir(),
+        metavar="FOLDER",
         help="folder with app profiles (default: %(default)s)",
     )
     parser.add_argument(
         "--overlay",
         type=Path,
         action="append",
+        metavar="FOLDER",
         help="folder with an overlay build to load into apps (DLL and injector); repeat for 32- and 64-bit "
         "builds, and the 64-bit one also gives the sidebar run from source (default: the ones next to "
         "reflektortts.exe in a release, none otherwise)",
@@ -43,6 +45,12 @@ def parse_arguments(program: str, argv: list[str] | None = None, desktop: bool =
         overlay=tuple(args.overlay or default_overlay_dirs()),
         hidden=desktop and args.hidden,
     )
+
+
+def program_name(command: str) -> str:
+    """The program the usage line names: in a release the exe that runs (reflektortts.exe), run from
+    source the given command."""
+    return Path(sys.executable).name if getattr(sys, "frozen", False) else command
 
 
 def default_overlay_dirs() -> list[Path]:
