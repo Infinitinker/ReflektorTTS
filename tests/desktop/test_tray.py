@@ -1,7 +1,5 @@
 """The desktop app's tray icon: its title, cut short and in Latin-1 where needed, notifying and stopping."""
 
-from typing import Any
-
 import pystray
 import pytest
 
@@ -14,7 +12,7 @@ class FakeIcon:
     HAS_NOTIFICATION = True
     LATIN1 = False
 
-    def __init__(self, name: str, icon: Any, title: str, menu: Any) -> None:
+    def __init__(self, name: str, icon: object, title: str, menu: object) -> None:
         self._title = title
         self.notified: list[tuple[str, str]] = []
         self.stopped = False

@@ -72,7 +72,7 @@ class VlcClient:
         """The playlist's item with that ID, or None if it is not in the playlist."""
         return find_item(self._get("/requests/playlist.json"), str(item))
 
-    def _get(self, path: str) -> Any:
+    def _get(self, path: str) -> object:
         # Asked without commands: an answer to a command is the status from before it took effect.
         request = urllib.request.Request(self._base + path, headers={"Authorization": self._authorization})
         try:
@@ -107,7 +107,7 @@ def _not_vlc(port: int) -> VlcError:
     )
 
 
-def parse_status(data: Any, port: int) -> PlayerStatus:
+def parse_status(data: object, port: int) -> PlayerStatus:
     """Raises VlcError for an answer that is not VLC 3's status."""
     if not isinstance(data, Mapping) or not isinstance(data.get("apiversion"), int):
         raise _not_vlc(port)
@@ -145,7 +145,7 @@ def _number(data: Mapping[str, Any], key: str) -> float:
     return float(value)
 
 
-def find_item(node: Any, item: str) -> PlaylistItem | None:
+def find_item(node: object, item: str) -> PlaylistItem | None:
     """The leaf of the playlist tree with that ID: IDs are strings there."""
     if not isinstance(node, Mapping):
         return None

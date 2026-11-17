@@ -3,6 +3,7 @@ hung or was missing."""
 
 import subprocess
 import sys
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -17,8 +18,8 @@ def build(directory: Path) -> Path:
     return directory
 
 
-def fake_run(exit_codes: dict[str, int], calls: list[list[str]]) -> Any:
-    def run(command: list[str], **kwargs: Any) -> subprocess.CompletedProcess[str]:
+def fake_run(exit_codes: dict[str, int], calls: list[list[str]]) -> Callable[..., subprocess.CompletedProcess[str]]:
+    def run(command: list[str], **kwargs: object) -> subprocess.CompletedProcess[str]:
         calls.append(command)
         return subprocess.CompletedProcess(command, exit_codes[Path(command[0]).parent.name], "", "bad things")
 
@@ -51,7 +52,7 @@ def test_injector_messages_are_read_as_utf8(
     message = "Overlay DLL not found: C:\\Users\\Łukasz\\reflektortts-overlay.dll"
     real_run = subprocess.run
 
-    def injector(command: list[str], **kwargs: Any) -> subprocess.CompletedProcess[str]:
+    def injector(command: list[str], **kwargs: Any) -> subprocess.CompletedProcess[str]:  # noqa: ANN401 - subprocess.run()'s signature
         script = f"import sys; sys.stderr.buffer.write({message.encode('utf-8')!r}); sys.exit(1)"
         return real_run([sys.executable, "-c", script], **kwargs)
 
@@ -67,7 +68,7 @@ def test_an_injector_blocked_by_antivirus_is_reported(
     class BlockedByAntivirus(OSError):
         winerror = 225  # Only Windows' OSError has it, so it is set here, on every system.
 
-    def blocked(command: list[str], **kwargs: Any) -> subprocess.CompletedProcess[str]:
+    def blocked(command: list[str], **kwargs: object) -> subprocess.CompletedProcess[str]:
         raise BlockedByAntivirus("The file contains a virus")
 
     monkeypatch.setattr(subprocess, "run", blocked)
@@ -79,8 +80,8 @@ def test_an_injector_blocked_by_antivirus_is_reported(
 def test_an_injector_that_hangs_is_reported(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:
-    def hangs(command: list[str], **kwargs: Any) -> subprocess.CompletedProcess[str]:
-        raise subprocess.TimeoutExpired(command, kwargs["timeout"])
+    def hangs(command: list[str], *, timeout: float, **kwargs: object) -> subprocess.CompletedProcess[str]:
+        raise subprocess.TimeoutExpired(command, timeout)
 
     monkeypatch.setattr(subprocess, "run", hangs)
 

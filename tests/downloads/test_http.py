@@ -32,7 +32,7 @@ class Response(io.BytesIO):
 
 
 def answering(monkeypatch: pytest.MonkeyPatch, answer: Response | Exception) -> None:
-    def urlopen(request: Any, timeout: float) -> Response:
+    def urlopen(request: object, timeout: float) -> Response:
         if isinstance(answer, Exception):
             raise answer
         return answer
@@ -98,10 +98,10 @@ def test_a_full_disk_says_the_file_could_not_be_saved(monkeypatch: pytest.Monkey
     real_open = Path.open
 
     class FullDisk(io.BytesIO):
-        def write(self, data: Any) -> int:
+        def write(self, data: object) -> int:
             raise OSError(28, "No space left on device")
 
-    def open_full(path: Path, mode: str = "r", *args: Any, **kwargs: Any) -> Any:
+    def open_full(path: Path, mode: str = "r", *args: Any, **kwargs: Any) -> Any:  # noqa: ANN401 - Path.open()'s signature
         return FullDisk() if mode == "wb" else real_open(path, mode, *args, **kwargs)
 
     monkeypatch.setattr(Path, "open", open_full)

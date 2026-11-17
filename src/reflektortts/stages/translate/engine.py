@@ -5,9 +5,12 @@ packages come."""
 import re
 from collections.abc import Sequence
 from pathlib import Path
-from typing import Any, Protocol
+from typing import TYPE_CHECKING, Protocol
 
 from reflektortts.letters import ends_in_letter
+
+if TYPE_CHECKING:
+    import ctranslate2
 
 
 class Engine(Protocol):
@@ -43,7 +46,7 @@ def join_sentences(sentences: Sequence[str], language: str) -> str:
     return ("" if language in FULL_STOPS else " ").join(sentences)
 
 
-def _translator(model_dir: Path) -> Any:
+def _translator(model_dir: Path) -> "ctranslate2.Translator":
     """Translates on the CPU, in the type the model was saved in: most models are int8, and a
     float32 one (Argos' Spanish to English 1.9) repeats one word forever when run as int8."""
     # Imported here, so the core starts without loading it until a line is translated.
@@ -87,7 +90,7 @@ def join_pieces(text: str) -> str:
     return " ".join(text.replace(WORD_MARK, " ").split())
 
 
-def _best(translator: Any, batch: list[list[str]]) -> list[list[str]]:
+def _best(translator: "ctranslate2.Translator", batch: list[list[str]]) -> list[list[str]]:
     """Each sentence's best translation, with the decoding settings of Argos Translate."""
     results = translator.translate_batch(batch, beam_size=4, length_penalty=0.2, replace_unknowns=True)
     return [list(result.hypotheses[0]) for result in results]

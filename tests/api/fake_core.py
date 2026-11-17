@@ -238,7 +238,7 @@ class FakeCore:
         self.switched.append((profile_id, enabled))
         return self.current
 
-    def import_profile(self, profile_id: str, data: Any, *, replace: bool) -> Status:
+    def import_profile(self, profile_id: str, data: object, *, replace: bool) -> Status:
         if profile_id == "mad-max-2015" and not replace:
             raise ProfileExistsError("You already have a profile named mad-max-2015.json.")
         if not isinstance(data, dict):

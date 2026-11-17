@@ -57,8 +57,8 @@ def post(path: str, base_url: str | None = None) -> None:
 
 
 def request_json(
-    method: str, path: str, body: Any = None, base_url: str | None = None, timeout: float = TIMEOUT_SECONDS
-) -> Any:
+    method: str, path: str, body: object = None, base_url: str | None = None, timeout: float = TIMEOUT_SECONDS
+) -> Any:  # noqa: ANN401 - JSON in the route's shape, which the caller reads
     """Sends a request and returns its JSON answer. A refused request raises ApiClientError with
     the core's message for the user."""
     data = None if body is None else json.dumps(body).encode()

@@ -2,7 +2,7 @@
 
 from collections.abc import Callable, Collection, Mapping
 from pathlib import Path
-from typing import Any, Protocol
+from typing import Protocol
 
 from reflektortts.bus import Listener
 from reflektortts.downloads.manager import Listing
@@ -50,7 +50,7 @@ class CoreControl(Protocol):
     def set_profile_enabled(self, profile_id: str, *, enabled: bool) -> Status:
         """Raises UnknownProfileError if there is no such profile."""
 
-    def import_profile(self, profile_id: str, data: Any, *, replace: bool) -> Status:
+    def import_profile(self, profile_id: str, data: object, *, replace: bool) -> Status:
         """Raises ProfileError, ProfileExistsError or ProfileChangeError."""
 
     def copy_profile(self, profile_id: str) -> Path:

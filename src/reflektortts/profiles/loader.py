@@ -91,7 +91,7 @@ def _migrate(data: dict[str, Any], name: str) -> dict[str, Any]:
     return data
 
 
-def _check(validator: Validator, data: Any, name: str, path: str = "$") -> None:
+def _check(validator: Validator, data: Mapping[str, Any], name: str, path: str = "$") -> None:
     problem = jsonschema.exceptions.best_match(validator.iter_errors(data))
     if problem is not None:
         raise ProfileError(f"{name}: {path}{problem.json_path[1:]}: {problem.message}")
@@ -151,7 +151,7 @@ def load_profile(path: Path, schemas: PluginSchemas | None = None) -> Profile:
     return parse_profile(data, path.stem, schemas)
 
 
-def parse_profile(data: Any, profile_id: str, schemas: PluginSchemas | None = None) -> Profile:
+def parse_profile(data: object, profile_id: str, schemas: PluginSchemas | None = None) -> Profile:
     """Checks and reads a profile's JSON data, as in the file <profile_id>.json; raises
     ProfileError naming that file and the problem."""
     name = f"{profile_id}.json"

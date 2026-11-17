@@ -77,7 +77,7 @@ class FixedProfiles:
     def load(self) -> list[CatalogEntry]:
         return self.catalog
 
-    def add(self, profile_id: str, data: Any, *, replace: bool) -> Path:
+    def add(self, profile_id: str, data: object, *, replace: bool) -> Path:
         raise NotImplementedError
 
     def copy(self, profile_id: str) -> Path:
@@ -116,7 +116,7 @@ def make_core(
     )
 
 
-def change(core: Core, profile: Profile = GTA2, **fields: Any) -> ProfileSettingsView:
+def change(core: Core, profile: Profile = GTA2, **fields: Any) -> ProfileSettingsView:  # noqa: ANN401 - SettingsChange's fields, of any type
     return core.change_profile_settings(profile.id, SettingsChange(**fields))
 
 

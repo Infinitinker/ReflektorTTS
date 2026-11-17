@@ -307,7 +307,7 @@ def test_subtitles_can_be_switched_on_and_set_up() -> None:
         ("not json", "The request body must be a JSON object."),
     ],
 )
-def test_bad_settings_are_rejected_with_a_message(body: Any, message: str) -> None:
+def test_bad_settings_are_rejected_with_a_message(body: object, message: str) -> None:
     core = FakeCore()
 
     async def test(client: TestClient[Any, Any]) -> None:
@@ -556,7 +556,7 @@ def test_an_integration_is_enabled_and_disabled_by_id() -> None:
 
 
 @pytest.mark.parametrize("body", [{}, {"enabled": "yes"}, []])
-def test_bad_integration_requests_are_rejected_with_a_message(body: Any) -> None:
+def test_bad_integration_requests_are_rejected_with_a_message(body: object) -> None:
     async def test(client: TestClient[Any, Any]) -> None:
         response = await client.patch("/v1/integrations/remote", json=body)
         assert (response.status, await response.json()) == (400, {"error": 'Send {"enabled": true or false}.'})

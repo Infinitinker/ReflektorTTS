@@ -15,7 +15,6 @@ from dataclasses import replace
 from http import HTTPStatus
 from pathlib import Path
 from tkinter import filedialog, messagebox
-from typing import Any
 
 from reflektortts.api.server import ApiError
 from reflektortts.arguments import Arguments
@@ -349,7 +348,7 @@ class Application:
         if messagebox.askyesno("ReflektorTTS", f"{message} Replace it?", parent=self._root):
             self._import_profile(replace=True, chosen=path)
 
-    def _profile_request(self, method: str, path: str, body: Any, failure: str) -> None:
+    def _profile_request(self, method: str, path: str, body: object, failure: str) -> None:
         """Sends a change to the profiles in the background; the status event that follows
         refreshes the list."""
 

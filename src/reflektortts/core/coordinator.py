@@ -8,7 +8,7 @@ import threading
 from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import replace
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Concatenate
+from typing import TYPE_CHECKING, Concatenate
 
 import psutil
 
@@ -338,7 +338,7 @@ class Core:
         return self._publish_status()
 
     @_serialized
-    def import_profile(self, profile_id: str, data: Any, *, replace: bool) -> Status:
+    def import_profile(self, profile_id: str, data: object, *, replace: bool) -> Status:
         """Adds a profile to the user's own, once checked. Raises ProfileError for a broken one,
         ProfileExistsError if the user has one with that ID and replace is False, and
         ProfileChangeError for an ID that cannot be a file name."""
