@@ -66,7 +66,7 @@ RestartApplications=no
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [CustomMessages]
-english.DeleteUserData=Also delete your ReflektorTTS settings, downloaded voices and translation models, your own profiles and the logs?%n%n%1
+english.DeleteUserData=Also delete your ReflektorTTS settings, downloaded voices and translation models, custom profiles and the logs?%n%n%1
 english.UserDataNotDeleted=Some files in %1 could not be deleted. Delete the folder yourself.
 english.StartWithWindows=Start ReflektorTTS when I sign in to Windows
 

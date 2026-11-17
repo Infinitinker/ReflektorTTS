@@ -303,7 +303,7 @@ class Application:
 
     def _remove_profile(self, item: ProfileItem) -> None:
         question = (
-            f"Remove your own {file_name(item)}? The bundled profile is used again."
+            f"Remove the custom {file_name(item)}? The bundled profile is used again."
             if item.origin == "override"
             else f"Remove {file_name(item)}? The file is deleted."
         )

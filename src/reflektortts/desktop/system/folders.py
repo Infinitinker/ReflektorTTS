@@ -29,11 +29,11 @@ def where_files_are() -> str:
     """Where ReflektorTTS keeps the user's files, in a sentence: one folder on Windows, several on Linux."""
     if config_dir() == data_dir() and log_dir().is_relative_to(config_dir()):
         return (
-            "Settings, downloaded voices and models, your own profiles and the logs are kept in "
+            "Settings, downloaded voices and models, custom profiles and the logs are kept in "
             f"{shown_path(config_dir())}."
         )
     return (
-        f"Settings are kept in {shown_path(config_dir())}, downloaded voices and models and your own "
+        f"Settings are kept in {shown_path(config_dir())}, downloaded voices and models and custom "
         f"profiles in {shown_path(data_dir())}, and the logs in {shown_path(log_dir())}."
     )
 

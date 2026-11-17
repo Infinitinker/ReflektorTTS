@@ -119,7 +119,7 @@ Voices and translation
   when you ask for them, in the window’s Voices and Translations tabs.
 
 Your data
-  Settings, downloaded voices and models, your own profiles and the logs are kept in
+  Settings, downloaded voices and models, custom profiles and the logs are kept in
   %LOCALAPPDATA%\\ReflektorTTS, not in this folder. If you installed ReflektorTTS, run a
   newer release’s installer to update it, and Windows Settings > Apps removes it. From the zip, replace this
   folder with a newer release to update, and delete this folder and that one to remove it.

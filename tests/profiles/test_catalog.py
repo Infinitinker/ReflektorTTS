@@ -66,7 +66,7 @@ def test_every_bundled_profile_says_which_languages_it_was_tested_in() -> None:
     assert unsaid == []
 
 
-def test_a_user_profile_with_a_bundled_id_replaces_it_even_when_broken(tmp_path: Path) -> None:
+def test_a_custom_profile_with_a_bundled_id_replaces_it_even_when_broken(tmp_path: Path) -> None:
     write(tmp_path / "bundled", "game-2000", profile("Bundled"))
     write(tmp_path / "bundled", "other-2000", profile("Other", "other.exe"))
     write(tmp_path / "user", "game-2000", "[]")

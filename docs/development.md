@@ -66,7 +66,7 @@ Logs are written to `%LOCALAPPDATA%\ReflektorTTS Dev\logs` (on Linux `~/.local/s
 Both take the same options:
 
 - `--overlay DIR`: folder with an overlay build. Repeat it to give both a 32-bit and a 64-bit build; the one matching the app is used. Without it, apps run without the overlay. A release finds its overlay builds next to `reflektortts.exe` by itself. The desktop app also finds the sidebar (`reflektortts-sidebar.exe`, which the 64-bit build makes) in the first of these folders that has it; a release has it in the `sidebar` folder next to `reflektortts.exe`.
-- `--profiles DIR`: folder with your own profiles, used next to the bundled ones. Default: `profiles` in the user data folder (`%LOCALAPPDATA%\ReflektorTTS Dev\profiles` from source, `%LOCALAPPDATA%\ReflektorTTS\profiles` in a release).
+- `--profiles DIR`: folder with custom profiles, used next to the bundled ones. Default: `profiles` in the user data folder (`%LOCALAPPDATA%\ReflektorTTS Dev\profiles` from source, `%LOCALAPPDATA%\ReflektorTTS\profiles` in a release).
 
 ## Checks
 

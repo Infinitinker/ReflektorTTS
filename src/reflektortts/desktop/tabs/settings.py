@@ -66,7 +66,7 @@ class SettingsTab:
         profiles.grid(row=0, column=2, padx=(6, 0))
         status_bar.hint(settings, lambda: "Open the folder with the settings saved for each app.")
         status_bar.hint(logs, lambda: "Open the logs folder, e.g. to report a problem.")
-        status_bar.hint(profiles, lambda: "Open the folder for your own profiles, which the Profiles tab lists too.")
+        status_bar.hint(profiles, lambda: "Open the folder for custom profiles, which the Profiles tab lists too.")
 
     def show_start_with_windows(self, enabled: bool | None) -> None:
         """Whether ReflektorTTS starts with Windows; None where it cannot."""

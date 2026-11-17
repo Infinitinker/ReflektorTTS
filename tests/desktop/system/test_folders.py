@@ -45,7 +45,7 @@ def test_one_folder_for_everything_is_named_once(monkeypatch: pytest.MonkeyPatch
 
     shown = folders.shown_path(tmp_path)
     assert folders.where_files_are() == (
-        f"Settings, downloaded voices and models, your own profiles and the logs are kept in {shown}."
+        f"Settings, downloaded voices and models, custom profiles and the logs are kept in {shown}."
     )
 
 

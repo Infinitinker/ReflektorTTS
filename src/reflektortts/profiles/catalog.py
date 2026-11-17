@@ -2,7 +2,7 @@
 used.
 
 Bundled profiles ship with ReflektorTTS and are replaced with each update; the user's own are in
-their profiles folder. A user profile with a bundled profile's ID (its file name) replaces it. Of
+their profiles folder. A custom profile with a bundled profile's ID (its file name) replaces it. Of
 two profiles that match the same build of an app, the user's own is used; two of the user's own
 clash, and neither is used until one is disabled.
 """
@@ -161,7 +161,7 @@ class ProfileStore:
             raise ProfileChangeError(f"{profile_id}.json is not a bundled profile, so there is nothing to copy.")
         path = self._user_path(profile_id)
         if path.exists():
-            raise ProfileExistsError(f"You already have your own {path.name}: edit that one.")
+            raise ProfileExistsError(f"There is already a custom {path.name}: edit that one.")
         path.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(bundled, path)
         return path

@@ -187,9 +187,9 @@ class ProfilesTab:
             self._copy, lambda: "Copy a bundled profile to your folder and show it there, to edit it in an editor."
         )
         self._status_bar.hint(self._remove, self._remove_hint)
-        self._status_bar.hint(import_button, lambda: "Add a profile file to your own, once it is checked.")
+        self._status_bar.hint(import_button, lambda: "Add a profile file to the custom profiles, once it is checked.")
         self._status_bar.hint(reload, lambda: "Read the profile files again, after editing them.")
-        self._status_bar.hint(folder, lambda: "Open the folder for your own profiles, which replace bundled ones.")
+        self._status_bar.hint(folder, lambda: "Open the folder for custom profiles, which override bundled ones.")
 
     def show_message(self, message: str) -> None:
         """Shows a message in place of the profiles, e.g. while they load."""
@@ -326,8 +326,8 @@ class ProfilesTab:
     def _remove_hint(self) -> str:
         item = self._selected()
         if item is not None and item.origin == "override":
-            return "Delete your own file: the bundled profile is used again."
-        return "Delete your own profile file."
+            return "Delete the custom file: the bundled profile is used again."
+        return "Delete the custom profile file."
 
     def _open_profile_settings(self) -> None:
         item = self._selected()
