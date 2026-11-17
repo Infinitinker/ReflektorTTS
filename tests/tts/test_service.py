@@ -132,7 +132,7 @@ def test_lines_that_waited_catch_up_faster_the_more_wait_after_them() -> None:
     assert engine.rates == [1.0, 1.75, 1.5, 1.25]
 
 
-def test_catching_up_stops_at_the_fastest_reading_speed() -> None:
+def test_catching_up_stops_at_the_fastest_speech_rate() -> None:
     engine, player = RecordingEngine(), BlockingPlayer()
     speaker = Speaker(engine, player)
     try:

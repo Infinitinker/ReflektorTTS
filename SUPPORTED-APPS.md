@@ -26,7 +26,7 @@ A profile rises as it is tested further. If you played on and everything was rea
 
 ## Settings for each app
 
-Every app keeps its own settings: the voice, the languages, the reading speed and the rest. In an app with the overlay, press **Ctrl+Shift+R** to change them in the in-game panel without leaving it, and ReflektorTTS can show each line as a subtitle over the app, for example the translation. Apps without the overlay are read aloud the same way, with no panel and no subtitles of ReflektorTTS's own. For any app, the same settings open with **App settings…**: in the Status tab while the app is read, or in the Profiles tab, whether the app runs or not.
+Every app keeps its own settings: the voice, the languages, the speech rate and the rest. In an app with the overlay, press **Ctrl+Shift+R** to change them in the in-game panel without leaving it, and ReflektorTTS can show each line as a subtitle over the app, for example the translation. Apps without the overlay are read aloud the same way, with no panel and no subtitles of ReflektorTTS's own. For any app, the same settings open with **App settings…**: in the Status tab while the app is read, or in the Profiles tab, whether the app runs or not.
 
 ## Grand Theft Auto 2
 

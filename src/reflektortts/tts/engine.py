@@ -27,7 +27,7 @@ class AudioChunk:
 
 MIN_RATE = 0.5
 MAX_RATE = 2.0
-"""Speaking rates users can choose: 1.0 is the voice's own pace, 2.0 twice as fast."""
+"""Speech rates users can choose: 1.0 is the voice's own pace, 2.0 twice as fast."""
 
 
 class TtsEngine(Protocol):

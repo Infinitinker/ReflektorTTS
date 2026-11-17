@@ -42,7 +42,7 @@ ReflektorTTS reads games such as Grand Theft Auto III, Vice City, San Andreas an
 1. **Download** `ReflektorTTS-<version>-windows-x64-setup.exe` from the [latest release](https://github.com/Infinitinker/ReflektorTTS/releases/latest) and run it. It installs ReflektorTTS for you alone, without asking for administrator rights, or, if you choose, for all users of the computer.
 2. **Start ReflektorTTS** from the installer's last page or the Start menu. Its icon appears next to the clock; click it to open the window.
 3. **Start a supported app.** ReflektorTTS notices it and reads its text aloud, with a voice Windows already has.
-4. **Choose the voice**, the languages, the reading speed and more: press **Ctrl+Shift+R** in a game with the overlay ([SUPPORTED-APPS.md](SUPPORTED-APPS.md) says which), or, for any app, choose **App settings…** in the window's Status tab while the app is read.
+4. **Choose the voice**, the languages, the speech rate and more: press **Ctrl+Shift+R** in a game with the overlay ([SUPPORTED-APPS.md](SUPPORTED-APPS.md) says which), or, for any app, choose **App settings…** in the window's Status tab while the app is read.
 
 For better voices, or to translate, download them in the window's **Voices** and **Translations** tabs.
 
@@ -84,7 +84,7 @@ In an app with the overlay, press **Ctrl+Shift+R** to open the ReflektorTTS pane
 
 - **Input**: the app's language, and which of its texts are read.
 - **Processing**: the steps each line goes through, such as translation, each switched on or off for the text shown and for speech.
-- **Output**: your language, the voice, the reading speed, what a new line does while another is spoken, the app's sound, pause, and subtitles.
+- **Output**: your language, the voice, the speech rate, what a new line does while another is spoken, the app's sound, pause, and subtitles.
 
 It also shows the last line read. Everything chosen there is saved for each app, in `%LOCALAPPDATA%\ReflektorTTS\settings\profiles\`, one file per app; deleting an app's file resets it.
 

@@ -124,7 +124,7 @@ def test_speaking_is_reported_across_a_voice_switch() -> None:
     assert reported == [True, False]
 
 
-def test_lines_wait_their_turn_at_normal_speed_until_configured() -> None:
+def test_lines_wait_their_turn_at_the_usual_speech_rate_until_configured() -> None:
     clients = Clients()
     narrator = started(clients)
 
