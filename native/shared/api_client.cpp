@@ -67,7 +67,7 @@ void update_state(Change change) {
     }
 }
 
-// Sets the error the panel shows, or hides it with an empty message; from_source marks a source's
+// Sets the error the settings panel shows, or hides it with an empty message; from_source marks a source's
 // error, which follow_source_error takes away once the source works again.
 void set_error(CoreState& state, std::string message, bool from_source = false) {
     state.last_error = std::move(message);
@@ -211,7 +211,7 @@ bool follows_app_being_read() {
 }
 
 // A status carries the error of the source of the app being read that failed last and has not
-// worked since. A source's error the panel shows follows it, so it goes once the source works.
+// worked since. A source's error the settings panel shows follows it, so it goes once the source works.
 void follow_source_error(const json& status) {
     const auto source_error = status.find("source_error");
     if (source_error == status.end() || !follows_app_being_read()) {
@@ -266,7 +266,7 @@ void handle_event(const std::string& text) {
             bool from_source = event.at("kind").get<std::string>() == "source.error";
             update_state([&](CoreState& state) { set_error(state, std::move(message), from_source); });
         } else if (type == "download") {
-            // A voice installed or removed while the app runs changes what the panel can offer.
+            // A voice installed or removed while the app runs changes what the settings panel can offer.
             std::string state = event.at("state").get<std::string>();
             if (state == "installed" || state == "removed") {
                 load_options();
@@ -293,7 +293,7 @@ std::optional<json> fetch(const std::string& path) {
     return document;
 }
 
-// Loads the voices and languages the panel offers. Returns false if the core cannot be reached.
+// Loads the voices and languages the settings panel offers. Returns false if the core cannot be reached.
 bool load_options() {
     std::optional<json> voices = fetch("/v1/voices");
     std::optional<json> languages = fetch("/v1/languages");

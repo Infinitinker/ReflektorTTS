@@ -39,4 +39,4 @@ Update the docs in the same pull request as the code they describe. Commits foll
 
 <!-- shared-end -->
 
-For example: `fix(overlay): keep the panel on top`.
+For example: `fix(overlay): keep the settings panel on top`.

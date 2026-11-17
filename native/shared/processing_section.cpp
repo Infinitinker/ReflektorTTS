@@ -46,7 +46,7 @@ void draw_tick_headings() {
 }
 
 // The words after a stage's name: why it does nothing, else its warning while it is off for
-// either output, else its summary. Always on the stage's own line, so the panel keeps its height;
+// either output, else its summary. Always on the stage's own line, so the settings panel keeps its height;
 // text too long to fit before the ticks is cut and shown whole on hover.
 void draw_stage_note(const StageOption& stage) {
     const std::string* note = &stage.summary;

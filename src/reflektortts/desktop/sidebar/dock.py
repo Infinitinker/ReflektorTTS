@@ -19,7 +19,7 @@ from reflektortts.desktop.sidebar import win32_windows
 from reflektortts.desktop.sidebar.screen import Rect, Screen
 
 SIDEBAR_WIDTH = 436
-"""The sidebar's width at 100% display scale, its frame included: the overlay panel's width,
+"""The sidebar's width at 100% display scale, its frame included: the settings panel's width,
 kSettingsPanelWidth in native/shared/settings_panel.h (420), ImGui's scrollbar (14), and a pixel of
 border on each side. Only used to choose the side it fits on: change it with kSettingsPanelWidth."""
 

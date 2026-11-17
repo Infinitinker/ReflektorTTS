@@ -110,7 +110,7 @@ Starting
   window, pause reading or quit. Closing the window leaves ReflektorTTS running.
 
   Start an app ReflektorTTS has a profile for (the window’s Profiles tab lists them): its
-  text is read aloud. In apps with the overlay, Ctrl+Shift+R opens the ReflektorTTS panel.
+  text is read aloud. In apps with the overlay, Ctrl+Shift+R opens the settings panel.
   The Profiles tab’s Profile settings… button opens the same settings in the sidebar, for any
   app, also while it isn’t running.
 

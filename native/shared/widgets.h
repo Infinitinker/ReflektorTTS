@@ -56,7 +56,7 @@ void end_section();
 // A small arrow between groups, showing which way text flows through ReflektorTTS.
 void draw_flow_arrow();
 
-// A setting's value as the core knows it, and its name in the panel.
+// A setting's value as the core knows it, and its name in the settings panel.
 struct Choice {
     const char* value;
     const char* name;

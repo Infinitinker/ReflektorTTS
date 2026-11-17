@@ -1,4 +1,4 @@
-// Hooking keyboard and mouse reads of DirectInput 8 and 1-7 devices, to block them while the panel
+// Hooking keyboard and mouse reads of DirectInput 8 and 1-7 devices, to block them while the settings panel
 // is open.
 
 #pragma once

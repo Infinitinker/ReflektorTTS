@@ -34,8 +34,8 @@ The one name for each concept, and the words never used for it, are in [terms.md
                                   │        │ commands      ▲ status         │
 ┌───────────────────┐  API /v1    │        ▼               │                │
 │ Overlay (C++ DLL) │◄──────────► │ API server (HTTP + WebSocket)           │
-│ draws the panel,  │ 127.0.0.1   │        ▲ commands      │ events         │
-│ captures input    │ its port    │ Core: profiles, app detection,          │
+│ settings panel,   │ 127.0.0.1   │        ▲ commands      │ events         │
+│ subtitles, input  │ its port    │ Core: profiles, app detection,          │
 └───────────────────┘             │ settings, event bus                     │
         ▲ loaded by the core      │                                         │
         │ through the injector    │ Sources ──► Stages ──► Sinks            │
@@ -107,7 +107,7 @@ How the folders are organized:
 
 - **Plugin folders** (`sources/`, `stages/`, `sinks/`) hold one plugin each. A plugin is a single module while it is small (`stages/tracker.py`) and becomes a package when it needs several files (`stages/normalize/`, `sources/memory/`, `sinks/tts/`). A plugin with rules for each language keeps them in a `languages/` folder, one module per language named after it (`stages/normalize/languages/polish.py`), so adding a language means adding a file, without changing the plugin's mechanism; the plugin maps language codes to them in one place. Likewise, a plugin that reads several file formats keeps one module per format in a `formats/` folder, whose `__init__.py` picks the module by the file's extension (`sources/vlc/formats/srt.py`).
 - **Subsystems** that are not plugins sit at the top level: `pipeline/`, `profiles/`, `apps/`, `api/`, `tts/`, `ducking/`, `overlay/`, `desktop/`, and `process_memory/`, which several sources share.
-- **A folder that grows past about a dozen modules is split into subfolders by role**, each answering one question, with imports running one way between them: `desktop/` has `api/` (what the core says), `tabs/` (what the window shows), `widgets/` (what the tabs are built from), `sidebar/` (how the sidebar opens) and `system/` (how the app fits into the user's system), with the app itself at its top. The overlay's C++ (`native/overlay/src/`) is split the same way, into `memory/`, `diagnostics/`, `hooks/`, `input/`, `ui/` and `renderers/`. [Import directions](#import-directions) says which way each may import. A module is renamed when its folder makes part of its name redundant (`desktop/tabs/profiles.py`, not `profiles_tab.py`), as long as the shorter name still says on its own what the module is and is not a system header's: the overlay keeps `hooks/code_hook.h` and `input/panel_input.h`, since `code.h` and `panel.h` would say little, and `hooks/d3d9_hook.h`, since `d3d9.h` is Direct3D's. Tests mirror the subfolders.
+- **A folder that grows past about a dozen modules is split into subfolders by role**, each answering one question, with imports running one way between them: `desktop/` has `api/` (what the core says), `tabs/` (what the window shows), `widgets/` (what the tabs are built from), `sidebar/` (how the sidebar opens) and `system/` (how the app fits into the user's system), with the app itself at its top. The overlay's C++ (`native/overlay/src/`) is split the same way, into `memory/`, `diagnostics/`, `hooks/`, `input/`, `ui/` and `renderers/`. [Import directions](#import-directions) says which way each may import. A module is renamed when its folder makes part of its name redundant (`desktop/tabs/profiles.py`, not `profiles_tab.py`), as long as the shorter name still says on its own what the module is and is not a system header's: the overlay keeps `hooks/code_hook.h` and `input/settings_panel_input.h`, since `code.h` and `input.h` would say little, and `hooks/d3d9_hook.h`, since `d3d9.h` is Direct3D's. Tests mirror the subfolders.
 - **Code for a separate process gets its own folder**, so the layout shows what runs where: `tts/` holds the TTS process, and its client in the core lives with the sink in `sinks/tts/`. The core uses from `tts/` only what it shares with the process: the entry point it starts the process with (`process.py`), the contracts and messages (`engine.py`, `service.py`) and the voice listing (`voices.py`, and `available_voices`, which asks each engine plugin for its voices); it never loads a voice.
 
 Writing plugins: [plugins.md](plugins.md). The local API: [api.md](api.md).
@@ -166,7 +166,7 @@ Finding a line's label when subtitles can be turned off: turn subtitles on and f
 
 ## Overlay
 
-The overlay hooks Direct3D 9, 11 and 12 (DirectDraw and Direct3D 1–8 games work through a wrapper such as dgVoodoo2), draws the ReflektorTTS panel and the subtitles, and blocks the app's input while the panel is open. See [native/README.md](../native/README.md).
+The overlay hooks Direct3D 9, 11 and 12 (DirectDraw and Direct3D 1–8 games work through a wrapper such as dgVoodoo2), draws the settings panel and the subtitles, and blocks the app's input while the settings panel is open. See [native/README.md](../native/README.md).
 
 Planned:
 
@@ -184,11 +184,11 @@ Known pitfalls of older games and how the overlay handles them:
 | Other overlays hooking the same methods (Steam, RTSS, Discord) | Methods are hooked in their code, as those overlays do, so all the hooks chain; a replaced vtable entry looped with the Steam overlay's hook |
 | Other overlays removing their hook on each call, and ours with it (RTSS) | The overlay checks its hooks twice a second and, when one was cut out, hooks the other overlay's code instead |
 | Games keeping a method's address instead of reading the vtable | Code hooks catch those calls too |
-| The game drawing on a different thread than its window's | Window messages for the panel wait until the drawing thread's next frame |
+| The game drawing on a different thread than its window's | Window messages for the settings panel wait until the drawing thread's next frame |
 | ImGui leaving some Direct3D 11 state unbound (hull, domain and compute shaders, extra render targets) | The overlay saves and restores it around ImGui |
 | Broken render state | State is saved and restored around ImGui |
 | DirectInput swallowing clicks | Mouse buttons are read directly |
-| The game reacting to keys and clicks meant for the panel | While the panel is open, the game's keyboard and mouse input is blocked (DirectInput, the message queue, key state, raw input, the cursor), as ReShade does; gamepads still work |
+| The game reacting to keys and clicks meant for the settings panel | While the settings panel is open, the game's keyboard and mouse input is blocked (DirectInput, the message queue, key state, raw input, the cursor), as ReShade does; gamepads still work |
 | The game hides the cursor | ImGui draws its own |
 | Anti-cheat in online games | The overlay and memory reading are meant for offline and story modes only |
 

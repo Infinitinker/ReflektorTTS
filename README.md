@@ -29,7 +29,7 @@ ReflektorTTS reads an app's text aloud as it appears on screen, and can translat
 - 🌍 **Translates it on the way**, offline, with Argos Translate models.
 - 🔉 **Lowers the app's sound** while the voice speaks, and brings it back afterwards.
 - 💬 **Shows subtitles** over games with the overlay, for example the translation while the original plays.
-- 🎮 **Is set up from inside the game** in games with the overlay: press **Ctrl+Shift+R** for the ReflektorTTS panel, with no Alt+Tab, which older games often don't survive. Every app, with the overlay or not, can be set up from the ReflektorTTS window too.
+- 🎮 **Is set up from inside the game** in games with the overlay: press **Ctrl+Shift+R** for the settings panel, with no Alt+Tab, which older games often don't survive. Every app, with the overlay or not, can be set up from the ReflektorTTS window too.
 - 🔒 **Stays on your computer**: it runs offline, the text it reads never leaves your computer, and nothing is downloaded unless you ask.
 - 🧩 **Learns new apps from profiles**: one small file per app, which anyone can write and share.
 
@@ -80,7 +80,7 @@ An app's voice is loaded when the app starts and unloaded when it closes. A tran
 
 ## In the game
 
-In an app with the overlay, press **Ctrl+Shift+R** to open the ReflektorTTS panel. From top to bottom it follows a line through ReflektorTTS:
+In an app with the overlay, press **Ctrl+Shift+R** to open the settings panel. From top to bottom it follows a line through ReflektorTTS:
 
 - **Input**: the app's language, and which of its texts are read.
 - **Processing**: the steps each line goes through, such as translation, each switched on or off for the text shown and for speech.
@@ -101,21 +101,21 @@ Any language can be chosen as yours. Without a voice for it, lines are only tran
 
 ## Translation
 
-Set the app's language in the panel's Input section and yours in Output; when they differ, each line is translated before it is spoken and shown. To hear the original instead, untick `translate` in the panel's Processing section.
+Set the app's language in the settings panel's Input section and yours in Output; when they differ, each line is translated before it is spoken and shown. To hear the original instead, untick `translate` in the settings panel's Processing section.
 
 Translation uses the models of [Argos Translate](https://github.com/argosopentech/argos-translate), one per pair of languages, downloaded in the Translations tab: English to and from about 50 languages, and Spanish to and from Portuguese. Two other languages can't be translated between yet, such as German to Polish. They run offline on the CPU, at about 0.1 s per line. The English–Polish model (about 80 MB), for example, is derived from an [OPUS-MT](https://github.com/Helsinki-NLP/Opus-MT) model by Jörg Tiedemann and Santhosh Thottingal and licensed CC-BY 4.0.
 
-The in-game subtitles and panel can't show every script yet: Chinese, Japanese, Korean, Thai, Indic and some other scripts show as boxes, and right-to-left text such as Arabic, Hebrew, Persian and Urdu shows reversed. Those languages are still read aloud. A glossary's kept names come back only in translations written in Latin letters.
+The in-game subtitles and the settings panel can't show every script yet: Chinese, Japanese, Korean, Thai, Indic and some other scripts show as boxes, and right-to-left text such as Arabic, Hebrew, Persian and Urdu shows reversed. Those languages are still read aloud. A glossary's kept names come back only in translations written in Latin letters.
 
 A profile's glossary helps the translation along: it keeps names that are also words untranslated ("Sweet" stays a name), gives slang its meaning ("hood" is not a car's hood), and says how names are pronounced ("Carl" is read "Karl" in Polish, while subtitles keep "Carl").
 
 ## The app's sound
 
-While a line is spoken, ReflektorTTS lowers the app's sound to 30% of its own volume, like a *lektor* speaking over the original, and brings it back half a second after the voice stops. The panel's Output section switches this off or sets the level. Only the app's own slider in the Windows volume mixer changes; other apps keep theirs.
+While a line is spoken, ReflektorTTS lowers the app's sound to 30% of its own volume, like a *lektor* speaking over the original, and brings it back half a second after the voice stops. The settings panel's Output section switches this off or sets the level. Only the app's own slider in the Windows volume mixer changes; other apps keep theirs.
 
 ## Subtitles
 
-In a game with the overlay, ReflektorTTS can also show each line as a subtitle over the game, for example the translation while the original plays. Switch them on under Subtitles in the panel's Output section, where you also set their size and position. They sit at the top by default, so the game's own text, usually at the bottom, stays visible.
+In a game with the overlay, ReflektorTTS can also show each line as a subtitle over the game, for example the translation while the original plays. Switch them on under Subtitles in the settings panel's Output section, where you also set their size and position. They sit at the top by default, so the game's own text, usually at the bottom, stays visible.
 
 ## Profiles
 

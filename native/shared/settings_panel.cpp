@@ -1,5 +1,5 @@
 // The settings panel's contents: the header, the Input, Output and Last line boxes, and the last
-// error; in the panel's window, without what only makes sense over the app (pausing, stopping the
+// error; in the sidebar, without what only makes sense over the app (pausing, stopping the
 // line, the last line).
 
 #include "settings_panel.h"
@@ -73,9 +73,9 @@ void draw_header(const CoreState& state) {
 
 // The app, and in the overlay whether reading is active or paused; in a window, whether the app is
 // being read, since its settings can be changed either way.
-void draw_status(const CoreState& state, PanelPlace place) {
+void draw_status(const CoreState& state, SettingsPanelPlace place) {
     ImGui::TextUnformatted(state.app.c_str());
-    if (place == PanelPlace::Overlay) {
+    if (place == SettingsPanelPlace::Overlay) {
         const char* reading = state.paused ? "Paused" : "Active";
         align_right(dot_label_width(reading));
         dot_label(state.paused ? kAmber : kGreen, reading);
@@ -112,7 +112,7 @@ void draw_voice_combo(const CoreState& state) {
         any = any || primary_language(voice.language) == language;
     }
     if (!any) {
-        // The message takes the voice's place, so the panel keeps its height.
+        // The message takes the voice's place, so the settings panel keeps its height.
         ImGui::BeginDisabled();
         if (ImGui::BeginCombo("Voice", state.voices.empty() ? "No voices installed" : "No voice for this language")) {
             ImGui::EndCombo();
@@ -223,14 +223,14 @@ void draw_reading_buttons(const CoreState& state) {
 }
 
 // Where text goes: the language it is prepared in, how it is spoken and how it is shown.
-void draw_output(const CoreState& state, PanelPlace place) {
+void draw_output(const CoreState& state, SettingsPanelPlace place) {
     begin_box("Output");
     draw_language_combo("Language", state, state.settings.output_language, request_output_language);
     begin_section("Speech");
     draw_voice_combo(state);
     draw_speech_pace(state.settings);
     draw_ducking(state.settings);
-    if (place == PanelPlace::Overlay) {
+    if (place == SettingsPanelPlace::Overlay) {
         draw_reading_buttons(state);
     }
     end_section();
@@ -267,7 +267,7 @@ void draw_error(const CoreState& state) {
 
 }  // namespace
 
-void draw_settings_panel(const CoreState& state, PanelPlace place) {
+void draw_settings_panel(const CoreState& state, SettingsPanelPlace place) {
     draw_header(state);
     if (!state.connected) {
         wrapped_text("Not connected to ReflektorTTS: is it running?");
@@ -283,7 +283,7 @@ void draw_settings_panel(const CoreState& state, PanelPlace place) {
         draw_processing(state.settings);
         draw_flow_arrow();
         draw_output(state, place);
-        if (place == PanelPlace::Overlay) {
+        if (place == SettingsPanelPlace::Overlay) {
             draw_last_line(state);
         }
     }

@@ -24,7 +24,7 @@ void draw_sidebar_ui(const CoreState& state) {
                                 ImGuiWindowFlags_NoCollapse, ImGuiWindowFlags_NoSavedSettings,
                                 ImGuiWindowFlags_NoBringToFrontOnFocus));
     ImGui::PopStyleVar(2);
-    draw_settings_panel(state, PanelPlace::Window);
+    draw_settings_panel(state, SettingsPanelPlace::Sidebar);
     ImGui::End();
 }
 

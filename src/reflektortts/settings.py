@@ -1,6 +1,6 @@
 """Per-user settings, stored as JSON in the settings folder of the user's config folder.
 
-Each app has its own file, profiles/<profile ID>.json, with everything the user set in the panel
+Each app has its own file, profiles/<profile ID>.json, with everything the user set in the settings panel
 for it; an app without one has the defaults. shared.json holds the voice last chosen for each
 language, in any app. On the first run neither exists.
 """
@@ -28,7 +28,7 @@ PROFILES_FOLDER = "profiles"
 
 @dataclass(frozen=True)
 class ProfileSettings:
-    """Everything the user sets in the panel, for one app."""
+    """Everything the user sets in the settings panel, for one app."""
 
     voice: str = DEFAULT_VOICE
     """Voice as "engine:name", e.g. "windows:Microsoft Adam"."""

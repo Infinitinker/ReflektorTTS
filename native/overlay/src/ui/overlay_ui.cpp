@@ -1,5 +1,5 @@
-// The hint shown for the first seconds, and the panel's window around the settings panel, drawn
-// while the panel is open, over the subtitles.
+// The hint shown for the first seconds, and the ImGui window around the settings panel, drawn
+// while the settings panel is open, over the subtitles.
 
 #include "ui/overlay_ui.h"
 
@@ -8,7 +8,7 @@
 #include <cfloat>
 
 #include "api_client.h"
-#include "input/panel_input.h"
+#include "input/settings_panel_input.h"
 #include "settings_panel.h"
 #include "ui/subtitles.h"
 #include "widgets.h"
@@ -25,18 +25,18 @@ void draw_hint() {
         "##hint", nullptr,
         combined_flags(ImGuiWindowFlags_NoDecoration, ImGuiWindowFlags_NoInputs, ImGuiWindowFlags_AlwaysAutoResize,
                        ImGuiWindowFlags_NoSavedSettings, ImGuiWindowFlags_NoFocusOnAppearing, ImGuiWindowFlags_NoNav));
-    ImGui::TextUnformatted("ReflektorTTS: Ctrl+Shift+R opens the panel.");
+    ImGui::TextUnformatted("ReflektorTTS: Ctrl+Shift+R opens the settings panel.");
     ImGui::End();
 }
 
-void draw_panel(const CoreState& state) {
+void draw_settings_panel_window(const CoreState& state) {
     ImGui::SetNextWindowPos(ImVec2(20.0f, 20.0f), ImGuiCond_FirstUseEver);
     ImGui::SetNextWindowSizeConstraints(ImVec2(kSettingsPanelWidth, 0.0f), ImVec2(kSettingsPanelWidth, FLT_MAX));
     ImGui::Begin("ReflektorTTS", nullptr,
                  combined_flags(ImGuiWindowFlags_NoTitleBar, ImGuiWindowFlags_NoCollapse,
                                 ImGuiWindowFlags_NoSavedSettings, ImGuiWindowFlags_AlwaysAutoResize));
-    draw_settings_panel(state, PanelPlace::Overlay);
-    disabled_text("Ctrl+Shift+R closes this panel.");
+    draw_settings_panel(state, SettingsPanelPlace::Overlay);
+    disabled_text("Ctrl+Shift+R closes the settings panel.");
     ImGui::End();
 }
 
@@ -45,8 +45,8 @@ void draw_panel(const CoreState& state) {
 void draw_ui() {
     CoreState state = core_state();
     draw_subtitle(state);
-    if (panel_open()) {
-        draw_panel(state);
+    if (settings_panel_open()) {
+        draw_settings_panel_window(state);
     } else if (ImGui::GetTime() < kHintSeconds) {
         draw_hint();
     }

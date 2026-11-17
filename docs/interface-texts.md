@@ -32,7 +32,7 @@ Texts take values through the language’s string formatting (template literals,
 The interface's texts are plain English strings, written in the code where they are used. There is no translation layer. They are:
 
 - the ReflektorTTS window and the tray icon (Tkinter and pystray, in `src/reflektortts/desktop/`);
-- the overlay's hint and panel, and the sidebar (ImGui, in `native/overlay/src/ui/`, `native/sidebar/src/` and `native/shared/`);
+- the overlay's hint and settings panel, and the sidebar (ImGui, in `native/overlay/src/ui/`, `native/sidebar/src/` and `native/shared/`);
 - what plugins give users to read: a stage's `type`, `summary` and `warning_when_disabled`, the names of download sources and speech engines (`source_title`, `engine_title`), a voice's `installed_note`, an integration's `name` and `description`, and the titles and descriptions in their settings' JSON Schema;
 - the messages of errors raised for the user, which the desktop app and the settings panel show as they are: a source's reading error, `IntegrationError`, `VoiceError`, `DownloadError`, and the local API's `{"error": "..."}` (see `docs/plugins.md` and `docs/api.md`);
 - the installer's own messages (`[CustomMessages]` in `tools/installer.iss`).
@@ -40,7 +40,7 @@ The interface's texts are plain English strings, written in the code where they 
 | Rule | Write | Not |
 | --- | --- | --- |
 | A message the Status tab shows, such as a source's error, fits in two lines: the tab cuts a longer one and shows it whole only while the mouse is over it. A message may name what it is about, such as a file, since a new one replaces the last without another event. | No subtitles found in movie.en.srt: is it in the SubRip (.srt) format? | A paragraph on how VLC looks for subtitle files |
-| A stage's `summary` is a few words beside its tick in the settings panel, with no period, like a label. `warning_when_disabled` replaces it while the stage is off. The panel keeps each stage to one line and cuts longer text. | Spells out numbers, dates and units; Needed: or the voice restarts on every reading | This stage spells out the numbers and amounts of money in the line. |
+| A stage's `summary` is a few words beside its tick in the settings panel, with no period, like a label. `warning_when_disabled` replaces it while the stage is off. The settings panel keeps each stage to one line and cuts longer text. | Spells out numbers, dates and units; Needed: or the voice restarts on every reading | This stage spells out the numbers and amounts of money in the line. |
 | A language is shown by its English name, then its own name in parentheses. A translation is shown as its two languages' English names joined by an arrow. A list of languages, such as a translation model's in the Translations tab, names each in full, separated by commas. | Polish (Polski); English → Polish; English, Polish (Polski) | Polski; en-pl; English, Polish |
 | Where a list column has no room for languages' names, it shows their two-letter codes in capitals: the first three, then how many more. The details name them in full. | EN, PL, DE +6 | English, Polish, German, French, …; en, pl |
 | Names of apps, voices, models and other products are written as their makers write them, also where that is not sentence case. | Mad Max, VLC media player, Argos Translate, Microsoft Adam | Mad max, VLC Media Player |

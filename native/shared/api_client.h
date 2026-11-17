@@ -1,5 +1,5 @@
 // The API client: follows the core's events, either the app being read (the overlay) or one profile
-// (the panel's window), and sends commands and changes to the profile's settings.
+// (the sidebar), and sends commands and changes to the profile's settings.
 
 #pragma once
 
@@ -15,7 +15,7 @@ namespace reflektortts {
 
 struct ApiClientOptions {
     // The profile whose settings the client shows and changes, whether or not its app runs (the
-    // panel's window). Without one, it follows the app being read, as the status says (the overlay).
+    // sidebar). Without one, it follows the app being read, as the status says (the overlay).
     std::optional<std::string> profile;
     // Called on one of the client's threads after its state changes, e.g. to wake a window waiting
     // for input. It must not throw.

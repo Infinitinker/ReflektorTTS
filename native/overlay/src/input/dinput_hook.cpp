@@ -94,8 +94,8 @@ bool is_release(DeviceKind kind, const DIDEVICEOBJECTDATA& event) {
     return button && (event.dwData & 0x80U) == 0;
 }
 
-// Events are still read, so they do not pile up and reach the app after the panel closes.
-// Only releases are kept: a key held when the panel opened (such as the hotkey's) must not
+// Events are still read, so they do not pile up and reach the app after the settings panel closes.
+// Only releases are kept: a key held when the settings panel opened (such as the hotkey's) must not
 // stay down for the app. Events are object_size bytes apart, since their size differs by version.
 HRESULT get_device_data(GetDeviceDataFn original, void* device, DWORD object_size, DIDEVICEOBJECTDATA* data,
                         DWORD* count, DWORD flags) {
@@ -220,7 +220,7 @@ void install_dinput_hooks() {
     if (g_hooked_count > before) {
         const char* versions = dinput8 && dinput ? "8 and 1-7" : dinput8 ? "8" : "1-7";
         log_message(std::string("Blocking keyboard and mouse input through DirectInput ") + versions +
-                    " while the panel is open");
+                    " while the settings panel is open");
     }
 }
 

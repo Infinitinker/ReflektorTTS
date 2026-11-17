@@ -8,7 +8,7 @@
 
 #include <string>
 
-#include "input/panel_input.h"
+#include "input/settings_panel_input.h"
 #include "log.h"
 #include "system_font.h"
 #include "ui/overlay_ui.h"
@@ -83,7 +83,7 @@ void build_overlay_frame(UINT back_buffer_width, UINT back_buffer_height) {
         io.DisplaySize = ImVec2(static_cast<float>(back_buffer_width), static_cast<float>(back_buffer_height));
         io.DisplayFramebufferScale = ImVec2(1.0f, 1.0f);
     }
-    update_panel_toggle(g_window);
+    update_settings_panel_toggle(g_window);
     ImGui::NewFrame();
     draw_ui();
     ImGui::Render();
