@@ -7,7 +7,7 @@ from typing import Any
 
 import regex
 
-from reflektortts.events import TextEvent
+from reflektortts.events import LineEvent
 from reflektortts.glossary import Glossaries
 from reflektortts.pipeline.plugins import StagePlugin, load_schema
 
@@ -63,7 +63,7 @@ class Replace:
     def __init__(self, rules: Sequence[Rule]) -> None:
         self._rules = rules
 
-    def process(self, event: TextEvent) -> TextEvent | None:
+    def process(self, event: LineEvent) -> LineEvent | None:
         text = event.text
         for rule in self._rules:
             text = rule.apply(text)

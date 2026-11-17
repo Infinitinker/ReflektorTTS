@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from reflektortts.events import TextEvent
+from reflektortts.events import LineEvent
 from reflektortts.glossary import GlossaryTerm
 from reflektortts.languages import Languages
 from reflektortts.pipeline.plugins import stage_plugins
@@ -36,7 +36,7 @@ class Engines:
 
 
 def translate(stage: Translate, text: str, app: str = "en", output: str = "pl") -> str:
-    event = stage.process(TextEvent("messages", text, 0.0, output_language=output, input_language=app))
+    event = stage.process(LineEvent("messages", text, 0.0, output_language=output, input_language=app))
     assert event is not None
     return event.text
 

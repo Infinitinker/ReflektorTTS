@@ -8,13 +8,13 @@ from reflektortts.downloads.manager import Listed
 from reflektortts.events import (
     DownloadEvent,
     ErrorEvent,
+    LineEvent,
     PreviewEvent,
     ProfileSettingsView,
     SourceStages,
     StageState,
     Status,
     SubtitleEvent,
-    TextEvent,
 )
 from reflektortts.glossary import GLOSSARY_GRAMMAR
 from reflektortts.integrations import IntegrationView
@@ -92,7 +92,7 @@ def profile_settings_json(view: ProfileSettingsView) -> dict[str, Any]:
 
 
 def event_json(event: Event) -> dict[str, Any]:
-    if isinstance(event, TextEvent):
+    if isinstance(event, LineEvent):
         return {"type": "line", "source": event.source, "text": event.text}
     if isinstance(event, SubtitleEvent):
         return {"type": "subtitle", "text": event.text}

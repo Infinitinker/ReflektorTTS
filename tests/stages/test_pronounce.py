@@ -2,7 +2,7 @@
 
 import pytest
 
-from reflektortts.events import TextEvent
+from reflektortts.events import LineEvent
 from reflektortts.glossary import GlossaryTerm
 from reflektortts.pipeline.plugins import stage_plugins
 from reflektortts.stages.pronounce import PLUGIN
@@ -16,7 +16,7 @@ GLOSSARY = (
 
 
 def pronounced(text: str, language: str = "pl") -> str:
-    event = PLUGIN.create({}, {"en": GLOSSARY}).process(TextEvent("subtitles", text, 0.0, output_language=language))
+    event = PLUGIN.create({}, {"en": GLOSSARY}).process(LineEvent("subtitles", text, 0.0, output_language=language))
     assert event is not None
     return event.text
 
@@ -42,7 +42,7 @@ def test_terms_are_respelled_for_the_output_language_with_their_endings(text: st
 
 
 def test_a_line_in_another_input_language_gets_none_of_the_glossary() -> None:
-    event = TextEvent("subtitles", "Hej, Carl.", 0.0, output_language="pl", input_language="de")
+    event = LineEvent("subtitles", "Hej, Carl.", 0.0, output_language="pl", input_language="de")
 
     processed = PLUGIN.create({}, {"en": GLOSSARY}).process(event)
 
@@ -59,7 +59,7 @@ def test_the_plugin_is_registered() -> None:
 
 def test_terms_are_respelled_in_a_language_without_spaces() -> None:
     glossary = (GlossaryTerm("Carl", pronounce={"zh": "卡尔"}),)
-    event = TextEvent("subtitles", "Carl在这里。", 0.0, output_language="zh")
+    event = LineEvent("subtitles", "Carl在这里。", 0.0, output_language="zh")
 
     processed = PLUGIN.create({}, {"en": glossary}).process(event)
 
@@ -68,7 +68,7 @@ def test_terms_are_respelled_in_a_language_without_spaces() -> None:
 
 def test_a_longer_latin_name_is_kept_in_a_language_without_spaces() -> None:
     glossary = (GlossaryTerm("Carl", pronounce={"ja": "カール"}),)
-    event = TextEvent("subtitles", "Carlosが来た。Carlも。", 0.0, output_language="ja")
+    event = LineEvent("subtitles", "Carlosが来た。Carlも。", 0.0, output_language="ja")
 
     processed = PLUGIN.create({}, {"en": glossary}).process(event)
 

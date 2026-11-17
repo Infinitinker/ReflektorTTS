@@ -6,7 +6,7 @@ import time
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from reflektortts.events import SubtitleEvent, TextEvent
+from reflektortts.events import LineEvent, SubtitleEvent
 
 SIZES = ("small", "medium", "large")
 POSITIONS = ("top", "bottom")
@@ -57,7 +57,7 @@ class SubtitlesSink:
         self._thread = threading.Thread(target=self._run, name="subtitles", daemon=True)
         self._thread.start()
 
-    def deliver(self, event: TextEvent) -> None:
+    def deliver(self, event: LineEvent) -> None:
         with self._changed:
             if not self._enabled:
                 return

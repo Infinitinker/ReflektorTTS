@@ -13,7 +13,7 @@ import pytest
 from reflektortts.apps.detector import ProcessInfo, RunningApp
 from reflektortts.core.reading import build_routes
 from reflektortts.desktop.api.status import CoreStatus, hint
-from reflektortts.events import ErrorEvent, Output, TextEvent
+from reflektortts.events import ErrorEvent, LineEvent, Output
 from reflektortts.languages import Languages
 from reflektortts.pipeline.plugins import source_plugins, stage_plugins
 from reflektortts.pipeline.runner import Runner
@@ -88,7 +88,7 @@ class Collected:
     def __init__(self) -> None:
         self.lines: list[str] = []
 
-    def deliver(self, event: TextEvent) -> None:
+    def deliver(self, event: LineEvent) -> None:
         self.lines.append(event.text)
 
     def close(self) -> None:

@@ -4,7 +4,7 @@ from collections.abc import Mapping
 from dataclasses import replace
 from typing import Any
 
-from reflektortts.events import TextEvent
+from reflektortts.events import LineEvent
 from reflektortts.glossary import Glossaries
 from reflektortts.languages import Languages
 from reflektortts.pipeline.plugins import StagePlugin, load_schema
@@ -24,7 +24,7 @@ class Normalize:
     def __init__(self, languages: Mapping[str, Words]) -> None:
         self._languages = languages
 
-    def process(self, event: TextEvent) -> TextEvent | None:
+    def process(self, event: LineEvent) -> LineEvent | None:
         return replace(event, text=normalize(event.text, self._languages[event.output_language]))
 
 

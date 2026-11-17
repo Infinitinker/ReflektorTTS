@@ -2,7 +2,7 @@
 
 from typing import Protocol
 
-from reflektortts.events import TextEvent
+from reflektortts.events import LineEvent
 from reflektortts.languages import Languages
 
 
@@ -26,7 +26,7 @@ class Source(Protocol):
 class Stage(Protocol):
     """Transforms or filters text on its way to the sinks."""
 
-    def process(self, event: TextEvent) -> TextEvent | None:
+    def process(self, event: LineEvent) -> LineEvent | None:
         """Returns the event to pass on, possibly changed, or None to drop it.
 
         Empty text means the source currently has none.
@@ -38,6 +38,6 @@ class Sink(Protocol):
 
     name: str
 
-    def deliver(self, event: TextEvent) -> None: ...
+    def deliver(self, event: LineEvent) -> None: ...
 
     def close(self) -> None: ...

@@ -2,14 +2,14 @@
 
 import pytest
 
-from reflektortts.events import TextEvent
+from reflektortts.events import LineEvent
 from reflektortts.languages import LANGUAGES, Languages
 from reflektortts.pipeline.plugins import stage_plugins
 from reflektortts.stages.normalize.stage import PLUGIN, WORDS
 
 
 def say(text: str, language: str) -> str:
-    event = PLUGIN.create({}, {}).process(TextEvent("messages", text, 0.0, output_language=language))
+    event = PLUGIN.create({}, {}).process(LineEvent("messages", text, 0.0, output_language=language))
     assert event is not None
     return event.text
 

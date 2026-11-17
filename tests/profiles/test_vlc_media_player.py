@@ -2,7 +2,7 @@
 
 import pytest
 
-from reflektortts.events import TextEvent
+from reflektortts.events import LineEvent
 from reflektortts.profiles.catalog import BUNDLED_DIR
 from reflektortts.profiles.loader import load_profile
 from reflektortts.stages.replace import create
@@ -13,7 +13,7 @@ PROFILE = load_profile(BUNDLED_DIR / "vlc-media-player-2001.json")
 def cleaned(text: str) -> str:
     (source,) = PROFILE.sources
     (rules,) = [stage.settings for stage in source.stages if stage.type == "replace"]
-    event = create(rules, {}).process(TextEvent(source="subtitles", text=text, time=0.0))
+    event = create(rules, {}).process(LineEvent(source="subtitles", text=text, time=0.0))
     assert event is not None
     return event.text
 

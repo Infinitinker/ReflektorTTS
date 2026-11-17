@@ -17,8 +17,8 @@ class Output(StrEnum):
 
 
 @dataclass(frozen=True)
-class TextEvent:
-    """Text read from a source at a moment in time (monotonic seconds)."""
+class LineEvent:
+    """A line read from a source at a moment in time (monotonic seconds)."""
 
     source: str
     text: str

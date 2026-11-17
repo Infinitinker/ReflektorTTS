@@ -6,7 +6,7 @@ from collections.abc import Mapping
 from dataclasses import replace
 from typing import Any
 
-from reflektortts.events import TextEvent
+from reflektortts.events import LineEvent
 from reflektortts.glossary import GLOSSARY_GRAMMAR, Glossaries, TermFinder, word_bounded
 from reflektortts.languages import NAME_ENDINGS, separates_words
 from reflektortts.pipeline.plugins import StagePlugin, load_schema
@@ -43,7 +43,7 @@ class Pronounce:
         self._glossaries = glossaries
         self._respellings: dict[tuple[str, str], _Respelling | None] = {}
 
-    def process(self, event: TextEvent) -> TextEvent | None:
+    def process(self, event: LineEvent) -> LineEvent | None:
         respelling = self._respelling(event.input_language, event.output_language)
         if respelling is None or not event.text:
             return event

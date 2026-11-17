@@ -6,7 +6,7 @@ import time
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 
-from reflektortts.events import ErrorEvent, Output, TextEvent
+from reflektortts.events import ErrorEvent, LineEvent, Output
 from reflektortts.languages import DEFAULT_INPUT_LANGUAGE, DEFAULT_OUTPUT_LANGUAGE, Languages
 from reflektortts.pipeline.protocols import Sink, Source, Stage
 
@@ -110,7 +110,7 @@ class Runner:
         self._worked("source.error", source.name)
 
         # No text still goes through the stages, as empty text, so they see a line disappear.
-        event = TextEvent(
+        event = LineEvent(
             source=source.name,
             text=text or "",
             time=now,
@@ -122,7 +122,7 @@ class Runner:
             if result is not None and result.text:
                 self._deliver(result, sinks)
 
-    def _process(self, source: str, chain: Chain, event: TextEvent) -> TextEvent | None:
+    def _process(self, source: str, chain: Chain, event: LineEvent) -> LineEvent | None:
         """The event after the chain's switched-on stages, or None if one held it back or failed."""
         for position, stage in enumerate(chain.stages):
             if not chain.is_enabled(position):
@@ -139,7 +139,7 @@ class Runner:
             event = result
         return event
 
-    def _deliver(self, event: TextEvent, sinks: Sequence[Sink]) -> None:
+    def _deliver(self, event: LineEvent, sinks: Sequence[Sink]) -> None:
         for sink in sinks:
             try:
                 sink.deliver(event)

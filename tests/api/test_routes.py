@@ -13,9 +13,9 @@ from reflektortts.api.bodies import SETTINGS_HELP, SOURCES_HELP, STAGES_HELP
 from reflektortts.events import (
     DownloadEvent,
     ErrorEvent,
+    LineEvent,
     Status,
     SubtitleEvent,
-    TextEvent,
 )
 from reflektortts.integrations import (
     IntegrationState,
@@ -423,7 +423,7 @@ def test_events_start_with_the_status_then_follow_the_core() -> None:
     async def test(client: TestClient[Any, Any]) -> None:
         socket = await client.ws_connect("/v1/events")
         first = await socket.receive_json(timeout=2)
-        core.bus.publish(TextEvent("messages", "Welcome to Downtown", 1.0))
+        core.bus.publish(LineEvent("messages", "Welcome to Downtown", 1.0))
         core.bus.publish(SubtitleEvent("Witamy w Downtown"))
         core.bus.publish(ErrorEvent("source.error", "messages", "app closed"))
         line = await socket.receive_json(timeout=2)

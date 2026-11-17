@@ -8,7 +8,7 @@ from collections.abc import Callable, Hashable, Mapping
 from dataclasses import replace
 from typing import Any
 
-from reflektortts.events import TextEvent
+from reflektortts.events import LineEvent
 from reflektortts.glossary import GLOSSARY_GRAMMAR, Glossaries
 from reflektortts.languages import Languages, separates_words
 from reflektortts.pipeline.plugins import StagePlugin, load_schema
@@ -52,7 +52,7 @@ class Translate:
         self._rules: dict[str, GlossaryRules] = {}
         self._min_letters = min_letters
 
-    def process(self, event: TextEvent) -> TextEvent | None:
+    def process(self, event: LineEvent) -> LineEvent | None:
         rules = self._rules_for(event.input_language)
         if not event.text or rules.letters_besides_terms(event.text) < self._min_letters:
             return event

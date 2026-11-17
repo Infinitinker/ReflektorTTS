@@ -2,7 +2,7 @@
 
 from typing import Protocol
 
-from reflektortts.events import TextEvent
+from reflektortts.events import LineEvent
 
 
 class SpeechService(Protocol):
@@ -21,7 +21,7 @@ class TtsSink:
     def __init__(self, service: SpeechService) -> None:
         self._service = service
 
-    def deliver(self, event: TextEvent) -> None:
+    def deliver(self, event: LineEvent) -> None:
         self._service.say(event.text)
 
     def close(self) -> None:

@@ -5,7 +5,7 @@ from collections.abc import Callable
 
 import pytest
 
-from reflektortts.events import ErrorEvent, Output, TextEvent
+from reflektortts.events import ErrorEvent, LineEvent, Output
 from reflektortts.languages import Languages
 from reflektortts.pipeline.protocols import Sink, Stage
 from reflektortts.pipeline.runner import Chain, Route, Runner, always_enabled
@@ -34,27 +34,27 @@ class ScriptedSource:
 
 
 class Upper:
-    def process(self, event: TextEvent) -> TextEvent | None:
-        return TextEvent(event.source, event.text.upper(), event.time)
+    def process(self, event: LineEvent) -> LineEvent | None:
+        return LineEvent(event.source, event.text.upper(), event.time)
 
 
 class DropShort:
-    def process(self, event: TextEvent) -> TextEvent | None:
+    def process(self, event: LineEvent) -> LineEvent | None:
         return event if len(event.text) > 2 else None
 
 
 class Exploding:
-    def process(self, event: TextEvent) -> TextEvent | None:
+    def process(self, event: LineEvent) -> LineEvent | None:
         raise ValueError("bad stage")
 
 
 class RecordingSink:
     def __init__(self, name: str = "recorder", fail_times: int = 0) -> None:
         self.name = name
-        self.events: list[TextEvent] = []
+        self.events: list[LineEvent] = []
         self._fail_times = fail_times
 
-    def deliver(self, event: TextEvent) -> None:
+    def deliver(self, event: LineEvent) -> None:
         if self._fail_times > 0:
             self._fail_times -= 1
             raise OSError("device gone")
@@ -86,7 +86,7 @@ def test_text_passes_through_stages_in_order_to_every_sink() -> None:
     runner.poll(1.0)
 
     assert texts(first) == texts(second) == ["HELLO"]
-    assert first.events[0] == TextEvent("memory", "HELLO", 1.0)
+    assert first.events[0] == LineEvent("memory", "HELLO", 1.0)
 
 
 def test_each_output_has_its_own_chain_and_sinks() -> None:
@@ -175,7 +175,7 @@ class Recording:
     def __init__(self) -> None:
         self.texts: list[str] = []
 
-    def process(self, event: TextEvent) -> TextEvent | None:
+    def process(self, event: LineEvent) -> LineEvent | None:
         self.texts.append(event.text)
         return event
 

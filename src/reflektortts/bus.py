@@ -7,16 +7,16 @@ from collections.abc import Callable
 from reflektortts.events import (
     DownloadEvent,
     ErrorEvent,
+    LineEvent,
     PreviewEvent,
     ProfileSettingsView,
     Status,
     SubtitleEvent,
-    TextEvent,
 )
 
 logger = logging.getLogger(__name__)
 
-Event = TextEvent | SubtitleEvent | ErrorEvent | DownloadEvent | PreviewEvent | Status | ProfileSettingsView
+Event = LineEvent | SubtitleEvent | ErrorEvent | DownloadEvent | PreviewEvent | Status | ProfileSettingsView
 Listener = Callable[[Event], None]
 
 

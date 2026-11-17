@@ -6,7 +6,7 @@ from collections.abc import Callable, Iterator
 
 import pytest
 
-from reflektortts.events import SubtitleEvent, TextEvent
+from reflektortts.events import LineEvent, SubtitleEvent
 from reflektortts.sinks.subtitles import SubtitlesSink, Timing
 
 QUICK = Timing(min_seconds=0.05, characters_per_second=1e9, hold=0.05)
@@ -30,8 +30,8 @@ def wait_until(condition: Callable[[], bool]) -> None:
         time.sleep(0.005)
 
 
-def line(text: str) -> TextEvent:
-    return TextEvent("messages", text, 0.0)
+def line(text: str) -> LineEvent:
+    return LineEvent("messages", text, 0.0)
 
 
 @pytest.fixture

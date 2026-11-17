@@ -105,7 +105,7 @@ class Integration(Protocol):  # In reflektortts/integrations.py.
 
 ```python
 class Stage(Protocol):
-    def process(self, event: TextEvent) -> TextEvent | None: ...
+    def process(self, event: LineEvent) -> LineEvent | None: ...
 ```
 
 ```python

@@ -3,7 +3,7 @@
 from collections.abc import Mapping
 from typing import Any
 
-from reflektortts.events import TextEvent
+from reflektortts.events import LineEvent
 from reflektortts.glossary import Glossaries
 from reflektortts.letters import letter_count
 from reflektortts.pipeline.plugins import StagePlugin, load_schema
@@ -27,7 +27,7 @@ class Tracker:
         self._since = 0.0
         self._passed = ""
 
-    def process(self, event: TextEvent) -> TextEvent | None:
+    def process(self, event: LineEvent) -> LineEvent | None:
         if event.text != self._candidate:
             self._candidate = event.text
             self._since = event.time
