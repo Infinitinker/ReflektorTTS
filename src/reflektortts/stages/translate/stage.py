@@ -85,16 +85,18 @@ NO_MODEL = "No translation model for these languages"
 
 
 @functools.cache
-def open_engine(source: str, target: str) -> Engine:
+def open_engine(input_language: str, output_language: str) -> Engine:
     """Loads the pair's installed model, once: every translate stage, of every source and app,
     shares the loaded model. A failed load is tried again next time.
     """
-    model_dir = installed_model((source, target))
+    model_dir = installed_model((input_language, output_language))
     if model_dir is None:
         raise ModelNotInstalledError(NO_MODEL)
     started = time.perf_counter()
-    engine = load_engine(model_dir, source, target)
-    logger.info("Loaded the %s-%s translation model in %.1f s", source, target, time.perf_counter() - started)
+    engine = load_engine(model_dir, input_language, output_language)
+    logger.info(
+        "Loaded the %s-%s translation model in %.1f s", input_language, output_language, time.perf_counter() - started
+    )
     return engine
 
 

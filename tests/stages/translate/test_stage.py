@@ -30,8 +30,8 @@ class Engines:
         self.opened: list[tuple[str, str]] = []
         self.engine = FakeEngine()
 
-    def open(self, source: str, target: str) -> Engine:
-        self.opened.append((source, target))
+    def open(self, input_language: str, output_language: str) -> Engine:
+        self.opened.append((input_language, output_language))
         return self.engine
 
 
@@ -141,8 +141,8 @@ def loads(monkeypatch: pytest.MonkeyPatch) -> Iterator[list[str]]:
     """Replaces the installed model and loading it; lists each model loaded."""
     loaded: list[str] = []
 
-    def fake_engine(model_dir: Path, source: str, target: str) -> FakeEngine:
-        loaded.append(f"{source}-{target}")
+    def fake_engine(model_dir: Path, input_language: str, output_language: str) -> FakeEngine:
+        loaded.append(f"{input_language}-{output_language}")
         return FakeEngine()
 
     monkeypatch.setattr(translate_stage, "installed_model", lambda package: Path("model"))
