@@ -13,7 +13,7 @@ from reflektortts.ducking.volume import AppVolume, OpenAppVolume
 
 logger = logging.getLogger(__name__)
 
-DEFAULT_LEVEL = 0.3
+DEFAULT_LOWERED_VOLUME = 0.3
 """The app's volume while speaking, as a fraction of its own volume."""
 
 
@@ -52,7 +52,7 @@ class Ducker:
         open_volume: OpenAppVolume,
         records: DuckRecords,
         enabled: bool = True,
-        level: float = DEFAULT_LEVEL,
+        lowered_volume: float = DEFAULT_LOWERED_VOLUME,
         timing: Timing = DEFAULT_TIMING,
         clock: Callable[[], float] = time.monotonic,
         sleep: Callable[[float], None] = time.sleep,
@@ -60,7 +60,7 @@ class Ducker:
         self._open_volume = open_volume
         self._records = records
         self._enabled = enabled
-        self._level = level
+        self._lowered_volume = lowered_volume
         self._timing = timing
         self._clock = clock
         self._sleep = sleep
@@ -96,10 +96,10 @@ class Ducker:
             self._speaking = active
             self._changed.notify()
 
-    def configure(self, enabled: bool, level: float) -> None:
+    def configure(self, enabled: bool, lowered_volume: float) -> None:
         with self._changed:
             self._enabled = enabled
-            self._level = level
+            self._lowered_volume = lowered_volume
             self._changed.notify()
 
     def close(self) -> None:
@@ -153,14 +153,14 @@ class Ducker:
             if self._tried_stretch == self._stretch:
                 return None, None
             self._tried_stretch = self._stretch
-            level = self._level
-            return lambda _: self._lower(app, level), None
-        target = lowered.original * self._level
+            lowered_volume = self._lowered_volume
+            return lambda _: self._lower(app, lowered_volume), None
+        target = lowered.original * self._lowered_volume
         if not math.isclose(lowered.current, target, abs_tol=1e-6):
             return lambda current: self._fade_to(current, target), None
         return None, self._timing.hold - silent_for if holding else None
 
-    def _lower(self, app: ProcessInfo, level: float) -> _Lowered | None:
+    def _lower(self, app: ProcessInfo, lowered_volume: float) -> _Lowered | None:
         volume = self._open_volume(app.pid)
         if volume is None:
             logger.info("%s plays no sound to lower right now", app.name)
@@ -171,7 +171,7 @@ class Ducker:
         if original is None:
             original = current
         self._records.put(app.name, original)
-        return self._fade_to(_Lowered(app, volume, original, current), original * level)
+        return self._fade_to(_Lowered(app, volume, original, current), original * lowered_volume)
 
     def _fade_to(self, lowered: _Lowered | None, target: float) -> _Lowered | None:
         assert lowered is not None

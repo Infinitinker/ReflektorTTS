@@ -165,15 +165,16 @@ void draw_ducking(const ProfileSettings& settings) {
     }
     // While dragging, the slider shows its own value; the core gets it on release.
     static int dragged_percent = -1;
-    int percent = dragged_percent >= 0 ? dragged_percent : static_cast<int>(std::lround(settings.duck_volume * 100.0f));
+    int percent =
+        dragged_percent >= 0 ? dragged_percent : static_cast<int>(std::lround(settings.lowered_volume * 100.0f));
     // Indented under the checkbox it depends on.
     ImGui::BeginDisabled(!settings.ducking);
     begin_indented();
-    if (ImGui::SliderInt("App volume", &percent, 0, 100, "%d%%", ImGuiSliderFlags_AlwaysClamp)) {
+    if (ImGui::SliderInt("Lowered volume", &percent, 0, 100, "%d%%", ImGuiSliderFlags_AlwaysClamp)) {
         dragged_percent = percent;
     }
     if (ImGui::IsItemDeactivatedAfterEdit()) {
-        request_duck_volume(static_cast<float>(percent) / 100.0f);
+        request_lowered_volume(static_cast<float>(percent) / 100.0f);
     }
     if (!ImGui::IsItemActive()) {
         dragged_percent = -1;
@@ -202,7 +203,7 @@ void draw_subtitle_settings(const ProfileSettings& settings) {
     if (ImGui::Checkbox("Show subtitles", &subtitles)) {
         request_subtitles(subtitles);
     }
-    // Indented under the checkbox they depend on, like the app volume.
+    // Indented under the checkbox they depend on, like the lowered volume.
     ImGui::BeginDisabled(!settings.subtitles);
     begin_indented();
     draw_choice_combo("Size", settings.subtitle_size, kSubtitleSizes, request_subtitle_size);

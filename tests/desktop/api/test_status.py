@@ -66,7 +66,7 @@ def test_a_status_event_gives_the_voice_languages_and_app_sound() -> None:
         "input_language": "en",
         "output_language": "pl",
         "ducking": True,
-        "duck_volume": 0.3,
+        "lowered_volume": 0.3,
     }
 
     status = parse_status(event)

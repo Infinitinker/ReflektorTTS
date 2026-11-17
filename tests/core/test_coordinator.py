@@ -166,7 +166,7 @@ def test_without_an_app_the_status_shows_the_defaults(tmp_path: Path) -> None:
         output_language="en",
         paused=False,
         ducking=True,
-        duck_volume=0.3,
+        lowered_volume=0.3,
         speech_rate=1.0,
         new_line="wait",
         subtitles=False,
@@ -314,12 +314,12 @@ def test_ducking_settings_are_saved(tmp_path: Path) -> None:
     core = make_core(tmp_path, Clients())
     core.enter(playing(GTA2))
 
-    view = change(core, ducking=False, duck_volume=0.5)
+    view = change(core, ducking=False, lowered_volume=0.5)
 
-    assert (view.ducking, view.duck_volume) == (False, 0.5)
-    assert (core.status().ducking, core.status().duck_volume) == (False, 0.5)
+    assert (view.ducking, view.lowered_volume) == (False, 0.5)
+    assert (core.status().ducking, core.status().lowered_volume) == (False, 0.5)
     saved = saved_for(tmp_path, GTA2)
-    assert (saved.ducking, saved.duck_volume) == (False, 0.5)
+    assert (saved.ducking, saved.lowered_volume) == (False, 0.5)
     core.close()
 
 
@@ -621,7 +621,7 @@ def test_changes_made_at_the_same_time_are_all_kept(tmp_path: Path) -> None:
     def change_ducking() -> None:
         start.wait()
         for step in range(rounds):
-            change(core, duck_volume=step / rounds)
+            change(core, lowered_volume=step / rounds)
 
     def change_speech() -> None:
         start.wait()
@@ -636,9 +636,9 @@ def test_changes_made_at_the_same_time_are_all_kept(tmp_path: Path) -> None:
 
     last_volume, last_rate = (rounds - 1) / rounds, 1.0 + (rounds - 1) / rounds
     status = core.status()
-    assert (status.duck_volume, status.speech_rate) == (last_volume, last_rate)
+    assert (status.lowered_volume, status.speech_rate) == (last_volume, last_rate)
     saved = saved_for(tmp_path, GTA2)
-    assert (saved.duck_volume, saved.speech_rate) == (last_volume, last_rate)
+    assert (saved.lowered_volume, saved.speech_rate) == (last_volume, last_rate)
 
 
 def test_an_unsupported_build_is_shown_until_it_exits(tmp_path: Path) -> None:

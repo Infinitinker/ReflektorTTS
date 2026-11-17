@@ -96,7 +96,7 @@ def settings_view(
         input_language=settings.input_language,
         output_language=settings.output_language,
         ducking=settings.ducking,
-        duck_volume=settings.duck_volume,
+        lowered_volume=settings.lowered_volume,
         speech_rate=settings.speech_rate,
         new_line=settings.new_line,
         subtitles=settings.subtitles,

@@ -50,7 +50,7 @@ def test_status() -> None:
             "output_language": "en",
             "paused": False,
             "ducking": True,
-            "duck_volume": 0.3,
+            "lowered_volume": 0.3,
             "speech_rate": 1.0,
             "new_line": "wait",
             "subtitles": False,
@@ -258,10 +258,10 @@ def test_changing_all_settings_together_is_one_change() -> None:
 
 def test_ducking_can_be_changed_alone_or_with_its_level() -> None:
     async def test(client: TestClient[Any, Any]) -> None:
-        body = await (await client.patch(SETTINGS_PATH, json={"duck_volume": 0.5})).json()
-        assert (body["ducking"], body["duck_volume"]) == (True, 0.5)
+        body = await (await client.patch(SETTINGS_PATH, json={"lowered_volume": 0.5})).json()
+        assert (body["ducking"], body["lowered_volume"]) == (True, 0.5)
         body = await (await client.patch(SETTINGS_PATH, json={"ducking": False})).json()
-        assert (body["ducking"], body["duck_volume"]) == (False, 0.5)
+        assert (body["ducking"], body["lowered_volume"]) == (False, 0.5)
 
     with_client(FakeCore(), test)
 
@@ -297,8 +297,8 @@ def test_subtitles_can_be_switched_on_and_set_up() -> None:
         ({"subtitle_position": "left"}, f'"subtitle_position" cannot be set to that. {SETTINGS_HELP}'),
         ({"subtitles": 1}, f'"subtitles" cannot be set to that. {SETTINGS_HELP}'),
         ({"ducking": "yes"}, f'"ducking" cannot be set to that. {SETTINGS_HELP}'),
-        ({"duck_volume": 1.5}, f'"duck_volume" cannot be set to that. {SETTINGS_HELP}'),
-        ({"duck_volume": True}, f'"duck_volume" cannot be set to that. {SETTINGS_HELP}'),
+        ({"lowered_volume": 1.5}, f'"lowered_volume" cannot be set to that. {SETTINGS_HELP}'),
+        ({"lowered_volume": True}, f'"lowered_volume" cannot be set to that. {SETTINGS_HELP}'),
         ({"output_language": "auto"}, 'There is no language "auto": use its two-letter ISO 639-1 code, such as "en".'),
         ({"input_language": "auto"}, 'There is no language "auto": use its two-letter ISO 639-1 code, such as "en".'),
         ({"voice": 5}, f'"voice" cannot be set to that. {SETTINGS_HELP}'),

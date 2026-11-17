@@ -111,7 +111,7 @@ A profile's glossary helps the translation along: it keeps names that are also w
 
 ## The app's sound
 
-While a line is spoken, ReflektorTTS lowers the app's sound to 30% of its own volume, like a *lektor* speaking over the original, and brings it back half a second after the voice stops. The settings panel's Output group box switches this off or sets the level. Only the app's own slider in the Windows volume mixer changes; other apps keep theirs.
+While a line is spoken, ReflektorTTS lowers the app's sound to 30% of its own volume, like a *lektor* speaking over the original, and brings it back half a second after the voice stops. The settings panel's Output group box switches this off or sets the lowered volume. Only the app's own slider in the Windows volume mixer changes; other apps keep theirs.
 
 ## Subtitles
 

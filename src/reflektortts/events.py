@@ -123,7 +123,7 @@ class Status:
     paused: bool
     ducking: bool
     """Whether the app's sound is lowered while lines are spoken."""
-    duck_volume: float
+    lowered_volume: float
     """The app's volume while lines are spoken, as a fraction of its own volume."""
     speech_rate: float
     """How fast lines are spoken, as a multiple of the voice's own pace."""
@@ -158,7 +158,7 @@ class ProfileSettingsView:
     input_language: str
     output_language: str
     ducking: bool
-    duck_volume: float
+    lowered_volume: float
     speech_rate: float
     new_line: str
     subtitles: bool

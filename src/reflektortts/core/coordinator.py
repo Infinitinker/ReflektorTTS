@@ -176,7 +176,7 @@ class Core:
             open_app_volume(),
             DuckRecords(records_path()) if duck_records is None else duck_records,
             self._settings.ducking,
-            self._settings.duck_volume,
+            self._settings.lowered_volume,
         )
         self._bus = EventBus()
         self._subtitles = SubtitlesSink(self._bus.publish, self._settings.subtitles)
@@ -203,7 +203,7 @@ class Core:
             output_language=settings.output_language,
             paused=self._narrator.paused,
             ducking=settings.ducking,
-            duck_volume=settings.duck_volume,
+            lowered_volume=settings.lowered_volume,
             speech_rate=settings.speech_rate,
             new_line=settings.new_line,
             subtitles=settings.subtitles,
@@ -568,7 +568,7 @@ class Core:
         """Switches to an app's settings, or to the defaults; _speak then switches the voice."""
         self._settings = settings
         self._narrator.configure(settings.speech_rate, settings.new_line)
-        self._ducker.configure(settings.ducking, settings.duck_volume)
+        self._ducker.configure(settings.ducking, settings.lowered_volume)
         self._subtitles.configure(settings.subtitles)
 
     def _publish_status(self) -> Status:

@@ -40,7 +40,7 @@ void request_output_language(const std::string& code);
 void request_source_enabled(const std::string& name, bool enabled);
 void request_stage_enabled(const std::string& key, StageOutput output, bool enabled);
 void request_ducking(bool enabled);
-void request_duck_volume(float volume);
+void request_lowered_volume(float volume);
 void request_speech_rate(float rate);
 void request_new_line(const std::string& new_line);
 void request_subtitles(bool enabled);

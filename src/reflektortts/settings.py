@@ -12,7 +12,7 @@ from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
-from reflektortts.ducking.ducker import DEFAULT_LEVEL
+from reflektortts.ducking.ducker import DEFAULT_LOWERED_VOLUME
 from reflektortts.events import Output
 from reflektortts.languages import DEFAULT_INPUT_LANGUAGE, DEFAULT_OUTPUT_LANGUAGE, LANGUAGES
 from reflektortts.sinks.subtitles import DEFAULT_POSITION, DEFAULT_SIZE, POSITIONS, SIZES
@@ -38,7 +38,7 @@ class ProfileSettings:
     """The language lines are prepared, spoken and shown in (ISO 639-1)."""
     ducking: bool = True
     """Whether the app's sound is lowered while lines are spoken."""
-    duck_volume: float = DEFAULT_LEVEL
+    lowered_volume: float = DEFAULT_LOWERED_VOLUME
     """The app's volume while lines are spoken, as a fraction of its own volume (0.0 to 1.0)."""
     speech_rate: float = 1.0
     """How fast lines are spoken, as a multiple of the voice's own pace (MIN_RATE to MAX_RATE)."""
@@ -67,7 +67,7 @@ class SettingsChange:
     input_language: str | None = None
     output_language: str | None = None
     ducking: bool | None = None
-    duck_volume: float | None = None
+    lowered_volume: float | None = None
     speech_rate: float | None = None
     new_line: NewLine | None = None
     subtitles: bool | None = None
@@ -147,7 +147,7 @@ def _profile_settings(data: dict[str, Any]) -> ProfileSettings:
         input_language=_choice(data, "input_language", tuple(LANGUAGES), defaults.input_language),
         output_language=_choice(data, "output_language", tuple(LANGUAGES), defaults.output_language),
         ducking=_flag(data, "ducking", defaults.ducking),
-        duck_volume=_number(data, "duck_volume", defaults.duck_volume, 0.0, 1.0),
+        lowered_volume=_number(data, "lowered_volume", defaults.lowered_volume, 0.0, 1.0),
         speech_rate=_number(data, "speech_rate", defaults.speech_rate, MIN_RATE, MAX_RATE),
         new_line=NewLine(_choice(data, "new_line", tuple(NewLine), defaults.new_line)),
         subtitles=_flag(data, "subtitles", defaults.subtitles),

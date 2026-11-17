@@ -21,7 +21,7 @@ The status object, returned by several requests and sent as an event:
   "output_language": "pl",
   "paused": false,
   "ducking": true,
-  "duck_volume": 0.3,
+  "lowered_volume": 0.3,
   "speech_rate": 1.0,
   "new_line": "wait",
   "subtitles": true,
@@ -57,7 +57,7 @@ The status object, returned by several requests and sent as an event:
 | `output_language` | The language lines are prepared, spoken and shown in (ISO 639-1 code) |
 | `paused` | Whether reading is paused |
 | `ducking` | Whether the app's sound is lowered while lines are spoken |
-| `duck_volume` | The app's volume while lines are spoken, as a fraction of its own volume (0 to 1) |
+| `lowered_volume` | The app's volume while lines are spoken, as a fraction of its own volume (0 to 1) |
 | `speech_rate` | How fast lines are spoken, as a multiple of the voice's own pace (0.5 to 2) |
 | `new_line` | What a new line does while another is spoken: `wait`, `cut_off` or `speed_up` |
 | `subtitles` | Whether lines are shown as subtitles over the app |
@@ -190,7 +190,7 @@ The profile settings object, returned by these requests and sent as an event:
   "input_language": "en",
   "output_language": "pl",
   "ducking": true,
-  "duck_volume": 0.3,
+  "lowered_volume": 0.3,
   "speech_rate": 1.0,
   "new_line": "wait",
   "subtitles": true,
@@ -218,7 +218,7 @@ Changes the profile's settings and saves them. Send any of the fields below. A r
 - `output_language`: a `code` from `/v1/languages`. Lines read from then on are prepared for it. If the profile's voice does not speak it, the voice becomes the one last chosen for that language, or else the first voice that speaks it; with no such voice, the voice stays.
 - `voice`: an `id` from `/v1/voices`. While the profile's app is read, switching starts a new TTS process and the next line is spoken with the new voice; otherwise the voice is loaded when the app starts. The voice is also remembered for its language, in every profile.
 - `ducking`: `true` or `false`, whether the app's sound is lowered while lines are spoken.
-- `duck_volume`: a number from 0 to 1, the app's volume while lines are spoken as a fraction of its own; while the app is read, applies at once, also while lowered.
+- `lowered_volume`: a number from 0 to 1, the app's volume while lines are spoken as a fraction of its own; while the app is read, applies at once, also while lowered.
 - `speech_rate`: a number from 0.5 to 2, how fast lines are spoken relative to the voice's own pace; applies from the next line.
 - `new_line`: what a new line does while another is spoken. `wait`, the default, queues it, with at most 3 lines waiting and the oldest dropped first; `cut_off` makes it cut off the one being spoken (and drop any waiting); `speed_up` queues it too, and a line that waited starts 25% faster, and 25% more for every line still waiting after it, up to 2×, so the voice catches up. `POST /v1/stop` then moves on to the next waiting line, and pausing drops the waiting ones.
 - `subtitles`: `true` or `false`, whether lines are shown as subtitles over the app. Switching them off hides the one shown.
@@ -369,4 +369,4 @@ Clients should ignore event types and fields they do not know, so the API can gr
 
 ## Versioning
 
-Breaking changes get a new version prefix (`/v2`); `/v1` keeps working alongside it for a while. New fields, requests and event types can be added to `/v1`.
+Until ReflektorTTS 1.0, `/v1` may change in breaking ways, and the release notes name each such change. From 1.0 on, a breaking change gets a new version prefix (`/v2`), and `/v1` keeps working alongside it for a while. New fields, requests and event types can always be added to `/v1`.

@@ -106,7 +106,7 @@ ProfileSettings read_settings(const json& view) {
     settings.input_language = view.at("input_language").get<std::string>();
     settings.output_language = view.at("output_language").get<std::string>();
     settings.ducking = view.at("ducking").get<bool>();
-    settings.duck_volume = view.at("duck_volume").get<float>();
+    settings.lowered_volume = view.at("lowered_volume").get<float>();
     settings.speech_rate = view.at("speech_rate").get<float>();
     settings.new_line = view.at("new_line").get<std::string>();
     settings.subtitles = view.at("subtitles").get<bool>();
@@ -482,8 +482,8 @@ void request_ducking(bool enabled) {
     request_setting(json{{"ducking", enabled}});
 }
 
-void request_duck_volume(float volume) {
-    request_setting(json{{"duck_volume", volume}});
+void request_lowered_volume(float volume) {
+    request_setting(json{{"lowered_volume", volume}});
 }
 
 void request_speech_rate(float rate) {

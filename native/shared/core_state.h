@@ -48,7 +48,7 @@ struct ProfileSettings {
     std::string input_language;    // A code, e.g. "en".
     std::string output_language;  // A code, e.g. "pl".
     bool ducking = true;       // Whether the app's sound is lowered while speaking.
-    float duck_volume = 0.3f;  // The app's volume while speaking, as a fraction of its own.
+    float lowered_volume = 0.3f;  // The app's volume while speaking, as a fraction of its own.
     float speech_rate = 1.0f;  // How fast lines are spoken, as a multiple of the voice's own pace.
     std::string new_line = "wait";  // What a new line does while another is spoken: "wait", "cut_off", "speed_up".
     bool subtitles = false;    // Whether lines are shown as subtitles over the app.
