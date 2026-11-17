@@ -105,7 +105,7 @@ def start_narrator(voice: str, on_speaking: Callable[[bool], None]) -> Narrator:
 
 
 def app_volume() -> OpenAppVolume:
-    """This system's per-app volume, or one that finds no sound, so nothing is lowered."""
+    """The per-app volume of the system ReflektorTTS runs on, or one that finds no sound, so nothing is lowered."""
     try:
         return system_app_volume()
     except DuckingUnavailableError as error:

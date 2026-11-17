@@ -74,7 +74,7 @@ def build_routes(
     for settings in app.profile.sources:
         try:
             source = sources[settings.type].create(settings, app)
-        except Exception as error:
+        except Exception as error:  # noqa: BLE001 - a failing source is reported as source.error
             on_error(ErrorEvent("source.error", settings.name, str(error)))
             continue
         try:
@@ -85,7 +85,7 @@ def build_routes(
                 )
                 for output in Output
             }
-        except Exception as error:
+        except Exception as error:  # noqa: BLE001 - a stage that cannot start is reported as its source's source.error
             source.close()
             on_error(ErrorEvent("source.error", settings.name, f"A processing stage cannot start ({error})."))
             continue

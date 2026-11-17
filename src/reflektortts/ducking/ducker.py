@@ -124,7 +124,7 @@ class Ducker:
                 break
             try:
                 lowered = action(lowered)
-            except Exception as error:
+            except Exception as error:  # noqa: BLE001 - another program's volume; the core goes on
                 # The app may have stopped playing or exited; its record lets a later run restore it.
                 logger.warning("Could not change the app's volume: %s", error)
                 lowered = None
@@ -132,10 +132,10 @@ class Ducker:
             try:
                 self._set(lowered, lowered.original)
                 self._records.remove(lowered.app.name)
-            except Exception as error:
+            except Exception as error:  # noqa: BLE001 - another program's volume; the core goes on
                 logger.warning("Could not restore the volume of %s: %s", lowered.app.name, error)
 
-    def _decide(self, lowered: _Lowered | None) -> tuple[_Action | None, float | None]:
+    def _decide(self, lowered: _Lowered | None) -> tuple[_Action | None, float | None]:  # noqa: PLR0911 - one for each decision
         """The next volume change, or None and how long to wait for one. Called with the lock held."""
         app = self._app
         if lowered is not None and (app is None or app.pid != lowered.app.pid):

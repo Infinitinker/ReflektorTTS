@@ -1,5 +1,6 @@
-"""Checks that the C++ code in native/ includes its own headers only in the directions native/README.md
-writes down:
+"""Checks the directions the C++ code in native/ includes its own headers in.
+
+They are the ones native/README.md writes down:
 
 - shared/ includes nothing from overlay/ or sidebar/, and sidebar/ nothing from overlay/;
 - the overlay's own headers are included by their path from overlay/src/ ("hooks/code_hook.h");
@@ -97,7 +98,7 @@ def overlay_folder(path: PurePosixPath) -> str | None:
     return folder if rest else ""
 
 
-def judge(source: PurePosixPath, include: str, header: PurePosixPath) -> str | None:
+def judge(source: PurePosixPath, include: str, header: PurePosixPath) -> str | None:  # noqa: PLR0911 - one for each rule
     """Why including the header from the source goes the wrong way; None if it does not."""
     part, header_part = source.parts[0], header.parts[0]
     if header_part not in ALLOWED_PARTS[part]:

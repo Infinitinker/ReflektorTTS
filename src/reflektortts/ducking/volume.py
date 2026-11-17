@@ -18,7 +18,7 @@ type OpenAppVolume = Callable[[int], AppVolume | None]
 
 
 class DuckingUnavailableError(Exception):
-    """This operating system has no implementation yet."""
+    """ReflektorTTS cannot lower an app's volume on this operating system yet."""
 
 
 def system_app_volume() -> OpenAppVolume:

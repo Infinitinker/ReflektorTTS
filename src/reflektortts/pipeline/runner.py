@@ -105,7 +105,7 @@ class Runner:
         languages = self._languages()
         try:
             text = source.read(languages)
-        except Exception as error:
+        except Exception as error:  # noqa: BLE001 - a failing source is reported as source.error
             self._failed("source.error", source.name, error)
             return
         self._worked("source.error", source.name)
@@ -131,7 +131,7 @@ class Runner:
             stage_name = f"{source}/{type(stage).__name__}"
             try:
                 result = stage.process(event)
-            except Exception as error:
+            except Exception as error:  # noqa: BLE001 - a failing stage is reported as stage.error
                 self._failed("stage.error", stage_name, error)
                 return None
             self._worked("stage.error", stage_name)
@@ -144,7 +144,7 @@ class Runner:
         for sink in sinks:
             try:
                 sink.deliver(event)
-            except Exception as error:
+            except Exception as error:  # noqa: BLE001 - a failing sink is reported as sink.error
                 self._failed("sink.error", sink.name, error)
                 continue
             self._worked("sink.error", sink.name)

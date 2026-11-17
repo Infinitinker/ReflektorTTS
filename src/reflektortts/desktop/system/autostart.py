@@ -93,7 +93,7 @@ def autostart_supported() -> bool:
 
 
 def system_autostart() -> Autostart | None:
-    """This reflektortts.exe's autostart, or None where it is not available."""
+    """The autostart of the reflektortts.exe that runs, or None where it is not available."""
     if sys.platform == "win32" and getattr(sys, "frozen", False):
         return Autostart(WindowsRegistry(), Path(sys.executable), app_name())
     return None

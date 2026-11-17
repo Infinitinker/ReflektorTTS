@@ -111,6 +111,6 @@ def available_voices() -> list[VoiceInfo]:
     for entry_point in entry_points(group=ENGINE_GROUP):
         try:
             voices.extend(load_engine_plugin(entry_point.name).list_voices())
-        except Exception as error:
+        except Exception as error:  # noqa: BLE001 - an engine that fails is logged and skipped
             logger.warning("TTS engine %s is not available: %s", entry_point.name, error)
     return voices

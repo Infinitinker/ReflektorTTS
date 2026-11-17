@@ -180,13 +180,28 @@ class ProfileStore:
 def choose(catalog: list[CatalogEntry], disabled: Collection[str]) -> list[Choice]:
     """Which profiles are used, in catalog order: every profile not disabled, broken or
     matching an app another one is used for."""
+    standings = _broken_or_disabled(catalog, disabled)
+    active = [entry for entry in catalog if entry.id not in standings]
+    standings |= _overridden(active)
+    remaining = [entry for entry in active if entry.id not in standings]
+    standings |= _clashing(remaining)
+    return [standings.get(entry.id, Choice(entry, Standing.USED)) for entry in catalog]
+
+
+def _broken_or_disabled(catalog: list[CatalogEntry], disabled: Collection[str]) -> dict[str, Choice]:
+    """The profiles that cannot be read, and those the user disabled, by ID."""
     standings: dict[str, Choice] = {}
     for entry in catalog:
         if entry.profile is None:
             standings[entry.id] = Choice(entry, Standing.BROKEN, entry.error)
         elif entry.id in disabled:
             standings[entry.id] = Choice(entry, Standing.DISABLED)
-    active = [entry for entry in catalog if entry.id not in standings]
+    return standings
+
+
+def _overridden(active: list[CatalogEntry]) -> dict[str, Choice]:
+    """The bundled profiles a custom one is used instead of, as both match an executable, by ID."""
+    standings: dict[str, Choice] = {}
     for entry in active:
         if entry.origin != Origin.BUNDLED:
             continue
@@ -196,7 +211,12 @@ def choose(catalog: list[CatalogEntry], disabled: Collection[str]) -> list[Choic
                 reason = f"{_name(own)} is used instead: both match {executable}."
                 standings[entry.id] = Choice(entry, Standing.NOT_USED, reason)
                 break
-    remaining = [entry for entry in active if entry.id not in standings]
+    return standings
+
+
+def _clashing(remaining: list[CatalogEntry]) -> dict[str, Choice]:
+    """The profiles that match an executable another one matches too, by ID."""
+    standings: dict[str, Choice] = {}
     for entry in remaining:
         for other in remaining:
             executable = other is not entry and _shared_executable(entry, other)
@@ -204,7 +224,7 @@ def choose(catalog: list[CatalogEntry], disabled: Collection[str]) -> list[Choic
                 reason = f"Clashes with {_name(other)}: both match {executable}. Disable one."
                 standings[entry.id] = Choice(entry, Standing.CLASH, reason)
                 break
-    return [standings.get(entry.id, Choice(entry, Standing.USED)) for entry in catalog]
+    return standings
 
 
 @dataclass(frozen=True)

@@ -52,7 +52,7 @@ def core_url() -> str:
 
 
 def post(path: str, base_url: str | None = None) -> None:
-    """Sends a command without a body, e.g. post("/pause")."""
+    """Sends a command without a body, such as POST /pause."""
     request_json("POST", path, base_url=base_url)
 
 

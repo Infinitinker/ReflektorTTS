@@ -93,6 +93,13 @@ class StatusTab:
         self.frame.columnconfigure(0, weight=1)
         self.frame.rowconfigure(2, weight=1)
 
+        self._add_header(status_bar, about, on_quit, has_tray=has_tray)
+        self._add_now(status_bar, on_pause_toggle, on_read_profile_settings)
+        _add_links(self.frame, status_bar, about, on_open_link)
+        ttk.Label(self.frame, text=LICENSE, foreground=DIM).grid(row=4, column=0, sticky="w", pady=(10, 0))
+
+    def _add_header(self, status_bar: StatusBar, about: About, on_quit: Callable[[], None], *, has_tray: bool) -> None:
+        """The icon, the name, the version and the Quit button."""
         header = ttk.Frame(self.frame)
         header.grid(row=0, column=0, sticky="ew", pady=(0, 16))
         header.columnconfigure(1, weight=1)
@@ -110,6 +117,13 @@ class StatusTab:
         )
         status_bar.hint(quit_button, lambda: quit_hint)
 
+    def _add_now(
+        self,
+        status_bar: StatusBar,
+        on_pause_toggle: Callable[[], None],
+        on_read_profile_settings: Callable[[str, str], None],
+    ) -> None:
+        """The Now group box: what ReflektorTTS is doing, its details and the buttons for it."""
         now = ttk.LabelFrame(self.frame, text="Now", padding=NOW_PADDING)
         now.grid(row=1, column=0, sticky="ew")
         now.columnconfigure(1, weight=1)
@@ -147,33 +161,6 @@ class StatusTab:
         status_bar.hint(
             self._profile_settings, lambda: profile_settings_hint(self._shown, self._profile_settings_missing)
         )
-
-        links = ttk.Frame(self.frame)
-        links.grid(row=3, column=0, sticky="ew")
-        links.columnconfigure((0, 1), weight=1, uniform="links")
-        project = ttk.LabelFrame(links, text="Project", padding=10)
-        project.grid(row=0, column=0, sticky="nsew", padx=(0, 12))
-        page = ttk.Button(project, text="Project page", command=lambda: on_open_link(about.project))
-        page.grid(row=0, column=0)
-        report = ttk.Button(project, text="Report a problem", command=lambda: on_open_link(about.issues))
-        report.grid(row=0, column=1, padx=(6, 0))
-        status_bar.hint(page, lambda: "Open the project’s page on GitHub: its code, guides and releases.")
-        status_bar.hint(
-            report, lambda: "Report a problem on GitHub. The logs help: open their folder in the Settings tab."
-        )
-
-        support = ttk.LabelFrame(links, text="Support", padding=10)
-        support.grid(row=0, column=1, sticky="nsew")
-        ko_fi = ttk.Button(support, text="Ko-fi", command=lambda: on_open_link(KO_FI))
-        ko_fi.grid(row=0, column=0)
-        buycoffee = ttk.Button(support, text="buycoffee.to", command=lambda: on_open_link(BUYCOFFEE))
-        buycoffee.grid(row=0, column=1, padx=(6, 0))
-        status_bar.hint(ko_fi, lambda: "Buy the author a coffee on Ko-fi, with a card or PayPal.")
-        status_bar.hint(
-            buycoffee, lambda: "Buy the author a coffee on buycoffee.to, with BLIK or a Polish bank transfer."
-        )
-
-        ttk.Label(self.frame, text=LICENSE, foreground=DIM).grid(row=4, column=0, sticky="w", pady=(10, 0))
 
     def show(self, status: CoreStatus | None) -> None:
         self._shown = status
@@ -213,3 +200,27 @@ class StatusTab:
 
     def _pause_hint(self) -> str:
         return "Read lines aloud again." if self._paused else "Stop reading lines aloud until you resume."
+
+
+def _add_links(frame: ttk.Frame, status_bar: StatusBar, about: About, on_open_link: Callable[[str], None]) -> None:
+    """The Project and Support group boxes' links."""
+    links = ttk.Frame(frame)
+    links.grid(row=3, column=0, sticky="ew")
+    links.columnconfigure((0, 1), weight=1, uniform="links")
+    project = ttk.LabelFrame(links, text="Project", padding=10)
+    project.grid(row=0, column=0, sticky="nsew", padx=(0, 12))
+    page = ttk.Button(project, text="Project page", command=lambda: on_open_link(about.project))
+    page.grid(row=0, column=0)
+    report = ttk.Button(project, text="Report a problem", command=lambda: on_open_link(about.issues))
+    report.grid(row=0, column=1, padx=(6, 0))
+    status_bar.hint(page, lambda: "Open the project’s page on GitHub: its code, guides and releases.")
+    status_bar.hint(report, lambda: "Report a problem on GitHub. The logs help: open their folder in the Settings tab.")
+
+    support = ttk.LabelFrame(links, text="Support", padding=10)
+    support.grid(row=0, column=1, sticky="nsew")
+    ko_fi = ttk.Button(support, text="Ko-fi", command=lambda: on_open_link(KO_FI))
+    ko_fi.grid(row=0, column=0)
+    buycoffee = ttk.Button(support, text="buycoffee.to", command=lambda: on_open_link(BUYCOFFEE))
+    buycoffee.grid(row=0, column=1, padx=(6, 0))
+    status_bar.hint(ko_fi, lambda: "Buy the author a coffee on Ko-fi, with a card or PayPal.")
+    status_bar.hint(buycoffee, lambda: "Buy the author a coffee on buycoffee.to, with BLIK or a Polish bank transfer.")

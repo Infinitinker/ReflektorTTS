@@ -57,21 +57,8 @@ def read_text(game_dir: Path, language: str, stopped: Callable[[], bool] = lambd
     archives: list[Archive] = []
     try:
         for tab in tabs:
-            archives.append(Archive(tab))
-        files: dict[int, tuple[Archive, ArchiveEntry]] = {}
-        tables: dict[str, dict[int, str]] = {}
-        for archive in archives:
-            for name_hash, entry in archive.entries.items():
-                if stopped():
-                    raise StoppedError
-                files[name_hash] = (archive, entry)
-                tables.update(_bundled_tables(archive, entry, suffix))
-        for name in list(tables):
-            found = files.get(hashlittle(name.encode("utf-8")))
-            if found is not None:
-                table = _standalone_table(*found, name)
-                if table is not None:
-                    tables[name] = table
+            archives.append(Archive(tab))  # noqa: PERF401 - one by one, so those opened are closed if a later one fails
+        tables = _language_tables(archives, suffix, stopped)
         if not tables:
             raise ArchiveError(f"The game’s files have no text in {language_name(language)}: is the game complete?")
         lines: dict[int, str] = {}
@@ -81,6 +68,26 @@ def read_text(game_dir: Path, language: str, stopped: Callable[[], bool] = lambd
     finally:
         for archive in archives:
             archive.close()
+
+
+def _language_tables(archives: list[Archive], suffix: str, stopped: Callable[[], bool]) -> dict[str, dict[int, str]]:
+    """The string tables whose names end in suffix, by name: those in bundles, each replaced by
+    the file of the same name, if there is one and it is a table."""
+    files: dict[int, tuple[Archive, ArchiveEntry]] = {}
+    tables: dict[str, dict[int, str]] = {}
+    for archive in archives:
+        for name_hash, entry in archive.entries.items():
+            if stopped():
+                raise StoppedError
+            files[name_hash] = (archive, entry)
+            tables.update(_bundled_tables(archive, entry, suffix))
+    for name in list(tables):
+        found = files.get(hashlittle(name.encode("utf-8")))
+        if found is not None:
+            table = _standalone_table(*found, name)
+            if table is not None:
+                tables[name] = table
+    return tables
 
 
 def _bundled_tables(archive: Archive, entry: ArchiveEntry, suffix: str) -> dict[str, dict[int, str]]:

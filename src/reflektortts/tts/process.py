@@ -201,7 +201,7 @@ def run(connection: Connection, events: Connection, voice: str) -> None:
         parsed = parse_voice(voice)
         engine = load_engine_plugin(parsed.engine).create(parsed.name)
         player = Player()
-    except Exception as error:
+    except Exception as error:  # noqa: BLE001 - logged; exiting tells the core the voice failed
         # Exiting closes the connection, so the core's next line fails with TtsProcessError.
         logger.error("Cannot use the voice %s: %s", voice, error)
         return

@@ -91,7 +91,7 @@ def profile_settings_json(view: ProfileSettingsView) -> dict[str, Any]:
     }
 
 
-def event_json(event: Event) -> dict[str, Any]:
+def event_json(event: Event) -> dict[str, Any]:  # noqa: PLR0911 - one return for each kind of event
     if isinstance(event, LineEvent):
         return {"type": "line", "source": event.source, "text": event.text}
     if isinstance(event, SubtitleEvent):

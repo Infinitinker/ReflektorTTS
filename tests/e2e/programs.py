@@ -36,7 +36,7 @@ def vlc_running() -> bool:
 
 
 def environment() -> dict[str, str]:
-    """This process's environment with the per-user folders of the run, which ReflektorTTS runs in
+    """The environment of the test, with the per-user folders of the run, which ReflektorTTS runs in
     as ReflektorTTS E2E."""
     return {**os.environ, **user_folders(), MODE_VARIABLE: "e2e"}
 
