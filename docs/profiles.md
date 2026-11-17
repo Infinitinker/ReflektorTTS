@@ -194,7 +194,7 @@ To find the chain, find the shown line's ID first: the subtitle's UI element hol
 
 ### VLC source (`"type": "vlc"`)
 
-Reads the subtitles of what VLC media player 3 plays, from the video's subtitle file, in time with VLC: it follows VLC's playback time, its speed and its subtitle delay through VLC's web interface. It has no fields. The bundled profile, `vlc-media-player-2001.json`, uses it for any VLC build, without the overlay: VLC shows its own subtitles, and ReflektorTTS reads them aloud, translated if you choose; its profile settings are in the window **Profile settings…** opens. It drops the marks subtitles for the hard of hearing use (`[door slams]`, `(sighs)`), lines of music (`♪ … ♪`) and dialogue dashes before reading.
+Reads the subtitles of what VLC media player 3 plays, from the video's subtitle file, in time with VLC: it follows VLC's playback time, its speed and its subtitle delay through VLC's web interface. It has no fields. The bundled profile, `vlc-media-player-2001.json`, uses it for any VLC build, without the overlay: VLC shows its own subtitles, and ReflektorTTS reads them aloud, translated if you choose; its profile settings are in the sidebar **Profile settings…** opens. It drops the marks subtitles for the hard of hearing use (`[door slams]`, `(sighs)`), lines of music (`♪ … ♪`) and dialogue dashes before reading.
 
 To set it up:
 

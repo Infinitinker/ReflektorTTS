@@ -41,7 +41,7 @@ READ = CoreStatus(app="GTA2", paused=False, profile="gta2")
     [
         (READ, None, ("gta2", "GTA2")),
         (CoreStatus(app="GTA2", paused=True, profile="gta2"), None, ("gta2", "GTA2")),
-        (READ, "No settings window.", None),
+        (READ, "No sidebar.", None),
         (CoreStatus(app=None, paused=False), None, None),
         (CoreStatus(app="GTA2", paused=False), None, None),
         (None, None, None),
@@ -54,9 +54,6 @@ def test_profile_settings_opens_the_app_being_read(
 
 
 def test_the_profile_settings_hint_names_the_app_or_says_why_it_does_nothing() -> None:
-    assert (
-        profile_settings_hint(READ, None)
-        == "Change the voice, languages and the rest for GTA2, in a window of its own."
-    )
-    assert profile_settings_hint(READ, "No settings window.") == "No settings window."
+    assert profile_settings_hint(READ, None) == "Change the voice, languages and the rest for GTA2, in the sidebar."
+    assert profile_settings_hint(READ, "No sidebar.") == "No sidebar."
     assert profile_settings_hint(CoreStatus(app=None, paused=False), None).endswith("select it in the Profiles tab.")

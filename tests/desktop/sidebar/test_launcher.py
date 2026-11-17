@@ -1,12 +1,12 @@
-"""Opening the settings window: finding its program, and one window per profile, docked beside the app."""
+"""Opening the sidebar: finding its program, and one window per profile, docked beside the app."""
 
 import sys
 from pathlib import Path
 
 import pytest
 
-from reflektortts.desktop.panel.dock import Dock
-from reflektortts.desktop.panel.launcher import PROGRAM, PanelWindows, find_program
+from reflektortts.desktop.sidebar.dock import Dock
+from reflektortts.desktop.sidebar.launcher import PROGRAM, SidebarWindows, find_program
 
 PORT = 47822
 
@@ -64,8 +64,8 @@ def test_run_from_source_the_first_overlay_folder_with_the_program_has_it(
     assert find_program([x86]) is None
 
 
-def test_in_a_release_the_program_is_in_the_panel_folder(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    program = program_in(tmp_path / "ReflektorTTS" / "panel")
+def test_in_a_release_the_program_is_in_the_sidebar_folder(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    program = program_in(tmp_path / "ReflektorTTS" / "sidebar")
     monkeypatch.setattr(sys, "frozen", True, raising=False)
     monkeypatch.setattr(sys, "executable", str(tmp_path / "ReflektorTTS" / "reflektortts.exe"))
     overlay = program_in(tmp_path / "ReflektorTTS" / "overlay" / "x64")
@@ -86,26 +86,26 @@ def test_in_a_release_without_the_program_there_is_none(tmp_path: Path, monkeypa
     monkeypatch.setattr(sys, "executable", str(tmp_path / "reflektortts.exe"))
 
     assert find_program([]) is None
-    assert PanelWindows(None, PORT).missing is not None
+    assert SidebarWindows(None, PORT).missing is not None
 
 
 def test_opening_starts_the_program_for_the_profile() -> None:
     launcher = FakeLauncher()
-    panels = PanelWindows(Path("panel"), PORT, launcher, FakeFronter())
+    sidebars = SidebarWindows(Path("sidebar"), PORT, launcher, FakeFronter())
 
-    assert panels.missing is None
-    panels.open("gta2")
+    assert sidebars.missing is None
+    sidebars.open("gta2")
 
     assert [process.command for process in launcher.started] == [
-        [str(Path("panel")), "--profile", "gta2", "--port", "47822"]
+        [str(Path("sidebar")), "--profile", "gta2", "--port", "47822"]
     ]
 
 
 def test_a_dock_opens_it_beside_the_desktop_window() -> None:
     launcher = FakeLauncher()
-    panels = PanelWindows(Path("panel"), PORT, launcher, FakeFronter())
+    sidebars = SidebarWindows(Path("sidebar"), PORT, launcher, FakeFronter())
 
-    panels.open("gta2", lambda: Dock("left", 900, -20, 1300))
+    sidebars.open("gta2", lambda: Dock("left", 900, -20, 1300))
 
     assert launcher.started[0].command[5:] == [
         "--dock-side",
@@ -121,25 +121,25 @@ def test_a_dock_opens_it_beside_the_desktop_window() -> None:
 
 def test_where_the_dock_cannot_be_told_it_opens_centered() -> None:
     launcher = FakeLauncher()
-    panels = PanelWindows(Path("panel"), PORT, launcher, FakeFronter())
+    sidebars = SidebarWindows(Path("sidebar"), PORT, launcher, FakeFronter())
 
-    panels.open("gta2", lambda: None)
+    sidebars.open("gta2", lambda: None)
 
-    assert launcher.started[0].command == [str(Path("panel")), "--profile", "gta2", "--port", "47822"]
+    assert launcher.started[0].command == [str(Path("sidebar")), "--profile", "gta2", "--port", "47822"]
 
 
 def test_a_profile_has_at_most_one_window_while_it_is_open() -> None:
     launcher = FakeLauncher()
-    panels = PanelWindows(Path("panel"), PORT, launcher, FakeFronter())
+    sidebars = SidebarWindows(Path("sidebar"), PORT, launcher, FakeFronter())
 
-    panels.open("gta2")
-    panels.open("gta2")
-    panels.open("mad-max")
+    sidebars.open("gta2")
+    sidebars.open("gta2")
+    sidebars.open("mad-max")
 
     assert len(launcher.started) == 2
 
     launcher.started[0].exit_code = 0
-    panels.open("gta2")
+    sidebars.open("gta2")
 
     assert len(launcher.started) == 3
 
@@ -147,9 +147,9 @@ def test_a_profile_has_at_most_one_window_while_it_is_open() -> None:
 def test_opening_a_window_already_open_brings_it_to_the_front() -> None:
     launcher = FakeLauncher()
     fronter = FakeFronter()
-    panels = PanelWindows(Path("panel"), PORT, launcher, fronter)
-    panels.open("gta2")
-    panels.open("mad-max")
+    sidebars = SidebarWindows(Path("sidebar"), PORT, launcher, fronter)
+    sidebars.open("gta2")
+    sidebars.open("mad-max")
 
     asked: list[str] = []
 
@@ -157,7 +157,7 @@ def test_opening_a_window_already_open_brings_it_to_the_front() -> None:
         asked.append("dock")
         return Dock("right", 0, 0, 600)
 
-    panels.open("gta2", dock)
+    sidebars.open("gta2", dock)
 
     assert fronter.brought == [launcher.started[0].pid]
     assert len(launcher.started) == 2
@@ -165,23 +165,23 @@ def test_opening_a_window_already_open_brings_it_to_the_front() -> None:
     assert asked == []
 
     launcher.started[0].exit_code = 0
-    panels.open("gta2")
+    sidebars.open("gta2")
 
     assert fronter.brought == [launcher.started[0].pid]
 
 
 def test_closing_all_ends_the_windows_still_open() -> None:
     launcher = FakeLauncher()
-    panels = PanelWindows(Path("panel"), PORT, launcher, FakeFronter())
-    panels.open("gta2")
-    panels.open("mad-max")
+    sidebars = SidebarWindows(Path("sidebar"), PORT, launcher, FakeFronter())
+    sidebars.open("gta2")
+    sidebars.open("mad-max")
     launcher.started[1].exit_code = 0
 
-    panels.close_all()
+    sidebars.close_all()
 
     assert [process.terminated for process in launcher.started] == [True, False]
 
 
 def test_without_the_program_nothing_opens() -> None:
     with pytest.raises(RuntimeError):
-        PanelWindows(None, PORT, FakeLauncher(), FakeFronter()).open("gta2")
+        SidebarWindows(None, PORT, FakeLauncher(), FakeFronter()).open("gta2")

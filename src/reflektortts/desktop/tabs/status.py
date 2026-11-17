@@ -48,7 +48,7 @@ def hint_color(status: CoreStatus | None) -> str:
 
 def read_app(status: CoreStatus | None, missing: str | None) -> tuple[str, str] | None:
     """The profile and title of the app being read, whose settings Profile settings… opens; None while
-    no app is read, or where there is no settings window (missing says why)."""
+    no app is read, or where there is no sidebar (missing says why)."""
     if missing is not None or status is None or status.app is None or status.profile is None:
         return None
     return status.profile, status.app
@@ -61,7 +61,7 @@ def profile_settings_hint(status: CoreStatus | None, missing: str | None) -> str
     app = read_app(status, missing)
     if app is None:
         return "Opens the profile settings of the app being read. To set up another app, select it in the Profiles tab."
-    return f"Change the voice, languages and the rest for {app[1]}, in a window of its own."
+    return f"Change the voice, languages and the rest for {app[1]}, in the sidebar."
 
 
 class StatusTab:

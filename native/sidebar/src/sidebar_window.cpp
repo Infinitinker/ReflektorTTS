@@ -1,7 +1,7 @@
 // Opens the SDL window and ImGui, and runs the frame loop: it draws only while something happens,
 // follows the display's scale, and keeps drawing while the user drags the window's edge.
 
-#include "panel_window.h"
+#include "sidebar_window.h"
 
 #include <SDL3/SDL.h>
 #include <imgui.h>
@@ -15,8 +15,8 @@
 
 #include "api_client.h"
 #include "log.h"
-#include "panel_ui.h"
 #include "placement.h"
+#include "sidebar_ui.h"
 #include "startup_error.h"
 #include "system_font.h"
 #include "ui_scale.h"
@@ -46,12 +46,11 @@ std::string sdl_error(const std::string& what) {
 }
 
 // What the user is told when the window cannot open; the cause goes to the log.
-constexpr const char* kCannotOpen =
-    "The settings window cannot open: update the graphics driver, then open the window again.";
+constexpr const char* kCannotOpen = "The sidebar cannot open: update the graphics driver, then open it again.";
 
 // Logs why the window cannot open, and throws WindowError with the text for the user.
 [[noreturn]] void cannot_open(const std::string& cause) {
-    log_message("The settings window cannot open: " + cause);
+    log_message("The sidebar cannot open: " + cause);
     throw WindowError(kCannotOpen);
 }
 
@@ -100,7 +99,7 @@ void open_window(Window& parts) {
     enable_wakeups();
 
     // Hidden until run() has sized and placed it.
-    parts.window = SDL_CreateWindow("Settings – ReflektorTTS", 1, 1,
+    parts.window = SDL_CreateWindow("Profile settings – ReflektorTTS", 1, 1,
                                     SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIDDEN | SDL_WINDOW_HIGH_PIXEL_DENSITY);
     if (parts.window == nullptr) {
         cannot_open(sdl_error("SDL cannot create the window"));
@@ -184,11 +183,11 @@ void draw_frame(const Window& parts, const CoreState& state) {
     ImGui_ImplSDLRenderer3_NewFrame();
     ImGui_ImplSDL3_NewFrame();
     ImGui::NewFrame();
-    draw_panel_ui(state);
+    draw_sidebar_ui(state);
     ImGui::Render();
 
     const ImGuiIO& io = ImGui::GetIO();
-    // The panel's background, under ImGui's slightly transparent window.
+    // The sidebar's background, under ImGui's slightly transparent window.
     const ImVec4& background = ImGui::GetStyle().Colors[ImGuiCol_WindowBg];
     SDL_SetRenderScale(parts.renderer, io.DisplayFramebufferScale.x, io.DisplayFramebufferScale.y);
     SDL_SetRenderDrawColorFloat(parts.renderer, background.x, background.y, background.z, 1.0f);
@@ -279,7 +278,7 @@ void run(const Window& parts, const std::optional<Dock>& dock) {
 
 }  // namespace
 
-int run_panel_window(const std::optional<Dock>& dock) {
+int run_sidebar_window(const std::optional<Dock>& dock) {
     try {
         Window parts;
         open_window(parts);

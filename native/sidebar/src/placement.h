@@ -1,4 +1,4 @@
-// Where the panel's window opens and at what size: beside the ReflektorTTS window or centered on
+// Where the sidebar opens and at what size: beside the ReflektorTTS window or centered on
 // the main display, wide enough for the settings panel. That size is also its smallest.
 
 #pragma once

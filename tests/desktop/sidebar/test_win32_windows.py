@@ -8,7 +8,7 @@ import tkinter as tk
 
 import pytest
 
-from reflektortts.desktop.panel.win32_windows import bring_to_front, window_screen
+from reflektortts.desktop.sidebar.win32_windows import bring_to_front, window_screen
 
 
 def test_a_process_without_a_window_is_not_brought_to_the_front() -> None:

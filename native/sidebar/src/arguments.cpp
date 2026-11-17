@@ -1,6 +1,6 @@
-// Reads the panel's command line: --profile <id>, --port <port> and the --dock-* arguments, all
+// Reads the sidebar's command line: --profile <id>, --port <port> and the --dock-* arguments, all
 // four or none. A missing, unknown or wrong argument throws ArgumentError, which ends with how to
-// start the panel.
+// start the sidebar.
 
 #include "arguments.h"
 
@@ -19,7 +19,7 @@ namespace reflektortts {
 namespace {
 
 constexpr char kUsage[] =
-    "Start it as: reflektortts-panel --profile <id> [--port <port>] "
+    "Start it as: reflektortts-sidebar --profile <id> [--port <port>] "
     "[--dock-side right|left --dock-x <x> --dock-y <y> --dock-height <height>]";
 constexpr std::array<std::string_view, 4> kDockNames = {"--dock-side", "--dock-x", "--dock-y", "--dock-height"};
 constexpr int kMaxPort = 65535;
@@ -63,7 +63,7 @@ Dock read_dock(const std::map<std::string, std::string, std::less<>>& values) {
 
 }  // namespace
 
-PanelArguments parse_arguments(std::span<char* const> arguments) {
+SidebarArguments parse_arguments(std::span<char* const> arguments) {
     std::map<std::string, std::string, std::less<>> values;
     for (auto argument = arguments.begin(); argument != arguments.end(); ++argument) {
         std::string name = *argument;
@@ -83,7 +83,7 @@ PanelArguments parse_arguments(std::span<char* const> arguments) {
     if (profile == values.end()) {
         throw usage_error("No profile given, so there are no settings to show.");
     }
-    PanelArguments result{.profile = profile->second};
+    SidebarArguments result{.profile = profile->second};
     if (auto port = values.find("--port"); port != values.end()) {
         result.port = number("--port", port->second);
         if (result.port < 1 || result.port > kMaxPort) {

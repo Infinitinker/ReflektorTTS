@@ -17,7 +17,7 @@ ReflektorTTS is released for Windows. Linux is the second platform, planned: it 
 
 - [Python](https://www.python.org/downloads/) 3.13, with the `py` launcher and Tk (both come with python.org's installer).
 - [Git](https://git-scm.com/).
-- For the native code (the overlay and the settings window): [MSYS2](https://www.msys2.org/), with its 32-bit and 64-bit MinGW toolchains, CMake and Ninja; [native/README.md](../native/README.md#on-windows-with-msys2) lists the packages. For the C++ checks, also clang-format and clang-tidy (see [C++ checks](#c-checks)).
+- For the native code (the overlay and the sidebar): [MSYS2](https://www.msys2.org/), with its 32-bit and 64-bit MinGW toolchains, CMake and Ninja; [native/README.md](../native/README.md#on-windows-with-msys2) lists the packages. For the C++ checks, also clang-format and clang-tidy (see [C++ checks](#c-checks)).
 - For building a release: Inno Setup 7 (see [releasing.md](releasing.md)).
 
 ## Setting up from source
@@ -39,7 +39,7 @@ Then build the native code, both builds, as [native/README.md](../native/README.
 cmake -S native --preset release-x86 && cmake --build native/build
 ```
 
-The 64-bit build, with the settings window, from the **MSYS2 MINGW64** shell:
+The 64-bit build, with the sidebar, from the **MSYS2 MINGW64** shell:
 
 ```bash
 cmake -S native --preset release && cmake --build native/build64
@@ -55,7 +55,7 @@ The desktop app, as users run it: double-click `start.bat` in the repository roo
 .venv\Scripts\reflektortts-desktop --overlay native\build\bin --overlay native\build64\bin
 ```
 
-Run from source, ReflektorTTS is **ReflektorTTS Dev**, apart from an installed ReflektorTTS: it keeps its settings, profiles, downloads and logs in `%LOCALAPPDATA%\ReflektorTTS Dev` (on Linux, the XDG folders named `ReflektorTTS Dev`, such as `~/.config/ReflektorTTS Dev`), so it starts with fresh settings and no downloads, and leaves the installed one's files alone. The installer does not take it for the installed ReflektorTTS, and it never adds itself to start with Windows. The `REFLEKTORTTS_MODE` environment variable picks the identity of a run from source (`identity.py`): `dev`, the default, which `start.bat` sets, or `e2e`, which the end-to-end test sets; a release is always the installed ReflektorTTS, whatever the variable says. Each has a port of its own for the local API (47821 for the installed ReflektorTTS, 47822 for Dev and 47823 for E2E), so a run from source, the end-to-end test and an installed ReflektorTTS run side by side, each overlay and settings window connected to the core that started it. A second run of the same one says it is already running and quits.
+Run from source, ReflektorTTS is **ReflektorTTS Dev**, apart from an installed ReflektorTTS: it keeps its settings, profiles, downloads and logs in `%LOCALAPPDATA%\ReflektorTTS Dev` (on Linux, the XDG folders named `ReflektorTTS Dev`, such as `~/.config/ReflektorTTS Dev`), so it starts with fresh settings and no downloads, and leaves the installed one's files alone. The installer does not take it for the installed ReflektorTTS, and it never adds itself to start with Windows. The `REFLEKTORTTS_MODE` environment variable picks the identity of a run from source (`identity.py`): `dev`, the default, which `start.bat` sets, or `e2e`, which the end-to-end test sets; a release is always the installed ReflektorTTS, whatever the variable says. Each has a port of its own for the local API (47821 for the installed ReflektorTTS, 47822 for Dev and 47823 for E2E), so a run from source, the end-to-end test and an installed ReflektorTTS run side by side, each overlay and sidebar connected to the core that started it. A second run of the same one says it is already running and quits.
 
 Logs are written to `%LOCALAPPDATA%\ReflektorTTS Dev\logs` (on Linux `~/.local/state/ReflektorTTS Dev/log`), which the Settings tab's **Open logs folder** button opens. To see the log while working on the code, run ReflektorTTS without the window, in a console, and stop it with Ctrl+C:
 
@@ -65,7 +65,7 @@ Logs are written to `%LOCALAPPDATA%\ReflektorTTS Dev\logs` (on Linux `~/.local/s
 
 Both take the same options:
 
-- `--overlay DIR`: folder with an overlay build. Repeat it to give both a 32-bit and a 64-bit build; the one matching the app is used. Without it, apps run without the overlay. A release finds its overlay builds next to `reflektortts.exe` by itself. The desktop app also finds the settings window (`reflektortts-panel.exe`, which the 64-bit build makes) in the first of these folders that has it; a release has it in the `panel` folder next to `reflektortts.exe`.
+- `--overlay DIR`: folder with an overlay build. Repeat it to give both a 32-bit and a 64-bit build; the one matching the app is used. Without it, apps run without the overlay. A release finds its overlay builds next to `reflektortts.exe` by itself. The desktop app also finds the sidebar (`reflektortts-sidebar.exe`, which the 64-bit build makes) in the first of these folders that has it; a release has it in the `panel` folder next to `reflektortts.exe`.
 - `--profiles DIR`: folder with your own profiles, used next to the bundled ones. Default: `profiles` in the user data folder (`%LOCALAPPDATA%\ReflektorTTS Dev\profiles` from source, `%LOCALAPPDATA%\ReflektorTTS\profiles` in a release).
 
 ## Checks
@@ -162,7 +162,7 @@ It lists every component with its license and fails, naming them, when a license
 
 ### C++ checks
 
-The C++ code in `native/` is checked from the repository root. First, that each part includes headers only in the directions [native/README.md](../native/README.md) writes down (`shared/` nothing from `overlay/` or `panel/`, and each folder of `overlay/src/` only from the folders listed above it). It needs only Python:
+The C++ code in `native/` is checked from the repository root. First, that each part includes headers only in the directions [native/README.md](../native/README.md) writes down (`shared/` nothing from `overlay/` or `sidebar/`, and each folder of `overlay/src/` only from the folders listed above it). It needs only Python:
 
 ```powershell
 .venv\Scripts\python tools\check_includes.py
@@ -191,10 +191,10 @@ cmake -S native --preset ci
 git ls-files 'native/*.cpp' | xargs -P 4 -n 1 clang-tidy -p build/native-ci --quiet
 ```
 
-For the 32-bit build, it reads those of the `release-x86` preset, configured in the **MSYS2 MINGW32** shell as for [building it](../native/README.md#on-windows-with-msys2) (`cmake -S native --preset release-x86`), and runs in MINGW64, whose clang-tidy is told the 32-bit target; it reads MINGW32's headers. The panel is left out, as the 32-bit build does not make it:
+For the 32-bit build, it reads those of the `release-x86` preset, configured in the **MSYS2 MINGW32** shell as for [building it](../native/README.md#on-windows-with-msys2) (`cmake -S native --preset release-x86`), and runs in MINGW64, whose clang-tidy is told the 32-bit target; it reads MINGW32's headers. The sidebar is left out, as the 32-bit build does not make it:
 
 ```bash
-git ls-files 'native/*.cpp' ':!native/panel/*' | xargs -P 4 -n 1 clang-tidy -p native/build --quiet --extra-arg=--target=i686-w64-mingw32
+git ls-files 'native/*.cpp' ':!native/sidebar/*' | xargs -P 4 -n 1 clang-tidy -p native/build --quiet --extra-arg=--target=i686-w64-mingw32
 ```
 
 Any finding fails it. Clang and GCC warn about different things, so the `ci` preset also makes GCC's warnings errors when it is built, as CI does; the other presets only show them:

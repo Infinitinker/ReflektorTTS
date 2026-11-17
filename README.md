@@ -72,7 +72,7 @@ Rather not install anything? Download `ReflektorTTS-<version>-windows-x64.zip` i
 ReflektorTTS runs next to the clock: its icon there opens the window, pauses reading, switches **Start with Windows** on or off, or quits. Closing the window leaves ReflektorTTS running.
 
 - **Status** shows what ReflektorTTS is doing: the app it reads, or that it waits for one, and a build of an app its profile does not support yet, with the voice, the languages and what happens to the app's sound: the profile settings of the app being read, or with no app running, the ones a new app starts with. When ReflektorTTS cannot read the app, it says why and what to do, until it can again. It also pauses reading, opens the profile settings of the app being read with **Profile settings…**, quits ReflektorTTS, and links to the project page, bug reports and the support pages.
-- **Profiles** lists the profiles, bundled and your own, with the medal for how far each is tested and the languages it was tested with, says which are used and why others are not, enables or disables them, and copies, removes or imports profile files. **Profile settings…** opens the selected app's profile settings in a window of their own beside the ReflektorTTS window, the same as in the game, whether or not the app is running: set up an app before you start it, or one without the overlay. Clicking it again brings that window to the front. An app that can be read only once its own settings are changed, such as VLC media player, shows as **Not set up** until its integration is enabled: **Integration…** opens a window that says what the integration changes and whether it is enabled; **Enable** there makes the change, and **Disable** puts back what it changed.
+- **Profiles** lists the profiles, bundled and your own, with the medal for how far each is tested and the languages it was tested with, says which are used and why others are not, enables or disables them, and copies, removes or imports profile files. **Profile settings…** opens the selected app's profile settings in the sidebar, a window beside the ReflektorTTS window, the same as in the game, whether or not the app is running: set up an app before you start it, or one without the overlay. Clicking it again brings that window to the front. An app that can be read only once its own settings are changed, such as VLC media player, shows as **Not set up** until its integration is enabled: **Integration…** opens a window that says what the integration changes and whether it is enabled; **Enable** there makes the change, and **Disable** puts back what it changed.
 - **Voices** and **Translations** download voices and translation models; see [Voices](#voices) and [Translation](#translation).
 - **Settings** has the **Start with Windows** switch: ReflektorTTS then starts, hidden next to the clock, when you sign in. A first install for you alone turns it on unless you untick it; Task Manager's Startup apps can turn it off too. It also opens the settings, logs and profiles folders.
 
@@ -88,7 +88,7 @@ In an app with the overlay, press **Ctrl+Shift+R** to open the ReflektorTTS pane
 
 It also shows the last line read. Everything chosen there is saved for each app, in `%LOCALAPPDATA%\ReflektorTTS\settings\profiles\`, one file per app; deleting an app's file resets it.
 
-The same settings, without pause and the last line read, open in a window of their own from **Profile settings…**: in the Status tab for the app being read, in the Profiles tab for any app, running or not.
+The same settings, without pause and the last line read, open in the sidebar from **Profile settings…**: in the Status tab for the app being read, in the Profiles tab for any app, running or not.
 
 ## Voices
 
@@ -211,7 +211,7 @@ Ko-fi takes cards and PayPal; buycoffee.to suits supporters in Poland, with BLIK
 
 Copyright (c) 2026 Infinitinker. ReflektorTTS is free software under the GNU General Public License, version 3 or any later version (GPL-3.0-or-later); see [LICENSE](LICENSE). [COPYRIGHT](COPYRIGHT) adds a permission, under section 7 of the GPL, to combine it with the Intel and NVIDIA libraries that CTranslate2, the translation engine, is built with.
 
-ReflektorTTS ships with third-party software and data: Python, the Python packages it runs on, the native libraries of the overlay and the settings window (Dear ImGui, nlohmann/json, MinHook, SDL and the MinGW-w64 runtime), and the language data from Unicode CLDR and .NET. Their licenses and notices are in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md), which a release ships as `THIRD-PARTY-NOTICES.txt`.
+ReflektorTTS ships with third-party software and data: Python, the Python packages it runs on, the native libraries of the overlay and the sidebar (Dear ImGui, nlohmann/json, MinHook, SDL and the MinGW-w64 runtime), and the language data from Unicode CLDR and .NET. Their licenses and notices are in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md), which a release ships as `THIRD-PARTY-NOTICES.txt`.
 
 Reading Avalanche games' files follows the formats as documented by [Gibbed.MadMax](https://github.com/gigaHours/Gibbed.MadMax) (Rick Gibbed, zlib license); file names are hashed with Bob Jenkins' public-domain lookup3. A game's text is read from your own copy while it runs and is not stored.
 

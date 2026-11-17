@@ -41,8 +41,8 @@ WindowSize place_window(SDL_Window* window, const std::optional<Dock>& dock, flo
     }
 
     // Onto the desktop app's display first, whose scale sets the width. Edges are as Windows'
-    // rectangles have them, a right edge being the first pixel past it: dock->x is the panel's first
-    // pixel on the right, and one past its last on the left, so the panel's pixel next to the edge,
+    // rectangles have them, a right edge being the first pixel past it: dock->x is the sidebar's first
+    // pixel on the right, and one past its last on the left, so the sidebar's pixel next to the edge,
     // on the display it fits on, is dock->x or dock->x - 1. On the left that may be the desktop
     // window's display's right edge, with another display next to it, so the window is centered on
     // that pixel's display rather than moved to it, which would put it on the other display.

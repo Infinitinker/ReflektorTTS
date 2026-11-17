@@ -12,7 +12,7 @@
       "name": "release",
       "inherits": "base",
       "displayName": "Release, 64-bit",
-      "description": "The 64-bit build, with the panel, into native/build64. Run from the MSYS2 MINGW64 shell, whose toolchain it uses.",
+      "description": "The 64-bit build, with the sidebar, into native/build64. Run from the MSYS2 MINGW64 shell, whose toolchain it uses.",
       "binaryDir": "${sourceDir}/build64",
       "cacheVariables": {"CMAKE_BUILD_TYPE": "Release"}
     },

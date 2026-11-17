@@ -32,7 +32,7 @@ def parse_arguments(program: str, argv: list[str] | None = None, desktop: bool =
         type=Path,
         action="append",
         help="folder with an overlay build to load into apps (DLL and injector); repeat for 32- and 64-bit "
-        "builds, and the 64-bit one also gives the settings window run from source (default: the ones next to "
+        "builds, and the 64-bit one also gives the sidebar run from source (default: the ones next to "
         "reflektortts.exe in a release, none otherwise)",
     )
     if desktop:

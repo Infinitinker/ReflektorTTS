@@ -53,14 +53,14 @@ NATIVE_NOTICES = (
         "Dear ImGui v1.92.9",
         "MIT",
         "native-imgui.txt",
-        "Compiled into reflektortts-overlay.dll and reflektortts-panel.exe.",
+        "Compiled into reflektortts-overlay.dll and reflektortts-sidebar.exe.",
         "https://github.com/ocornut/imgui",
     ),
     Notice(
         "nlohmann/json v3.12.0",
         "MIT",
         "native-nlohmann-json.txt",
-        "Compiled into reflektortts-overlay.dll and reflektortts-panel.exe.",
+        "Compiled into reflektortts-overlay.dll and reflektortts-sidebar.exe.",
         "https://github.com/nlohmann/json",
     ),
     Notice(
@@ -74,14 +74,14 @@ NATIVE_NOTICES = (
         "SDL 3.4.20 (with yuv2rgb)",
         "Zlib",
         "native-sdl.txt",
-        "Compiled into reflektortts-panel.exe.",
+        "Compiled into reflektortts-sidebar.exe.",
         "https://github.com/libsdl-org/SDL",
     ),
     Notice(
         "MinGW-w64 runtime and winpthreads",
         "several, below",
         "native-mingw-w64.txt",
-        "reflektortts-overlay.dll, reflektortts-inject.exe and reflektortts-panel.exe are built with MinGW-w64 GCC, "
+        "reflektortts-overlay.dll, reflektortts-inject.exe and reflektortts-sidebar.exe are built with MinGW-w64 GCC, "
         "whose runtime is linked into them. The GCC runtime libraries (libgcc, libstdc++) are under the GPL-3.0 with "
         "the GCC Runtime Library Exception, which puts no conditions on the program. The MinGW-w64 runtime and "
         "winpthreads come with these notices.",
@@ -196,8 +196,8 @@ def notices(root: str, draft: bool) -> str:
     parts += [_notice(notice) for notice in DATA_NOTICES]
     parts.append("## Native programs")
     parts.append(
-        "The overlay (reflektortts-overlay.dll and reflektortts-inject.exe) and the settings window "
-        "(reflektortts-panel.exe) are built from native/ with these libraries."
+        "The overlay (reflektortts-overlay.dll and reflektortts-inject.exe) and the sidebar "
+        "(reflektortts-sidebar.exe) are built from native/ with these libraries."
     )
     parts += [_notice(notice) for notice in NATIVE_NOTICES]
     return "\n\n".join(parts) + "\n"

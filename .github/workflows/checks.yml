@@ -128,9 +128,9 @@ jobs:
         env:
           MSYSTEM: MINGW32
         run: cmake -S native --preset release-x86
-      # MINGW64's clang-tidy, told the 32-bit target; MINGW32 has none. The 32-bit build has no panel.
+      # MINGW64's clang-tidy, told the 32-bit target; MINGW32 has none. The 32-bit build has no sidebar.
       - name: clang-tidy, 32-bit
         shell: msys2 {0}
         run: >-
-          git ls-files 'native/*.cpp' ':!native/panel/*'
+          git ls-files 'native/*.cpp' ':!native/sidebar/*'
           | xargs -P 4 -n 1 clang-tidy -p native/build --quiet --extra-arg=--target=i686-w64-mingw32

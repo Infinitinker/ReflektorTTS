@@ -6,7 +6,7 @@
 - ReflektorTTS-<version>-sources.zip, the source code the release offers (see tools/sources.py).
 
 The folder holds reflektortts.exe (the desktop app with its own Python, built by PyInstaller), the
-settings window in its panel folder (reflektortts-panel.exe, from the 64-bit native build), the 32-
+sidebar in its sidebar folder (reflektortts-sidebar.exe, from the 64-bit native build), the 32-
 and 64-bit overlay builds, LICENSE.txt, COPYRIGHT.txt, THIRD-PARTY-NOTICES.txt and README.txt.
 
 PyInstaller does not see what ReflektorTTS finds only while it runs, so it is told: plugins are
@@ -17,7 +17,7 @@ A release is built from a commit, which its README.txt names, so every change mu
 THIRD-PARTY-NOTICES.md included: it must be what tools/notices.py writes for the packages installed.
 Needs git, Inno Setup 7 (ISCC.exe in its usual folder, or set ISCC to it), the latest Visual C++
 Redistributable (x64), whose runtime DLLs the build takes from System32 (tools/msvc_runtime.py),
-the release extra and both native builds, with the overlays and the settings window (see
+the release extra and both native builds, with the overlays and the sidebar (see
 native/README.md):
     pip install -e .[release] -c tools/release-constraints.txt
 Run from the repository root:
@@ -55,10 +55,10 @@ EXE = "reflektortts"
 """The program's file name, without .exe: lowercase, as the package's name."""
 OVERLAY_BUILDS = {"x86": Path("native/build/bin"), "x64": Path("native/build64/bin")}
 OVERLAY_FILES = ("reflektortts-overlay.dll", "reflektortts-inject.exe")
-PANEL = Path("native/build64/bin/reflektortts-panel.exe")
-PANEL_FOLDER = "panel"
-"""The settings window goes into this folder next to reflektortts.exe, where the desktop app finds it
-(RELEASE_FOLDER in desktop/panel/launcher.py), so the one program next to reflektortts.exe is not
+SIDEBAR = Path("native/build64/bin/reflektortts-sidebar.exe")
+SIDEBAR_FOLDER = "sidebar"
+"""The sidebar goes into this folder next to reflektortts.exe, where the desktop app finds it
+(RELEASE_FOLDER in desktop/sidebar/launcher.py), so the one program next to reflektortts.exe is not
 mistaken for one to start."""
 COLLECT = {
     "--copy-metadata": ["reflektortts"],
@@ -111,7 +111,7 @@ Starting
 
   Start an app ReflektorTTS has a profile for (the window’s Profiles tab lists them): its
   text is read aloud. In apps with the overlay, Ctrl+Shift+R opens the ReflektorTTS panel.
-  The Profiles tab’s Profile settings… button opens the same settings in a window, for any
+  The Profiles tab’s Profile settings… button opens the same settings in the sidebar, for any
   app, also while it isn’t running.
 
 Voices and translation
@@ -302,12 +302,12 @@ def copy_overlay(folder: Path) -> None:
             shutil.copy2(build / file, target / file)
 
 
-def copy_panel(folder: Path) -> None:
-    if not PANEL.is_file():
-        raise SystemExit(f"Build the settings window first (see native/README.md): {PANEL} is missing.")
-    target = folder / PANEL_FOLDER
+def copy_sidebar(folder: Path) -> None:
+    if not SIDEBAR.is_file():
+        raise SystemExit(f"Build the sidebar first (see native/README.md): {SIDEBAR} is missing.")
+    target = folder / SIDEBAR_FOLDER
     target.mkdir(exist_ok=True)
-    shutil.copy2(PANEL, target / PANEL.name)
+    shutil.copy2(SIDEBAR, target / SIDEBAR.name)
 
 
 def main() -> None:
@@ -337,7 +337,7 @@ def main() -> None:
         raise SystemExit(str(error)) from error
     print(f"Visual C++ runtime {'.'.join(map(str, runtime))} from {runtime_folder}")
     copy_overlay(folder)
-    copy_panel(folder)
+    copy_sidebar(folder)
     (folder / SHIPPED_AS).write_text(third_party, "utf-8", newline="\r\n")
     for name in ("LICENSE", "COPYRIGHT"):
         (folder / f"{name}.txt").write_text(Path(name).read_text("utf-8"), "utf-8", newline="\r\n")

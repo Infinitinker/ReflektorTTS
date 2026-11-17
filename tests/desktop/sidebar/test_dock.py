@@ -1,12 +1,12 @@
-"""Where the settings window opens: beside the ReflektorTTS window, or centered where it cannot tell."""
+"""Where the sidebar opens: beside the ReflektorTTS window, or centered where it cannot tell."""
 
 import sys
 
 import pytest
 
-from reflektortts.desktop.panel import win32_windows
-from reflektortts.desktop.panel.dock import PANEL_WIDTH, Dock, dock_beside, dock_of, screen_of
-from reflektortts.desktop.panel.screen import Rect, Screen
+from reflektortts.desktop.sidebar import win32_windows
+from reflektortts.desktop.sidebar.dock import SIDEBAR_WIDTH, Dock, dock_beside, dock_of, screen_of
+from reflektortts.desktop.sidebar.screen import Rect, Screen
 
 WORK_AREA = Rect(0, 0, 2560, 1392)
 
@@ -18,7 +18,7 @@ def test_it_opens_on_the_right_when_it_fits_there() -> None:
 
 
 def test_it_opens_on_the_left_when_the_right_has_no_room() -> None:
-    right = WORK_AREA.right - PANEL_WIDTH + 1
+    right = WORK_AREA.right - SIDEBAR_WIDTH + 1
     screen = Screen(frame=Rect(right - 800, 50, right, 690), work_area=WORK_AREA, scale=1.0)
 
     assert dock_beside(screen) == Dock("left", right - 800, 50, 640)
@@ -26,7 +26,7 @@ def test_it_opens_on_the_left_when_the_right_has_no_room() -> None:
 
 def test_its_width_follows_the_display_scale() -> None:
     # Fits at 100%, not at 150%.
-    right = WORK_AREA.right - PANEL_WIDTH - 10
+    right = WORK_AREA.right - SIDEBAR_WIDTH - 10
     frame = Rect(right - 1200, 75, right, 1035)
 
     assert dock_beside(Screen(frame, WORK_AREA, 1.0)).side == "right"

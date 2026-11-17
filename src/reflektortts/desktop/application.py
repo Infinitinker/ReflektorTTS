@@ -33,8 +33,8 @@ from reflektortts.desktop.api.languages import LanguageItem, languages_text, par
 from reflektortts.desktop.api.profiles import ProfileItem, file_name, name_text, parse_profiles
 from reflektortts.desktop.api.status import CoreStatus, describe
 from reflektortts.desktop.core_thread import CoreThread
-from reflektortts.desktop.panel.dock import dock_of
-from reflektortts.desktop.panel.launcher import PanelWindows, find_program
+from reflektortts.desktop.sidebar.dock import dock_of
+from reflektortts.desktop.sidebar.launcher import SidebarWindows, find_program
 from reflektortts.desktop.system.autostart import autostart_supported, system_autostart
 from reflektortts.desktop.system.folders import open_folder, show_file, where_files_are
 from reflektortts.desktop.system.session import quit_on_sign_out
@@ -81,8 +81,8 @@ class Application:
         """The voice the names were last fetched for, so a voice the core does not list is asked about once."""
         self._items: dict[str, DownloadItem] = {}
         self._core = CoreThread(args.profiles, config_dir(), args.overlay)
-        self._panels = PanelWindows(find_program(args.overlay), api_port())
-        """The settings windows, one per profile, opened from the Profiles tab or, for the app being
+        self._sidebars = SidebarWindows(find_program(args.overlay), api_port())
+        """The sidebars, one per profile, opened from the Profiles tab or, for the app being
         read, the Status tab."""
         self._feed = StatusFeed(
             lambda status: self._later(lambda: self._show(status)),
@@ -114,7 +114,7 @@ class Application:
             on_enable_profile=self._enable_profile,
             on_profile_settings=lambda item: self._open_profile_settings(item.id, name_text(item)),
             on_read_profile_settings=self._open_profile_settings,
-            profile_settings_missing=self._panels.missing,
+            profile_settings_missing=self._sidebars.missing,
             on_copy_profile=self._copy_profile,
             on_remove_profile=self._remove_profile,
             on_import_profile=self._import_profile,
@@ -276,14 +276,14 @@ class Application:
         self._profile_request("PATCH", "/profiles", body, f"{name_text(item)} could not be {action}")
 
     def _open_profile_settings(self, profile: str, title: str) -> None:
-        """Opens the profile's settings window beside this one, or brings it to the front; it talks to
+        """Opens the profile's sidebar beside this one, or brings it to the front; it talks to
         the core itself. title names the app in an error."""
         try:
-            self._panels.open(profile, lambda: dock_of(self._root))
+            self._sidebars.open(profile, lambda: dock_of(self._root))
         except OSError:
-            logger.exception("Cannot open the settings window for %s", profile)
+            logger.exception("Cannot open the sidebar for %s", profile)
             self._show_error(
-                f"The settings window for {title} could not be opened: try again, and if it still does not "
+                f"The sidebar for {title} could not be opened: try again, and if it still does not "
                 "open, install or unpack ReflektorTTS again."
             )
 
@@ -510,7 +510,7 @@ class Application:
         self._quitting = True
         self._window.hide()
         self._tray.stop()
-        self._panels.close_all()
+        self._sidebars.close_all()
         self._feed.stop()
         if not self._core.stopped():
             self._core.stop()

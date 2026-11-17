@@ -1,5 +1,5 @@
 """The Profiles tab: every profile, bundled and the user's own, with its state; the selected one's
-details; buttons to enable or disable the profile, open its app's settings window, open a window for
+details; buttons to enable or disable the profile, open its app's sidebar, open a window for
 the integrations its sources need, copy a bundled one to edit, remove one of the user's own, import a
 profile file, read the files again after editing them, and open the user's folder.
 
@@ -76,7 +76,7 @@ class ProfilesTab:
         on_integration: Callable[[IntegrationItem, bool], None],
         languages_text: Callable[[Sequence[str]], str],
     ) -> None:
-        """profile_settings_missing: why the settings window cannot be opened, or None when it can.
+        """profile_settings_missing: why the sidebar cannot be opened, or None when it can.
         on_integration is given an integration and whether to enable it."""
         self._languages_text = languages_text
         self.frame = ttk.Frame(parent, padding=(8, 8, 8, 6))

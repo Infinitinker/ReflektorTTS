@@ -21778,11 +21778,11 @@ SOFTWARE.
 
 ## Native programs
 
-The overlay (reflektortts-overlay.dll and reflektortts-inject.exe) and the settings window (reflektortts-panel.exe) are built from native/ with these libraries.
+The overlay (reflektortts-overlay.dll and reflektortts-inject.exe) and the sidebar (reflektortts-sidebar.exe) are built from native/ with these libraries.
 
 ### Dear ImGui v1.92.9 (MIT)
 
-Compiled into reflektortts-overlay.dll and reflektortts-panel.exe.
+Compiled into reflektortts-overlay.dll and reflektortts-sidebar.exe.
 
 Source: https://github.com/ocornut/imgui
 
@@ -21837,7 +21837,7 @@ SOFTWARE.
 
 ### nlohmann/json v3.12.0 (MIT)
 
-Compiled into reflektortts-overlay.dll and reflektortts-panel.exe.
+Compiled into reflektortts-overlay.dll and reflektortts-sidebar.exe.
 
 Source: https://github.com/nlohmann/json
 
@@ -21965,7 +21965,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ### SDL 3.4.20 (with yuv2rgb) (Zlib)
 
-Compiled into reflektortts-panel.exe.
+Compiled into reflektortts-sidebar.exe.
 
 Source: https://github.com/libsdl-org/SDL
 
@@ -22023,7 +22023,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ### MinGW-w64 runtime and winpthreads (several, below)
 
-reflektortts-overlay.dll, reflektortts-inject.exe and reflektortts-panel.exe are built with MinGW-w64 GCC, whose runtime is linked into them. The GCC runtime libraries (libgcc, libstdc++) are under the GPL-3.0 with the GCC Runtime Library Exception, which puts no conditions on the program. The MinGW-w64 runtime and winpthreads come with these notices.
+reflektortts-overlay.dll, reflektortts-inject.exe and reflektortts-sidebar.exe are built with MinGW-w64 GCC, whose runtime is linked into them. The GCC runtime libraries (libgcc, libstdc++) are under the GPL-3.0 with the GCC Runtime Library Exception, which puts no conditions on the program. The MinGW-w64 runtime and winpthreads come with these notices.
 
 Source: https://www.mingw-w64.org
 

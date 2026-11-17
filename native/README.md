@@ -1,14 +1,14 @@
 # Native code
 
-ReflektorTTS's C++ code. All logic stays in the Python core: each part is a client of the core's [local API](../docs/api.md) (`http://127.0.0.1:47821/v1` for an installed ReflektorTTS; a run from source has another, so the core gives the overlay its port, and the desktop app gives the settings window the same port), so it only draws and captures input (grabbing frames for OCR is planned). See also [docs/architecture.md](../docs/architecture.md).
+ReflektorTTS's C++ code. All logic stays in the Python core: each part is a client of the core's [local API](../docs/api.md) (`http://127.0.0.1:47821/v1` for an installed ReflektorTTS; a run from source has another, so the core gives the overlay its port, and the desktop app gives the sidebar the same port), so it only draws and captures input (grabbing frames for OCR is planned). See also [docs/architecture.md](../docs/architecture.md).
 
 It comes in three parts:
 
 - **`shared/`**: a static library (`reflektortts-shared`) with what does not depend on where it is drawn or on the OS: the API client and the settings panel's drawing in Dear ImGui. The API client reaches the core through a small transport interface (`transport.h`), whose only implementation for now is WinHTTP's (`transport_winhttp.cpp`), built on Windows only.
 - **`overlay/`**: the overlay, a DLL loaded into the app's process (Windows only), and the injector that loads it. It hooks the point where the app shows each frame and draws the settings panel and the subtitles on top.
-- **`panel/`**: the settings panel in a window of its own (`reflektortts-panel.exe`), for one profile whether or not its app runs, so apps without the overlay, and games before they start, can be set up too.
+- **`sidebar/`**: the settings panel in a window of its own (`reflektortts-sidebar.exe`), for one profile whether or not its app runs, so apps without the overlay, and games before they start, can be set up too.
 
-The overlay and the settings window build on the shared library, so `shared/` includes nothing from `overlay/` or `panel/`, and `panel/` nothing from `overlay/`. These directions, and the overlay's own below, are checked by `tools/check_includes.py` (see [Import directions](../docs/architecture.md#import-directions)).
+The overlay and the sidebar build on the shared library, so `shared/` includes nothing from `overlay/` or `sidebar/`, and `sidebar/` nothing from `overlay/`. These directions, and the overlay's own below, are checked by `tools/check_includes.py` (see [Import directions](../docs/architecture.md#import-directions)).
 
 ## The overlay
 
@@ -81,29 +81,29 @@ or `--pid <id>` instead of the process name, with the injector from the build ma
 
 If the overlay does not appear, it writes what went wrong to the debugger output, each line starting with `[ReflektorTTS]`. Read it with [DebugView++](https://github.com/CobaltFusion/DebugViewPP) (open source), which shows the debugger output of 32- and 64-bit apps alike, or attach MSYS2's gdb to the app (`gdb -p <process ID>`, from MINGW32 for a 32-bit app), which prints each line as a warning.
 
-## The panel
+## The sidebar
 
 ### Using it
 
 The desktop app starts it for a profile, beside its own window:
 
 ```bash
-reflektortts-panel --profile grand-theft-auto-2-1999 --port 47821 --dock-side right --dock-x 1108 --dock-y 200 --dock-height 640
+reflektortts-sidebar --profile grand-theft-auto-2-1999 --port 47821 --dock-side right --dock-x 1108 --dock-y 200 --dock-height 640
 ```
 
-`--port <port>` is the port of the core's API; without it, the panel connects to the installed ReflektorTTS's, 47821. The desktop app passes its own.
+`--port <port>` is the port of the core's API; without it, the sidebar connects to the installed ReflektorTTS's, 47821. The desktop app passes its own.
 
 The `--dock-*` arguments go together, all four or none, and are in physical pixels of the screen, measured on the windows' visible frames (title bar included, Windows' invisible resize borders not):
 
 - `--dock-side right|left`: which side of the ReflektorTTS window it opens on;
-- `--dock-x <x>`: the edge the two windows share: the panel's left edge (its first pixel) when it opens on the right, its right edge (the first pixel past it, as in Windows' rectangles) when on the left. The panel opens on the display of its pixel next to that edge;
+- `--dock-x <x>`: the edge the two windows share: the sidebar's left edge (its first pixel) when it opens on the right, its right edge (the first pixel past it, as in Windows' rectangles) when on the left. The sidebar opens on the display of its pixel next to that edge;
 - `--dock-y <y>` and `--dock-height <height>`: the top and height of both windows.
 
-The desktop app opens it on the right of its window if it fits on that display, else on the left; if it fits on neither side, over the ReflektorTTS window at the display's right edge (`src/reflektortts/desktop/panel/dock.py`). Without them, which the desktop app leaves out where Windows cannot tell where its window is, the panel opens centered on the main display, 600 high. Either way it opens as wide as the settings panel and a scrollbar, and cannot be made smaller than it opened, only bigger. Without `--profile <id>`, or with an argument it does not know or a wrong value, it says how to start it (on standard error and in a message box) and exits with 2.
+The desktop app opens it on the right of its window if it fits on that display, else on the left; if it fits on neither side, over the ReflektorTTS window at the display's right edge (`src/reflektortts/desktop/sidebar/dock.py`). Without them, which the desktop app leaves out where Windows cannot tell where its window is, the panel opens centered on the main display, 600 high. Either way it opens as wide as the settings panel and a scrollbar, and cannot be made smaller than it opened, only bigger. Without `--profile <id>`, or with an argument it does not know or a wrong value, it says how to start it (on standard error and in a message box) and exits with 2.
 
-Asking the desktop app for a profile's window while it is open brings that window to the front, restored if it was minimized.
+Asking the desktop app for a profile's sidebar while it is open brings it to the front, restored if it was minimized.
 
-The window, titled "*app* settings – ReflektorTTS", shows the same settings panel as the overlay, for that profile: the header with the connection state, the app and whether it is being read now (if it is not, a note says that changes apply when it starts), and the Input, Processing and Output boxes. It leaves out what only makes sense over a running game: pausing, stopping the line and the last line read. Changes are saved to the profile at once, and apply at once if its app is being read. A profile the core does not know shows the core's message instead (for example "There is no profile ..."); without the core, the window says "Not connected" and keeps trying, like the overlay.
+The sidebar, titled "*app* – Profile settings – ReflektorTTS", shows the same settings panel as the overlay, for that profile: the header with the connection state, the app and whether it is being read now (if it is not, a note says that changes apply when it starts), and the Input, Processing and Output boxes. It leaves out what only makes sense over a running game: pausing, stopping the line and the last line read. Changes are saved to the profile at once, and apply at once if its app is being read. A profile the core does not know shows the core's message instead (for example "There is no profile ..."); without the core, the window says "Not connected" and keeps trying, like the overlay.
 
 The window can be resized, and its contents follow the window's edge while it is dragged. It follows the display's scale (125%, 150%, ...), also when moved to another display, and so does its smallest size.
 
@@ -121,21 +121,21 @@ It is built for Windows only, by the 64-bit build: other systems need a transpor
 |---|---|
 | `src/main.cpp` | Reads the command line, starts the API client for the profile, runs the window |
 | `src/arguments.cpp` | Reads `--profile <id>`, `--port <port>` and the `--dock-*` arguments |
-| `src/panel_window.cpp` | Opens the SDL window and ImGui, and runs the frame loop, also while the window is resized |
+| `src/sidebar_window.cpp` | Opens the SDL window and ImGui, and runs the frame loop, also while the window is resized |
 | `src/placement.cpp` | Sizes the window and places it where it opens |
 | `src/window_frame.cpp` | Measures the window's visible frame: through DWM on Windows, SDL's borders elsewhere |
-| `src/panel_ui.cpp` | The ImGui window filling the SDL window, and the window's title |
+| `src/sidebar_ui.cpp` | The ImGui window filling the SDL window, and the window's title |
 | `src/ui_scale.cpp` | Scales ImGui to the display |
 | `src/wakeup.cpp` | Wakes the frame loop when the API client's state changes |
-| `src/startup_error.cpp` | Tells the user why the panel cannot start |
-| `src/panel.rc` | The program's icon, the desktop app's |
+| `src/startup_error.cpp` | Tells the user why the sidebar cannot start |
+| `src/sidebar.rc` | The program's icon, the desktop app's |
 
 ## The shared library
 
 | Path | Job |
 |---|---|
-| `core_state.h` | What a client knows about the core: the app (the one being read, or the panel's profile's), its profile's settings, sources and stages, the voices and languages |
-| `api_client.cpp` | Follows the core's events and keeps reconnecting; sends commands, and changes to its profile (`/v1/profiles/<id>/...`). It follows the app being read, as the overlay needs, or keeps to one profile, as the panel does |
+| `core_state.h` | What a client knows about the core: the app (the one being read, or the sidebar's profile's), its profile's settings, sources and stages, the voices and languages |
+| `api_client.cpp` | Follows the core's events and keeps reconnecting; sends commands, and changes to its profile (`/v1/profiles/<id>/...`). It follows the app being read, as the overlay needs, or keeps to one profile, as the sidebar does |
 | `transport.h` | How the API client reaches the core: a request, and the event stream |
 | `transport_winhttp.cpp` | The transport over WinHTTP, Windows only: events over a WebSocket, commands over HTTP |
 | `settings_panel.cpp` | The settings panel's contents: the header, the Input, Output and Last line boxes, and the last error (a source's goes away once the status says the source works again); in the panel's window, without what only makes sense over the app (pausing, stopping the line, the last line) |
@@ -146,7 +146,7 @@ It is built for Windows only, by the 64-bit build: other systems need a transpor
 
 ## Building
 
-`CMakeLists.txt` here is the root project: it fetches the dependencies and builds `shared/`, on Windows `overlay/`, and in the 64-bit Windows build `panel/`. Dependencies, fetched by CMake at configure time, each pinned to the commit of a release: [Dear ImGui](https://github.com/ocornut/imgui) (MIT), [nlohmann/json](https://github.com/nlohmann/json) (MIT), for the overlay [MinHook](https://github.com/TsudaKageyu/minhook) (BSD-2-Clause), and for the panel [SDL3](https://github.com/libsdl-org/SDL) (zlib), built as a static library with only its video and events parts. WinHTTP is part of Windows. Their license texts are kept in `tools/licenses/` and listed in `NATIVE_NOTICES` in `tools/notices.py`, which writes them into `THIRD-PARTY-NOTICES.md` in the repository root, and whose licenses `tools/licenses.py` checks against its allow list; update both when a library moves to another version.
+`CMakeLists.txt` here is the root project: it fetches the dependencies and builds `shared/`, on Windows `overlay/`, and in the 64-bit Windows build `sidebar/`. Dependencies, fetched by CMake at configure time, each pinned to the commit of a release: [Dear ImGui](https://github.com/ocornut/imgui) (MIT), [nlohmann/json](https://github.com/nlohmann/json) (MIT), for the overlay [MinHook](https://github.com/TsudaKageyu/minhook) (BSD-2-Clause), and for the panel [SDL3](https://github.com/libsdl-org/SDL) (zlib), built as a static library with only its video and events parts. WinHTTP is part of Windows. Their license texts are kept in `tools/licenses/` and listed in `NATIVE_NOTICES` in `tools/notices.py`, which writes them into `THIRD-PARTY-NOTICES.md` in the repository root, and whose licenses `tools/licenses.py` checks against its allow list; update both when a library moves to another version.
 
 ### On Windows with MSYS2
 
@@ -164,7 +164,7 @@ The builds are named in `CMakePresets.json`, each a Ninja build with the toolcha
 | Preset | Build | Folder | Shell |
 |---|---|---|---|
 | `release-x86` | 32-bit, Release: the overlay for 32-bit apps | `native/build` | MSYS2 MINGW32 |
-| `release` | 64-bit, Release: the overlay for 64-bit apps, and the settings window | `native/build64` | MSYS2 MINGW64 |
+| `release` | 64-bit, Release: the overlay for 64-bit apps, and the sidebar | `native/build64` | MSYS2 MINGW64 |
 | `debug` | 64-bit, Debug: debug information and no optimization | `build/native-debug` | MSYS2 MINGW64 |
 | `ci` | 64-bit, Release, with the compiler's warnings as errors: the compile commands clang-tidy reads for the 64-bit code, and the build that checks GCC's warnings | `build/native-ci` | MSYS2 MINGW64 |
 
@@ -186,7 +186,7 @@ cmake --build native/build64
 
 `cmake --build --preset <name>`, run from `native/`, builds a preset too.
 
-The results are in `native/build/bin/` and `native/build64/bin/`: `reflektortts-overlay.dll` and `reflektortts-inject.exe`, and in the 64-bit build `reflektortts-panel.exe` too (the 32-bit build, which is only for the overlay in 32-bit apps, skips the panel and does not fetch SDL). All link the MinGW runtime statically, so they need no extra DLLs. To load a new build, restart the app: the DLL stays loaded until the app exits.
+The results are in `native/build/bin/` and `native/build64/bin/`: `reflektortts-overlay.dll` and `reflektortts-inject.exe`, and in the 64-bit build `reflektortts-sidebar.exe` too (the 32-bit build, which is only for the overlay in 32-bit apps, skips the panel and does not fetch SDL). All link the MinGW runtime statically, so they need no extra DLLs. To load a new build, restart the app: the DLL stays loaded until the app exits.
 
 ### Checks
 

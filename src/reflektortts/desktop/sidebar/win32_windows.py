@@ -8,7 +8,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from ctypes import wintypes
 
-from reflektortts.desktop.panel.screen import Rect, Screen
+from reflektortts.desktop.sidebar.screen import Rect, Screen
 
 logger = logging.getLogger(__name__)
 

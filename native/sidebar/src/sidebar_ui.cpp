@@ -1,7 +1,7 @@
 // The ImGui window filling the SDL window, which draws the settings panel as it is shown in a
 // window of its own, and the SDL window's title.
 
-#include "panel_ui.h"
+#include "sidebar_ui.h"
 
 #include <imgui.h>
 
@@ -12,7 +12,7 @@
 
 namespace reflektortts {
 
-void draw_panel_ui(const CoreState& state) {
+void draw_sidebar_ui(const CoreState& state) {
     const ImGuiViewport* viewport = ImGui::GetMainViewport();
     ImGui::SetNextWindowPos(viewport->WorkPos);
     ImGui::SetNextWindowSize(viewport->WorkSize);
@@ -29,7 +29,8 @@ void draw_panel_ui(const CoreState& state) {
 }
 
 std::string window_title(const CoreState& state) {
-    return state.app.empty() ? "Settings – ReflektorTTS" : std::format("{} settings – ReflektorTTS", state.app);
+    return state.app.empty() ? "Profile settings – ReflektorTTS"
+                             : std::format("{} – Profile settings – ReflektorTTS", state.app);
 }
 
 }  // namespace reflektortts

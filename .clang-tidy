@@ -53,7 +53,7 @@ Checks: >
 WarningsAsErrors: '*'
 
 # Only the project's own headers: not those of Windows, MinGW or the fetched libraries.
-HeaderFilterRegex: '.*[/\\]native[/\\](overlay|panel|shared)[/\\].*'
+HeaderFilterRegex: '.*[/\\]native[/\\](overlay|sidebar|shared)[/\\].*'
 
 CheckOptions:
   # Interfaces declare only their virtual destructor; classes that delete copying need not declare
