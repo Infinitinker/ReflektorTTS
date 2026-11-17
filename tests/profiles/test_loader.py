@@ -1,6 +1,7 @@
 """Loading profile files: parsing, migrating to the current version, and checking sources, stages and glossaries."""
 
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -72,7 +73,7 @@ def test_a_tested_language_not_known_by_that_code_is_refused(tmp_path: Path) -> 
 
 
 def test_the_overlay_needs_the_builds_it_was_tested_with(tmp_path: Path) -> None:
-    with pytest.raises(ProfileError, match='app.json: "overlay" needs the "sha256" of every executable'):
+    with pytest.raises(ProfileError, match=re.escape('app.json: "overlay" needs the "sha256" of every executable')):
         load_profile(write(tmp_path, "app.json", VALID | {"overlay": True}))
 
 
@@ -181,7 +182,9 @@ def test_two_sources_with_one_name_are_refused(tmp_path: Path) -> None:
         {"type": "fixed", "name": "subtitles", "text": "a"}, {"type": "fixed", "name": "subtitles", "text": "b"}
     )
 
-    with pytest.raises(ProfileError, match='app.json: two sources are named "subtitles"; give each its own name.'):
+    with pytest.raises(
+        ProfileError, match=re.escape('app.json: two sources are named "subtitles"; give each its own name.')
+    ):
         load_profile(write(tmp_path, "app.json", data), SCHEMAS)
 
 
@@ -323,18 +326,18 @@ def test_a_profile_not_saved_as_utf8_is_refused_in_user_terms(tmp_path: Path) ->
     path = tmp_path / "app.json"
     path.write_text(json.dumps(VALID | {"app": {"title": "Paweł", "year": 1999}}, ensure_ascii=False), "cp1250")
 
-    with pytest.raises(ProfileError, match="app.json: not saved as UTF-8"):
+    with pytest.raises(ProfileError, match=re.escape("app.json: not saved as UTF-8")):
         load_profile(path)
 
 
 def test_a_profile_nested_too_deeply_is_refused(tmp_path: Path) -> None:
-    with pytest.raises(ProfileError, match="app.json: nested too deeply"):
+    with pytest.raises(ProfileError, match=re.escape("app.json: nested too deeply")):
         load_profile(write(tmp_path, "app.json", "[" * 100_000 + "]" * 100_000))
 
 
 @pytest.mark.parametrize("version", [0, -1])
 def test_a_version_below_1_is_refused(tmp_path: Path, version: int) -> None:
-    with pytest.raises(ProfileError, match='app.json: "version" must be from 1 to 2'):
+    with pytest.raises(ProfileError, match=re.escape('app.json: "version" must be from 1 to 2')):
         load_profile(write(tmp_path, "app.json", VALID | {"version": version}))
 
 

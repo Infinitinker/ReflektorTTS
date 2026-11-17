@@ -29,7 +29,7 @@ def test_a_file_reads_whole_or_in_part_however_it_is_stored(tmp_path: Path, how:
 def test_a_table_of_another_kind_is_an_error(tmp_path: Path) -> None:
     (tmp_path / "game0.tab").write_bytes(bytes(16))
 
-    with pytest.raises(ArchiveError, match="not an archive table .*: look for a profile for this build"):
+    with pytest.raises(ArchiveError, match=r"not an archive table .*: look for a profile for this build"):
         Archive(tmp_path / "game0.tab")
 
 

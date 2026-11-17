@@ -2,6 +2,7 @@
 
 import io
 import logging
+import re
 import urllib.error
 import urllib.request
 from email.message import Message
@@ -65,7 +66,9 @@ def test_a_missing_file_says_it_may_have_moved(monkeypatch: pytest.MonkeyPatch, 
 def test_a_server_error_names_the_answer(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     answering(monkeypatch, urllib.error.HTTPError(URL, 503, "Service Unavailable", Message(), None))
 
-    with pytest.raises(DownloadError, match="the server answered 503 Service Unavailable. Try again later.") as raised:
+    with pytest.raises(
+        DownloadError, match=re.escape("the server answered 503 Service Unavailable. Try again later.")
+    ) as raised:
         download(tmp_path)
     assert "internet connection" not in str(raised.value)
 
@@ -74,14 +77,14 @@ def test_a_server_error_names_the_answer(monkeypatch: pytest.MonkeyPatch, tmp_pa
 def test_no_connection_says_to_check_it(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, error: Exception) -> None:
     answering(monkeypatch, error)
 
-    with pytest.raises(DownloadError, match="Check your internet connection, then try again."):
+    with pytest.raises(DownloadError, match=re.escape("Check your internet connection, then try again.")):
         download(tmp_path)
 
 
 def test_a_connection_lost_while_reading_says_to_check_it(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     answering(monkeypatch, Response(b"x" * (http.BLOCK * 2), ConnectionResetError(10054, "reset")))
 
-    with pytest.raises(DownloadError, match="Check your internet connection, then try again."):
+    with pytest.raises(DownloadError, match=re.escape("Check your internet connection, then try again.")):
         download(tmp_path)
 
 

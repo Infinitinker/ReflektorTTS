@@ -2,6 +2,7 @@
 
 import http.server
 import queue
+import re
 import socket
 import threading
 from collections.abc import Iterator
@@ -69,7 +70,7 @@ def test_requests_return_the_answer_or_the_cores_message(server: ApiServer, core
     assert [item.id for item in listing.items] == [GOSIA.id]
     assert core.refreshed is True
     assert core.started == [GOSIA.id]
-    with pytest.raises(ApiClientError, match='There is no download "piper:x".'):
+    with pytest.raises(ApiClientError, match=re.escape('There is no download "piper:x".')):
         request_json("POST", "/downloads", {"id": "piper:x"}, base_url=url(server))
 
 

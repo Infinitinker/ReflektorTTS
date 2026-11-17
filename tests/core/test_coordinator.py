@@ -1,6 +1,7 @@
 """The core: the apps it reads, their settings and voices, integrations, and the status it shows."""
 
 import json
+import re
 import threading
 from collections.abc import Callable, Mapping
 from dataclasses import replace
@@ -803,9 +804,11 @@ def test_an_integration_that_cannot_change_now_changes_nothing(tmp_path: Path) -
 
     with pytest.raises(IntegrationError, match="Close the app first"):
         core.set_integration_enabled("refusing", enabled=True)
-    with pytest.raises(IntegrationError, match="The app is not installed."):
+    with pytest.raises(IntegrationError, match=re.escape("The app is not installed.")):
         core.set_integration_enabled("unavailable", enabled=True)
-    with pytest.raises(UnknownIntegrationError, match='no integration "nope". Integrations: refusing, unavailable.'):
+    with pytest.raises(
+        UnknownIntegrationError, match=re.escape('no integration "nope". Integrations: refusing, unavailable.')
+    ):
         core.set_integration_enabled("nope", enabled=True)
 
     assert events == []

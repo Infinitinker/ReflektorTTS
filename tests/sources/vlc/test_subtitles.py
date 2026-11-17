@@ -1,5 +1,6 @@
 """Finding a media file's subtitles in the input language where VLC 3 looks for them, and their code page."""
 
+import re
 from pathlib import Path
 
 import pytest
@@ -93,7 +94,9 @@ def test_the_media_folder_comes_before_vlcs_subtitle_folders(tmp_path: Path) -> 
 def test_files_vlc_would_not_load_are_not_read(tmp_path: Path) -> None:
     media = files(tmp_path, "movie.mkv", "eng movie.srt", ".movie.en.srt", "other.en.srt")
 
-    with pytest.raises(VlcError, match="No English subtitles found: put movie.en.srt or movie.srt next to movie.mkv"):
+    with pytest.raises(
+        VlcError, match=re.escape("No English subtitles found: put movie.en.srt or movie.srt next to movie.mkv")
+    ):
         found(media, "en")
 
 

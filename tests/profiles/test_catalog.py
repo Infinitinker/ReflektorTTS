@@ -1,6 +1,7 @@
 """The profile catalog: the bundled profiles and the user's own, which of them are used, and adding or replacing one."""
 
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -131,7 +132,7 @@ def test_a_profile_is_added_once_checked_and_replaced_only_when_asked(tmp_path: 
 
     assert path == tmp_path / "user" / "my-game-2000.json"
     assert json.loads(path.read_text("utf-8"))["app"]["title"] == "My game"
-    with pytest.raises(ProfileExistsError, match="already have a profile named my-game-2000.json"):
+    with pytest.raises(ProfileExistsError, match=re.escape("already have a profile named my-game-2000.json")):
         profiles.add("my-game-2000", profile("Again"), replace=False)
     profiles.add("my-game-2000", profile("Again"), replace=True)
     assert json.loads(path.read_text("utf-8"))["app"]["title"] == "Again"
@@ -140,7 +141,7 @@ def test_a_profile_is_added_once_checked_and_replaced_only_when_asked(tmp_path: 
 def test_a_broken_profile_or_a_bad_name_is_refused_and_nothing_written(tmp_path: Path) -> None:
     profiles = store(tmp_path)
 
-    with pytest.raises(ProfileError, match="mine-2000.json: must contain a JSON object"):
+    with pytest.raises(ProfileError, match=re.escape("mine-2000.json: must contain a JSON object")):
         profiles.add("mine-2000", [], replace=False)
     with pytest.raises(ProfileChangeError, match="cannot be the name of a profile"):
         profiles.add("My Game", profile("My game"), replace=False)
