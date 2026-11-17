@@ -23,49 +23,7 @@ Its main ideas:
 
 ## Terms
 
-Each concept has one name, used in the interface, the code, file names, settings, the API, the docs and commit messages. A new concept gets its name here first. Where the interface words a concept for users, the table says so.
-
-| Term | Meaning | In the code |
-|---|---|---|
-| app | A program ReflektorTTS reads: a game or a media player. "Game" is used only for what concerns games alone | `app` in a profile and in the status, `apps/` |
-| profile | One JSON file that describes one app: how to recognize it, where to read its text, how to process it, and its glossary. A profile is bundled with ReflektorTTS or the user's own; the interface says **Bundled**, **Your own** and **Your own (replaces bundled)**, which the API's `origin` calls `bundled`, `custom` and `override` | `profiles/`, `Profile`, `profile.schema.json`, `Origin` in `profiles/catalog.py` |
-| build | One version of an app's executable, told apart by its SHA-256. A profile can list the builds it was tested with; a build it does not list is neither read nor given the overlay. The interface says **version** | `sha256` in a profile's `match`, `apps/executable.py`, `Builds` in `apps/detector.py`, `unsupported` in the status |
-| rating | How far a profile is tested: bronze, silver, gold or platinum, shown as a medal | `rating` in a profile, `desktop/tabs/medals.py` |
-| tested languages | The languages a profile was tested with: the app's own, and those its lines were translated into and spoken in; or **Any language** for one that reads text whatever its language. They are the ones tried, not a limit. The interface says **Tested languages**, lists them by code in the Profiles tab and names them in the details | `tested_languages` in a profile, `languages_column_text` in `desktop/api/profiles.py` |
-| profile settings | What the user chooses for one app: the languages, the voice, how lines are spoken and shown, and which sources and stages are on. The interface opens them with **App settings…** | `ProfileSettings` in `settings.py`, `/v1/profiles/<id>/settings` |
-| plugin | A part found through its Python entry point, so adding one changes neither the core nor the interface: a source, a stage, a speech engine or a download source | `entry_points.py`, each plugin's `PLUGIN`, the entry-point groups `reflektortts.sources`, `reflektortts.stages`, `reflektortts.tts_engines` and `reflektortts.downloads` |
-| source | A plugin that reads an app's text when polled: `memory`, `avalanche`, `vlc` | `Source` in `pipeline/protocols.py`, `sources/` |
-| stage | A plugin that changes or drops a line on its way to the sinks: `tracker`, `replace`, `translate`, `pronounce`, `normalize` | `Stage` in `pipeline/protocols.py`, `stages/` |
-| sink | Where finished lines go: `tts` speaks them, `subtitles` shows them over the app, `events` publishes them on the event bus | `Sink` in `pipeline/protocols.py`, `sinks/` |
-| line | One piece of an app's text, as a source reads it and as it is spoken and shown | `TextEvent` in `events.py` |
-| output | What a line is prepared for: the **text** shown, or **speech**. Each source's stages run once for each, so a stage can be on for one and off for the other | `Output` in `events.py`, `text` and `speech` in a profile's stages |
-| input language, output language | The language of the app's text, and the language lines are prepared, spoken and shown in, both chosen by the user. The interface calls each **Language**, under Input and Output | `input_language`, `output_language`, `languages.py` |
-| subtitles | Lines shown over the app by the overlay | `sinks/subtitles.py`, `SubtitleEvent`, `native/overlay/src/ui/subtitles.cpp` |
-| glossary | A profile's words and phrases that translation and speech treat specially, for each input language. Each entry is a **term**, which is kept (never translated), has a meaning (the plain words it is translated as) or is pronounced (respelled for an output language) | `glossary` in a profile, `glossary.py` (`GlossaryTerm`), `stages/translate/glossary.py` |
-| speech rule | What stages do only for some output languages, named for users: **Numbers, dates and units** (`normalize` reads them as words) and **Glossary grammar** (`translate` and `pronounce` give glossary terms the endings the sentence needs). The Profiles tab lists, in a profile's details, the rules of the stages it uses with their languages | `speech_rules` of a `StagePlugin`, `GLOSSARY_GRAMMAR` in `glossary.py`, `speech_rules` in `/v1/profiles` |
-| stand-in | A name the translate stage swaps a kept term for, which the model leaves untranslated but declines, and which is then swapped back | `MALE_STAND_INS` and `FEMALE_STAND_INS` in `stages/translate/glossary.py` |
-| lektor mode | Reading an app in another language in the style of a Polish *lektor*: its lines are translated into the output language and spoken by one voice over the app's own sound, which ducking lowers when it is on. It is on while the input and output languages differ, the translate stage is on and a translation model for the two is installed; without one, the stage does nothing and lines pass untranslated | the `translate` stage (`stages/translate/`), [Translation (lektor mode)](#translation-lektor-mode) |
-| translation model | An Argos Translate package for one pair of languages, which the translate stage runs. The interface lists them in the **Translations** tab | `stages/translate/model.py`, `Kind.TRANSLATION` |
-| voice | What lines are spoken with: a voice of one speech engine, written `engine:name` | `Voice` and `VoiceInfo` in `tts/engine.py`, `tts/voices.py`, `voice` in the status |
-| speech engine | A plugin that turns text into speech with its voices: Piper, Windows | `TtsEngine` and `EnginePlugin` in `tts/engine.py`, `tts/engines/` |
-| TTS service | The child process that speaks lines with the current voice, so the core never loads a speech model. The process it runs in is the TTS process. Messages to the user call it speech: "Speech stopped working (exit code 1): see the log." | `tts/` (`service.py`, and `process.py`, its entry point), `TtsClient` in `sinks/tts/client.py` |
-| narrator | The core's voice: speaks lines through the TTS service, pauses, stops and switches voices | `Narrator` in `sinks/tts/narrator.py` |
-| voice preview | A sample sentence spoken with a voice, through a TTS service of its own. The interface's button is **Preview** | `sinks/tts/preview.py`, `/v1/voices/preview`, `SAMPLES` in `languages.py` |
-| speech rate | How fast lines are spoken, as a multiple of the voice's own pace. The interface says **Reading speed** | `speech_rate` in the profile settings and the status, `rate` in `TtsEngine.synthesize` |
-| ducking | Lowering the app's sound while the narrator speaks, and bringing it back afterwards. The interface says **Lower app sound while speaking**; the slider is **App volume** | `ducking/`, `Ducker`, `ducking` and `duck_volume` in the status |
-| download | A voice or a translation model the user asks for; nothing is downloaded otherwise | `downloads/`, `Downloads` in `downloads/manager.py`, `Kind` in `downloads/source.py` |
-| download source | A plugin that lists, installs and removes one kind of download: Piper's voices, Argos Translate's models | `DownloadSource` in `downloads/source.py`, `downloads/piper.py`, `downloads/argos.py` |
-| integration | A change in an app's own settings that a source needs before it can read anything, such as VLC's web interface switched on: offered by the source plugin, made when the user enables it and put back when they disable it. A profile whose sources all need one that is off shows as **Not set up** | `Integration` in `integrations.py`, `/v1/integrations`, `desktop/tabs/integration_window.py` |
-| the core | The headless part of ReflektorTTS: it finds apps, reads and processes their lines, and serves the local API | `core/`, `Core` in `core/coordinator.py` |
-| local API | The versioned HTTP and WebSocket API the core serves on 127.0.0.1, which every user interface uses ([api.md](api.md)) | `api/`, `/v1`, `native/shared/api_client.cpp` |
-| event bus | Carries the core's events (lines, subtitles, errors, the status) to whoever listens | `EventBus` in `bus.py`, `events.py` |
-| status | What the core is doing now: the app being read, its settings, the voice and a failing source's error. The desktop app shows it in its **Status** tab | `Status` in `events.py`, `/v1/status`, `desktop/tabs/status.py` |
-| desktop app | How ReflektorTTS is run: a window and a tray icon that follow the core through the local API, in the process that runs the core | `desktop/` (`Application`, `Window`, `Tray`), `reflektortts.exe` |
-| ReflektorTTS window | The desktop app's window, with its Status, Profiles, Voices, Translations and Settings tabs, which the tray icon opens | `Window` in `desktop/window.py`, `root.title("ReflektorTTS")` |
-| overlay | The C++ DLL loaded into an app's process, which draws the settings panel and the subtitles on the app's frames | `native/overlay/`, `overlay/`, `overlay` in a profile, `reflektortts-overlay.dll` |
-| injector | The program that loads the overlay into a running app | `native/overlay/injector/`, `reflektortts-inject.exe` |
-| settings panel | The ImGui panel with an app's settings, in Input, Processing and Output boxes, which the overlay draws over the app and the settings window draws in a window of its own. In the overlay it is "the panel" | `native/shared/settings_panel.cpp`, `native/overlay/src/input/panel_input.cpp` |
-| settings window | The settings panel for one profile in a window of its own, which the desktop app opens with **App settings…** | `native/panel/`, `reflektortts-panel.exe`, `desktop/panel/` |
+The one name for each concept, and the words never used for it, are in [terms.md](terms.md).
 
 ## Processes
 

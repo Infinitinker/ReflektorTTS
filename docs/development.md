@@ -1,6 +1,15 @@
+<!-- shared-start: the text up to shared-end is the same in every project; change it only where all projects change together. -->
+
 # Development
 
-How to set up ReflektorTTS from source, run it, and run the checks and tests that every pull request must pass. [architecture.md](architecture.md) explains how the code is organized, and [releasing.md](releasing.md) how a release is built and published.
+How to set up ReflektorTTS from source, run it, and run the checks and tests that every pull request must pass. [architecture.md](architecture.md) explains how the code is organized.
+
+<!-- shared-end -->
+<!-- shared-start [release]: the text up to shared-end is the same in every project; change it only where all projects change together. -->
+
+How a release is built and published is in [releasing.md](releasing.md).
+
+<!-- shared-end -->
 
 ReflektorTTS is released for Windows. Linux is the second platform, planned: it has no release yet, but its checks and tests run in CI, so the code stays portable until the Linux ports land.
 
@@ -226,9 +235,15 @@ One smoke test, in `tests/e2e/`, runs the desktop app from source as a user does
 
 The `E2E tests` workflow (`.github/workflows/e2e.yml`) runs the test for every push to `main` and `dev` and for every pull request, in two jobs, `Windows E2E tests` and `Linux E2E tests` (Xvfb, with stalonetray as the tray), and on request (Actions > E2E tests > Run workflow, on any branch). Each keeps the output folder as an artifact, with the report in the job summary. You need not run the test before every commit; run it after changes to how the app starts, finds apps or reads VLC.
 
+<!-- shared-start: the text up to shared-end is the same in every project; change it only where all projects change together. -->
+
 ## Branches
 
-`main` is the stable version; day-to-day work happens on `dev`. Work on a branch from `dev` and open the pull request to `dev`; changes reach `main` only through a pull request from `dev`. Every push to `main` and `dev`, merging a pull request too, runs the Checks and the E2E tests; the Windows app is built for every pull request, by the release and on request.
+`main` is the stable version and the default branch; day-to-day work happens on `dev`. Work on a branch from `dev` and open the pull request to `dev`; changes reach `main` only through a pull request from `dev`, merged with a merge commit, so `main` keeps the history of `dev`.
+
+The Checks and the E2E tests run for every push to `main` and `dev`, merging a pull request too, and for every pull request; the release builds run for every pull request, for each release and on request.
+
+<!-- shared-end -->
 
 `main` is protected by a branch ruleset (Settings > Rules > Rulesets, "Default branch protection"): it can be changed only through pull requests, and it cannot be deleted or force-pushed. A pull request can be merged once these checks pass, each from the GitHub Actions app: `Lint`, `Windows Python checks`, `Linux Python checks`, `Licenses` and `C++ checks` (all the jobs of the `Checks` workflow), and `Windows build (x64)` (the `Build Windows app` workflow, which builds pull requests but not pushes). The ruleset names the jobs, so renaming one means changing it there too.
 

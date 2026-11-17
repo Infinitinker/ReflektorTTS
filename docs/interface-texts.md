@@ -1,8 +1,8 @@
+<!-- shared-start: the text up to shared-end is the same in every project; change it only where all projects change together. -->
+
 # Interface texts
 
 How the texts of the interface are written: labels, buttons, menus, hints, messages and errors. Every new or changed text follows these rules.
-
-<!-- shared-start: the rules up to shared-end are the same in every project; change them only where all projects change together. -->
 
 ## Rules
 
@@ -13,19 +13,21 @@ How the texts of the interface are written: labels, buttons, menus, hints, messa
 | The ellipsis character `…`, never three dots, and only on a command that asks for more before it acts, and on a progress text. A command that acts at once has none. | Open file…, Export…, Loading…, Downloading… | Loading..., Restore defaults… |
 | Hints and descriptions are full sentences ending with a period. Labels have no period. | This item has no settings. (hint); Lock aspect ratio (label) | Small = quiet, large = loud (hint) |
 | Clauses are joined with a colon. The en dash `–` is only for ranges and as a separator in names and labels. | The file could not be read: it is damaged. 22–119 mm, Inside – left | Drop a file – it is added to the list |
-| Curly quotes “ ” and the apostrophe ’. Quotes that belong to code or to text the user types or copies, such as JSON or a command, stay straight. | Save changes to “Draft”?, Don’t save, Add `"type": "object"` to the schema. | Save changes to "Draft"?, Don't save, Add `“type”: “object”` |
-| No "Please". | Choose PNG or JPEG. | Please choose PNG or JPEG. |
-| A count is written as "Label: n". | Files chosen: 3, Errors: 2 | 3 files chosen, Errors (2) |
-| A control with a shortcut shows it as "Action (shortcut)" in its tooltip, with the keys of the system it runs on. | Undo (Ctrl+Z), New tab (⌘T) | Ctrl+Z: Undo |
-| An error says what happened, then what to do, in the user's terms, never as a stack trace. | The app’s window was not found: is the app running? | Window handle is null. |
-| One name per concept: the terms in `docs/architecture.md`. | the project’s own terms | synonyms for them |
-| Units after a space, degrees with no space, × between dimensions. | 10.4 mm, 120 × 120 mm, 360°, 80 MB | 10.4mm, 120x120 mm, 360 deg |
+| Curly quotes “ ” and the apostrophe ’. Quotes that belong to code or to text the user types or copies, such as JSON or a command, stay straight. | Save changes to “Draft”?, the project’s name, Add `"type": "object"` to the schema. | Save changes to "Draft"?, the project's name, Add `“type”: “object”` |
+| No contractions. | Do not save, The file cannot be opened. | Don’t save, The file can’t be opened. |
+| No “Please”. | Choose PNG or JPEG. | Please choose PNG or JPEG. |
+| A count is written as “Label: n”. | Files chosen: 3, Errors: 2 | 3 files chosen, Errors (2) |
+| A control with a shortcut shows it as “Action (shortcut)” in its tooltip, with the keys of the system it runs on. | Undo (Ctrl+Z), New tab (⌘T) | Ctrl+Z: Undo |
+| An error says what happened, then what to do, in the user’s terms, never as a stack trace. | The file could not be saved: the disk is full. Free some space, then try again. | ENOSPC: no space left on device |
+| “Could not” for an attempt that did not work, “cannot” for a state that lasts, never “failed”. | The settings could not be saved. This folder cannot be changed: it is read-only. | Saving the settings failed. Failed to change the folder. |
+| One name per concept: the terms in `docs/terms.md`. | a term’s name | synonyms for it |
+| Units after a space, degrees and percent with no space, × between dimensions. | 10.4 mm, 120 × 120 mm, 360°, 42%, 80 MB | 10.4mm, 120x120 mm, 360 deg, 42 % |
 
-Texts take values through the language's string formatting (template literals, f-strings, `std::format`), never through concatenated strings.
+Texts take values through the language’s string formatting (template literals, f-strings, `std::format`), never through concatenated strings.
+
+## This project’s own rules
 
 <!-- shared-end -->
-
-## This project's own rules
 
 The interface's texts are plain English strings, written in the code where they are used. There is no translation layer. They are:
 
@@ -44,4 +46,4 @@ The interface's texts are plain English strings, written in the code where they 
 | Names of apps, voices, models and other products are written as their makers write them, also where that is not sentence case. | Mad Max, VLC media player, Argos Translate, Microsoft Adam | Mad max, VLC Media Player |
 | Where a system cannot show a character, the code that hands the text over replaces it, never the text itself: the tray icon's title on Linux takes only Latin-1, so `latin1` in `desktop/tray.py` writes `…` there as three dots. | `title[: MAX_TITLE - 1] + "…"`, then `latin1(title)` | `"..."` written in the text |
 
-The terms are in [architecture.md](architecture.md). Examples from this app for the shared rules: an error with what to do in "Close VLC first, then try again: VLC writes back its own settings when it closes."; a command that asks for more in "App settings…", "Integration…" and "Import…"; a progress text in "Downloading…" and "Playing…".
+The terms are in [terms.md](terms.md). Examples from this app for the shared rules: an error with what to do in "Close VLC first, then try again: VLC writes back its own settings when it closes."; a command that asks for more in "App settings…", "Integration…" and "Import…"; a progress text in "Downloading…" and "Playing…".

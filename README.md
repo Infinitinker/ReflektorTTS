@@ -126,14 +126,35 @@ Each app is described by one JSON file, a profile: how to recognize the app, whe
 **My antivirus blocks `reflektortts-inject.exe`.**
 The overlay works by loading into the game, as in-game overlays do, which antivirus programs may distrust. Allow `reflektortts-inject.exe` in the `overlay` folder to use the overlay; games are read without it too.
 
-**Why isn't ReflektorTTS signed?**
-ReflektorTTS is free, and the certificates Windows trusts cost money every year, so Windows warns you the first time you start it (see the next two answers). To make sure a download is the real one, compare its checksum with the list on its [release page](https://github.com/Infinitinker/ReflektorTTS/releases/latest), or check with the [GitHub CLI](https://cli.github.com/) that this repository built it: `gh attestation verify <file> --repo Infinitinker/ReflektorTTS`.
+<!-- shared-start [unsigned]: the text up to shared-end is the same in every project; change it only where all projects change together. -->
 
-**Windows says "Windows protected your PC".**
-Windows SmartScreen doesn't know ReflektorTTS yet. Choose **More info**, then **Run anyway**. It asks only once.
+**Why is ReflektorTTS not signed?**
+ReflektorTTS is free, and the certificates that the system trusts cost money every year, so the system warns you the first time you start it: the answers below say what to do. To make sure a download is the real one, check it as the answer “How do I check a download?” shows.
+
+<!-- shared-end -->
+<!-- shared-start [windows, unsigned]: the text up to shared-end is the same in every project; change it only where all projects change together. -->
+
+**Windows says “Windows protected your PC”.**
+Windows SmartScreen does not know ReflektorTTS yet, so it warns you before the first start. Choose **More info**, then **Run anyway**.
 
 **Windows says Smart App Control blocked ReflektorTTS.**
-Smart App Control is on for some Windows 11 PCs. It runs only apps that are signed or that Microsoft knows, and it has no **Run anyway** button, so ReflektorTTS can't run while it is on. You can turn it off in **Windows Security > App & browser control > Smart App Control settings**. Recent Windows updates let you turn it back on later; without them, turning it on again needs Windows to be reset or reinstalled, so update Windows first.
+Smart App Control, which is enabled on some Windows 11 PCs, runs only apps that are signed or that Microsoft knows to be safe. It has no **Run anyway** button and no exception for a single app, so ReflektorTTS cannot run while it is enabled. You can disable it in the **Windows Security** app: open **App & browser control**, then **Smart App Control settings**. Recent Windows updates let you enable it again later without reinstalling Windows. On an older Windows, or if Windows does not send optional diagnostic data, enabling it again needs Windows to be reset or reinstalled, so update Windows first.
+
+<!-- shared-end -->
+<!-- shared-start [github, release]: the text up to shared-end is the same in every project; change it only where all projects change together. -->
+
+**How do I check a download?**
+The notes of every [release](https://github.com/Infinitinker/ReflektorTTS/releases) list the SHA-256 checksum of each file. To make sure a download is complete and unchanged, show its checksum and compare it with that list. To show a file’s checksum:
+
+<!-- shared-end -->
+<!-- shared-start [windows, release]: the text up to shared-end is the same in every project; change it only where all projects change together. -->
+- on Windows, in PowerShell: `Get-FileHash <file>`
+<!-- shared-end -->
+<!-- shared-start [github, release]: the text up to shared-end is the same in every project; change it only where all projects change together. -->
+
+With the [GitHub CLI](https://cli.github.com/), `gh attestation verify <file> --repo Infinitinker/ReflektorTTS` also shows that the file was built by this repository’s Release workflow.
+
+<!-- shared-end -->
 
 **Can I use it in online games?**
 No. The overlay and reading a game's memory are meant for single-player and offline modes. Anti-cheat software may treat them as cheating, which can get your account banned.
@@ -152,9 +173,15 @@ Run the newer installer. If ReflektorTTS is running, it asks you to quit it firs
 
 ## Contributing
 
-Profiles for more apps, fixes and ideas are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). Found a security problem? Please report it privately, as [SECURITY.md](SECURITY.md) describes.
+Profiles for more apps, fixes and ideas are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+<!-- shared-start: the text up to shared-end is the same in every project; change it only where all projects change together. -->
+
+Found a security problem? Please report it privately, as [SECURITY.md](SECURITY.md) describes.
 
 Further documentation:
+
+<!-- shared-end -->
 
 - [SUPPORTED-APPS.md](SUPPORTED-APPS.md): the apps ReflektorTTS reads, and how far each is tested
 - [docs/profiles.md](docs/profiles.md): profiles and their format
@@ -169,12 +196,16 @@ Further documentation:
 
 ReflektorTTS is free, with no ads and no tracking. If it makes your games better, you can buy me a coffee:
 
+<!-- shared-start: the text up to shared-end is the same in every project; change it only where all projects change together. -->
+
 <p>
   <a href="https://ko-fi.com/infinitinker"><img src="https://img.shields.io/badge/Ko--fi-support-FF5E5B?logo=kofi&logoColor=white" alt="Support on Ko-fi"></a>
   <a href="https://buycoffee.to/infinitinker"><img src="https://img.shields.io/badge/buycoffee.to-support-FFB400" alt="Support on buycoffee.to"></a>
 </p>
 
-Ko-fi takes cards and PayPal; buycoffee.to suits Polish supporters, with BLIK and Polish bank transfers.
+Ko-fi takes cards and PayPal; buycoffee.to suits supporters in Poland, with BLIK and Polish bank transfers.
+
+<!-- shared-end -->
 
 ## License
 

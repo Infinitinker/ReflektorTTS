@@ -1,6 +1,12 @@
+<!-- shared-start [release]: the text up to shared-end is the same in every project; change it only where all projects change together. -->
+
 # Releasing
 
-How a release of ReflektorTTS is built and published. Windows is the only system with a release for now; Linux gets one when its ports land. Setting up from source and the checks are in [development.md](development.md).
+How a release of ReflektorTTS is built and published. Setting up from source and the checks are in [development.md](development.md).
+
+<!-- shared-end -->
+
+Windows is the only system with a release for now; Linux gets one when its ports land.
 
 ## Building a release
 
@@ -50,12 +56,18 @@ Releases are built on GitHub the same way, on a clean Windows runner, by the `Bu
 
 ## Publishing a release
 
-The `Release` workflow (`.github/workflows/release.yml`) checks the version and calls that build:
+<!-- shared-start [github, release]: the text up to shared-end is the same in every project; change it only where all projects change together. -->
 
-1. Raise the version in `pyproject.toml`, ReflektorTTS's only version.
-2. Before tagging, run the workflow by hand on `dev` (Actions > Release > Run workflow): it does everything but the draft, so a change to either workflow shows up before the tag does, and keeps the files on the run's page.
-3. Merge `dev` into `main` with a pull request, then push a tag `v<version>` on `main`, where `<version>` is the version in `pyproject.toml`. The workflow builds the files, records where each was built (a provenance attestation, which `gh attestation verify <file> --repo Infinitinker/ReflektorTTS` checks), and drafts the release's page with the three files and their checksums. A tag that differs from the version, or is not on `main`, fails before anything is built.
-4. Write the release notes on the draft, then publish it.
+The `Release` workflow (`.github/workflows/release.yml`) checks the version and calls the build of each system the release covers:
+
+1. Raise the version.
+2. Before tagging, run the `Release` workflow by hand on `dev`, with **Run workflow** on its page in the **Actions** tab: it does everything but the draft, so a change to the workflows shows up before the tag does, and keeps the files on the run’s page.
+3. Merge `dev` into `main` with a pull request, then tag the merge commit on `main` with `v<version>`, where `<version>` is the new version, and push the tag. The workflow builds the files, records where each was built (a provenance attestation, which `gh attestation verify <file> --repo Infinitinker/ReflektorTTS` checks), and drafts the release’s page with the files and their checksums. A tag that differs from the version, or a release’s tag that is not on `main`, fails before anything is built.
+4. On the draft, write the release notes for users and check the files, then publish it.
+
+<!-- shared-end -->
+
+The version is the one in `pyproject.toml`, ReflektorTTS's only version.
 
 The release is drafted only once the `Advisories` workflow (`.github/workflows/advisories.yml`), which the Release workflow calls, passes. It checks every package in `tools/release-constraints.txt` against the published security advisories with [pip-audit](https://pypi.org/project/pip-audit/), and also runs every Monday, for each push to `main` or `dev` and each pull request that changes the pins, and by hand (Actions > Advisories > Run workflow), so an advisory usually shows up before a release does. When it fails, its log names each package, its version, the advisory and the version that fixes it:
 
