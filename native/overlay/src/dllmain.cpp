@@ -112,7 +112,7 @@ std::atomic_flag g_started;
 // is loaded (reflektortts-inject.exe), rather than DllMain starting the overlay, so that it can pass
 // the port of the core's API as the thread's parameter: 0 for the installed ReflektorTTS's. The DLL
 // stays loaded while the app runs, so loading it again starts nothing more.
-// NOLINTNEXTLINE(misc-use-internal-linkage)
+// NOLINTNEXTLINE(misc-use-internal-linkage): the injector finds the export by its name
 extern "C" __declspec(dllexport) DWORD WINAPI reflektortts_start_overlay(LPVOID port) {
     if (g_started.test_and_set()) {
         return 0;
@@ -122,8 +122,7 @@ extern "C" __declspec(dllexport) DWORD WINAPI reflektortts_start_overlay(LPVOID 
     return run_overlay(given != 0 ? given : kDefaultCorePort);
 }
 
-// The loader finds the entry point by its name, so it keeps external linkage.
-// NOLINTNEXTLINE(misc-use-internal-linkage)
+// NOLINTNEXTLINE(misc-use-internal-linkage): the loader finds the entry point by its name
 BOOL WINAPI DllMain(HINSTANCE module, DWORD reason, LPVOID) {
     if (reason == DLL_PROCESS_ATTACH) {
         DisableThreadLibraryCalls(module);

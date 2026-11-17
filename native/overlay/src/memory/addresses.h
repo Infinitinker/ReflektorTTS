@@ -13,8 +13,7 @@ namespace reflektortts {
 // An address as an integer, to compute with: an offset from a module's start, or the next aligned
 // address.
 inline std::uintptr_t address_of(const void* pointer) {
-    // An integer is the only way to compute with an address that is not in one array.
-    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
+    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): addresses outside one array are computed as integers
     return reinterpret_cast<std::uintptr_t>(pointer);
 }
 
@@ -28,8 +27,7 @@ inline std::uintptr_t displaced(std::uintptr_t address, std::intptr_t offset) {
 // over as an integer (a CPU register, the slot of a 32-bit jump, a thread's parameter).
 template <typename T>
 T* pointer_at(std::uintptr_t address) {
-    // Such an address names memory that only Windows or the app knows the layout of.
-    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast,performance-no-int-to-ptr)
+    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast,performance-no-int-to-ptr): memory others lay out
     return reinterpret_cast<T*>(address);
 }
 
@@ -38,16 +36,14 @@ T* pointer_at(std::uintptr_t address) {
 template <typename T, typename Byte>
 T* object_at(Byte* bytes) {
     static_assert(std::is_same_v<std::remove_const_t<Byte>, BYTE>, "object_at reads bytes");
-    // Windows hands such structures over in byte buffers, each at an offset it gives.
-    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
+    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): Windows gives such structures in byte buffers
     return reinterpret_cast<T*>(bytes);
 }
 
 // The bytes of an object, to step through a buffer Windows fills with structures of varying size.
 template <typename T>
 BYTE* bytes_of(T* object) {
-    // Any object may be read and written as bytes.
-    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
+    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): any object may be read and written as bytes
     return reinterpret_cast<BYTE*>(object);
 }
 

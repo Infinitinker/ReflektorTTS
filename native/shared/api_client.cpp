@@ -45,8 +45,7 @@ struct Client {
     std::deque<HttpRequest> requests;
 };
 
-// It allocates as the program loads, where running out of memory ends the program anyway.
-// NOLINTNEXTLINE(bugprone-throwing-static-initialization)
+// NOLINTNEXTLINE(bugprone-throwing-static-initialization): out of memory as the program loads ends it anyway
 Client& g_client = *new Client();
 
 // Changes the state under its lock, then tells the client's user. Called on the client's threads,

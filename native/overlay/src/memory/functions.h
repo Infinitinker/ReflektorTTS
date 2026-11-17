@@ -8,16 +8,14 @@ namespace reflektortts {
 // Where a function's code starts, as MinHook and vtables take it.
 template <typename Fn>
 void* code_address(Fn function) {
-    // Windows, where the overlay runs, keeps code and data addresses alike.
-    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
+    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): Windows keeps code and data addresses alike
     return reinterpret_cast<void*>(function);
 }
 
 // The function whose code starts at address, such as a vtable entry, as the type it has.
 template <typename Fn>
 Fn function_at(void* address) {
-    // Windows, where the overlay runs, keeps code and data addresses alike.
-    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
+    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): Windows keeps code and data addresses alike
     return reinterpret_cast<Fn>(address);
 }
 
@@ -25,8 +23,7 @@ Fn function_at(void* address) {
 // trampoline into.
 template <typename Fn>
 void** function_slot(Fn* slot) {
-    // A function pointer has the size and layout of a void* on Windows, where the overlay runs.
-    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
+    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): on Windows a function pointer is laid out as a void*
     return reinterpret_cast<void**>(slot);
 }
 
