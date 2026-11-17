@@ -29,7 +29,8 @@ def test_routes_get_their_sources_and_stages_and_broken_sources_are_reported() -
     assert routes[0].source.name == "messages"
     [text_stage] = routes[0].chains[Output.TEXT].stages
     [speech_stage] = routes[0].chains[Output.SPEECH].stages
-    assert isinstance(text_stage, Suffix) and isinstance(speech_stage, Suffix)
+    assert isinstance(text_stage, Suffix)
+    assert isinstance(speech_stage, Suffix)
     assert text_stage is not speech_stage
     assert errors == [ErrorEvent("source.error", "broken", "This build of the app is not supported")]
 

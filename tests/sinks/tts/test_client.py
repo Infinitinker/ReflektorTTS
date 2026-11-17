@@ -1,15 +1,17 @@
 """The core's side of the TTS process: the speaking events it passes on, the process's exit, and its log."""
 
 import multiprocessing
-from multiprocessing.connection import Connection
 from pathlib import Path
-from typing import Any, cast
+from typing import TYPE_CHECKING, Any, cast
 
 import pytest
 
 from reflektortts.sinks.tts import client
 from reflektortts.sinks.tts.client import TtsClient, receive_events
 from reflektortts.tts.process import Speaking
+
+if TYPE_CHECKING:
+    from multiprocessing.connection import Connection
 
 
 class FakeEvents:
@@ -30,7 +32,7 @@ def test_speaking_events_are_passed_on() -> None:
     events = FakeEvents([Speaking(True), "garbage", Speaking(False)])
     reported: list[bool] = []
 
-    receive_events(cast(Connection, events), reported.append)
+    receive_events(cast("Connection", events), reported.append)
 
     assert reported == [True, False]
     assert events.closed
@@ -39,7 +41,7 @@ def test_speaking_events_are_passed_on() -> None:
 def test_a_process_that_exits_mid_line_counts_as_silent() -> None:
     reported: list[bool] = []
 
-    receive_events(cast(Connection, FakeEvents([Speaking(True)])), reported.append)
+    receive_events(cast("Connection", FakeEvents([Speaking(True)])), reported.append)
 
     assert reported == [True, False]
 
@@ -47,7 +49,7 @@ def test_a_process_that_exits_mid_line_counts_as_silent() -> None:
 def test_the_exit_is_reported_after_the_last_event() -> None:
     reported: list[object] = []
 
-    receive_events(cast(Connection, FakeEvents([Speaking(True)])), reported.append, lambda: reported.append("exited"))
+    receive_events(cast("Connection", FakeEvents([Speaking(True)])), reported.append, lambda: reported.append("exited"))
 
     assert reported == [True, False, "exited"]
 

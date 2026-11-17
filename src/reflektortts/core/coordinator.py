@@ -8,7 +8,7 @@ import threading
 from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import replace
 from pathlib import Path
-from typing import Any, Concatenate
+from typing import TYPE_CHECKING, Any, Concatenate
 
 import psutil
 
@@ -48,7 +48,6 @@ from reflektortts.identity import API_PORTS, INSTALLED, api_port
 from reflektortts.integrations import Integration, IntegrationView
 from reflektortts.languages import LanguageError, Languages, check_language, primary_language, sample
 from reflektortts.pipeline.plugins import SourcePlugin, StagePlugin, source_plugins, speech_rules, stage_plugins
-from reflektortts.pipeline.protocols import Sink
 from reflektortts.pipeline.runner import log_error
 from reflektortts.profiles.catalog import (
     CatalogEntry,
@@ -77,6 +76,9 @@ from reflektortts.sinks.tts.preview import VoicePreview
 from reflektortts.sinks.tts.sink import TtsSink
 from reflektortts.tts.engine import VoiceError, VoiceInfo, available_voices, find_voice
 from reflektortts.user_dirs import cache_dir, state_dir
+
+if TYPE_CHECKING:
+    from reflektortts.pipeline.protocols import Sink
 
 logger = logging.getLogger(__name__)
 

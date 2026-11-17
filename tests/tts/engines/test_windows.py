@@ -24,7 +24,7 @@ def wav(samples: list[int], channels: int = 1, rate: int = 16000, width: int = 2
 
 
 def voices(*names: str) -> Any:
-    return cast(Any, [SimpleNamespace(display_name=name) for name in names])
+    return cast("Any", [SimpleNamespace(display_name=name) for name in names])
 
 
 def test_mono_wav_becomes_a_chunk() -> None:

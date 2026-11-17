@@ -21,7 +21,8 @@ def test_every_iso_639_1_language_is_known_with_its_names_and_codes() -> None:
     assert LANGUAGES["de"] == Language("de", "Deutsch", "German", "ger", "deu", "cp1252", True)
     assert LANGUAGES["pl"].name == "Polski"
     assert LANGUAGES["sr"].code_page == "cp1251"
-    assert not LANGUAGES["ja"].separates_words and LANGUAGES["ja"].code_page == "cp932"
+    assert not LANGUAGES["ja"].separates_words
+    assert LANGUAGES["ja"].code_page == "cp932"
 
 
 @pytest.mark.parametrize(("tag", "code"), [("pl-PL", "pl"), ("en_US", "en"), ("no_NO", "nb"), ("fil-PH", "tl")])

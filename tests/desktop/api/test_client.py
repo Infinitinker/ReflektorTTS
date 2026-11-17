@@ -6,7 +6,7 @@ import socket
 import threading
 from collections.abc import Iterator
 from dataclasses import replace
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import pytest
 
@@ -20,9 +20,11 @@ from reflektortts.desktop.api.client import (
     reflektortts_answers,
     request_json,
 )
-from reflektortts.desktop.api.status import CoreStatus
 from reflektortts.events import DownloadEvent, PreviewEvent
 from tests.api.fake_core import GOSIA, FakeCore
+
+if TYPE_CHECKING:
+    from reflektortts.desktop.api.status import CoreStatus
 
 TIMEOUT = 5
 
@@ -65,7 +67,8 @@ def test_requests_return_the_answer_or_the_cores_message(server: ApiServer, core
     request_json("POST", "/downloads", {"id": GOSIA.id}, base_url=url(server))
 
     assert [item.id for item in listing.items] == [GOSIA.id]
-    assert core.refreshed is True and core.started == [GOSIA.id]
+    assert core.refreshed is True
+    assert core.started == [GOSIA.id]
     with pytest.raises(ApiClientError, match='There is no download "piper:x".'):
         request_json("POST", "/downloads", {"id": "piper:x"}, base_url=url(server))
 

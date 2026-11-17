@@ -8,6 +8,7 @@ hash, u32 offset in the .arc, u32 compressed size, u32 size}. A file is stored a
 sizes match, otherwise as raw deflate: one stream, or one per chunk.
 """
 
+import itertools
 import struct
 import zlib
 from dataclasses import dataclass
@@ -71,7 +72,7 @@ class Archive:
         bounds = [*entry.chunks, (entry.size, entry.compressed_size)]
         data = bytearray()
         first = None
-        for (begin, compressed_begin), (next_begin, compressed_end) in zip(bounds, bounds[1:], strict=False):
+        for (begin, compressed_begin), (next_begin, compressed_end) in itertools.pairwise(bounds):
             if next_begin <= start or begin >= end:
                 continue
             if first is None:

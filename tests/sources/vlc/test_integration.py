@@ -234,7 +234,8 @@ def test_a_settings_file_that_cannot_be_read_makes_it_unavailable(tmp_path: Path
     state = vlc.integration.state()
 
     assert state.status is IntegrationStatus.UNAVAILABLE
-    assert state.reason is not None and state.reason.startswith("Cannot read VLC’s settings file")
+    assert state.reason is not None
+    assert state.reason.startswith("Cannot read VLC’s settings file")
 
 
 def test_records_of_a_settings_file_that_is_gone_are_dropped(tmp_path: Path) -> None:

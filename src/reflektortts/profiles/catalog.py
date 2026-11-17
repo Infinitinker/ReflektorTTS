@@ -218,7 +218,8 @@ class ProfileView:
 def _shared_executable(first: CatalogEntry, second: CatalogEntry) -> str | None:
     """The executable both profiles match a build of: the same name, and a build in both (a
     profile listing no builds matches every one)."""
-    assert first.profile is not None and second.profile is not None
+    assert first.profile is not None
+    assert second.profile is not None
     for one in first.profile.match.executables:
         for other in second.profile.match.executables:
             if one.name.lower() != other.name.lower():

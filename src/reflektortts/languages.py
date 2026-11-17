@@ -79,7 +79,7 @@ class Languages:
 
 def primary_language(tag: str) -> str:
     """The language of a tag, as a code here: "pl-PL" is "pl", "no_NO" is "nb"."""
-    code = tag.split("-")[0].split("_")[0].lower()
+    code = tag.split("-", maxsplit=1)[0].split("_", maxsplit=1)[0].lower()
     return ALIASES.get(code, code)
 
 

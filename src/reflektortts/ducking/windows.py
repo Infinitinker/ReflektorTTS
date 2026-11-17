@@ -1,11 +1,13 @@
 """Per-app volume on Windows: a process's audio sessions, the sliders of the volume mixer (WASAPI)."""
 
 import threading
-from collections.abc import Callable
-from typing import Any, cast
+from typing import TYPE_CHECKING, Any, cast
 
 import comtypes
 from pycaw.pycaw import AudioUtilities
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 _thread = threading.local()
 
@@ -15,7 +17,7 @@ def _init_com() -> None:
     if not getattr(_thread, "com_ready", False):
         # Typed through a cast: comtypes 1.5 ships its types but leaves CoInitialize untyped, which
         # strict mypy refuses to call, while older versions have no types to check against.
-        cast(Callable[[], object], comtypes.CoInitialize)()
+        cast("Callable[[], object]", comtypes.CoInitialize)()
         _thread.com_ready = True
 
 

@@ -172,13 +172,17 @@ def notices(root: str, draft: bool) -> str:
     python = Path(sys.base_prefix) / "LICENSE.txt"
     parts = [
         "# Third-party notices",
-        "ReflektorTTS is free software under the GPL-3.0-or-later (LICENSE, with an additional permission in "
-        "COPYRIGHT; LICENSE.txt and COPYRIGHT.txt in a release). It ships with the third-party software listed "
-        "here, whose licenses require these notices to come with every copy. The source code of the Python packages "
-        "under the GPL, LGPL or MPL is in the release's sources zip (see its README.txt); PyInstaller's bootloader "
-        "and run-time hooks ship under the exceptions in their licenses, below.",
-        f"This file is written by `python tools/notices.py` from the packages a release is built with; do not edit "
-        f"it by hand. A release ships it as {SHIPPED_AS}.",
+        (
+            "ReflektorTTS is free software under the GPL-3.0-or-later (LICENSE, with an additional permission in "
+            "COPYRIGHT; LICENSE.txt and COPYRIGHT.txt in a release). It ships with the third-party software listed "
+            "here, whose licenses require these notices to come with every copy. The source code of the Python "
+            "packages under the GPL, LGPL or MPL is in the release's sources zip (see its README.txt); PyInstaller's "
+            "bootloader and run-time hooks ship under the exceptions in their licenses, below."
+        ),
+        (
+            f"This file is written by `python tools/notices.py` from the packages a release is built with; do not edit "
+            f"it by hand. A release ships it as {SHIPPED_AS}."
+        ),
         "## Python",
         _section(
             f"Python {sys.version_info.major}.{sys.version_info.minor}",

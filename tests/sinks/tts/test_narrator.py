@@ -79,7 +79,8 @@ def test_the_voice_is_loaded_only_once_started_and_unloaded_when_closed() -> Non
     narrator.start()
 
     assert [client.voice for client in clients.started] == ["windows:Microsoft Adam"] * 2
-    assert clients.started[0].closed and not clients.started[1].closed
+    assert clients.started[0].closed
+    assert not clients.started[1].closed
 
 
 def test_pause_stops_the_current_line_and_drops_new_ones_until_resumed() -> None:

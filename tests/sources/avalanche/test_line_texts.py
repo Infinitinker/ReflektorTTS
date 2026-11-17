@@ -33,7 +33,8 @@ def test_a_languages_lines_are_read_once(tmp_path: Path, reads: list[str]) -> No
     texts.lines("pl")
     texts.lines("en")
 
-    assert lines is not None and lines[KILL] == "Tak jest, zabić go!"
+    assert lines is not None
+    assert lines[KILL] == "Tak jest, zabić go!"
     assert reads == ["pl", "en"]
 
 
@@ -62,4 +63,5 @@ def test_lines_are_read_in_the_background(tmp_path: Path) -> None:
         lines = texts.lines("pl")
     texts.close()
 
-    assert lines is not None and lines[KILL] == "Tak jest, zabić go!"
+    assert lines is not None
+    assert lines[KILL] == "Tak jest, zabić go!"

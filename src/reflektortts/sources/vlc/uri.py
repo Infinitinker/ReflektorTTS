@@ -8,11 +8,11 @@ LOCAL_HOSTS = ("", "localhost")
 
 
 def uri_to_path(uri: str) -> Path | None:
-    """The path of a file:// URI, or None for another kind (a stream, a disc).
+    r"""The path of a file:// URI, or None for another kind (a stream, a disc).
 
     VLC writes UTF-8, percent-encoded, and drops a query or fragment ("#" in a name is "%23").
     url2pathname decodes it once: a name with a literal "%20" stays as it is. A host other than
-    localhost is a Windows network share, \\\\host\\share\\....
+    localhost is a Windows network share, \\host\share\....
     """
     parts = urlsplit(uri)
     if parts.scheme.lower() != "file":

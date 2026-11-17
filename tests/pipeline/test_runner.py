@@ -14,7 +14,7 @@ from reflektortts.pipeline.runner import Chain, Route, Runner, always_enabled
 class ScriptedSource:
     """Returns the next scripted value on each read; an Exception value is raised."""
 
-    def __init__(self, name: str, script: list[str | None | Exception], poll_interval: float = 1.0) -> None:
+    def __init__(self, name: str, script: list[str | Exception | None], poll_interval: float = 1.0) -> None:
         self.name = name
         self.poll_interval = poll_interval
         self._script = script
@@ -212,7 +212,7 @@ def test_failing_source_is_reported_once_and_others_keep_working() -> None:
 def test_a_source_failing_for_another_reason_is_reported_as_still_failing() -> None:
     errors: list[ErrorEvent] = []
     still: list[ErrorEvent] = []
-    script: list[str | None | Exception] = [
+    script: list[str | Exception | None] = [
         OSError("No subtitles for A."),
         OSError("No subtitles for A."),
         OSError("No subtitles for B."),
@@ -243,7 +243,7 @@ def caused(message: str, cause: str) -> Exception:
 
 def test_what_caused_a_failure_is_only_logged_once_per_message(caplog: pytest.LogCaptureFixture) -> None:
     errors: list[ErrorEvent] = []
-    script: list[str | None | Exception] = [caused("VLC answered with an error.", "HTTP Error 500") for _ in range(3)]
+    script: list[str | Exception | None] = [caused("VLC answered with an error.", "HTTP Error 500") for _ in range(3)]
     runner = Runner([Route(ScriptedSource("vlc", script))], to_text(RecordingSink()), errors.append)
 
     caplog.set_level("INFO")

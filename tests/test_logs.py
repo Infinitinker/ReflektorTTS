@@ -22,4 +22,5 @@ def test_an_error_no_thread_catches_is_logged(
 
     record = next(record for record in caplog.records if record.levelno == logging.ERROR)
     assert record.getMessage() == "Uncaught error in the thread api request"
-    assert record.exc_info is not None and record.exc_info[0] is KeyError
+    assert record.exc_info is not None
+    assert record.exc_info[0] is KeyError

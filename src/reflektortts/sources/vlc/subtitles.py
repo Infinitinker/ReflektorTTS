@@ -30,7 +30,7 @@ SUBFOLDERS = ("subtitles", "subs") if sys.platform == "win32" else ("Subtitles",
 """VLC's default sub-autodetect-path; Windows ignores case in names."""
 SUBTITLE_SUFFIXES = frozenset(
     f".{extension}"
-    for extension in (
+    for extension in (  # noqa: SIM905 - one line, to compare with the list in VLC's source
         "aqt ass cdg dks idx jss mpl2 mpsub pjs psb rt sami sbv scc smi srt ssa stl sub ttml tt usf vtt webvtt"
     ).split()
 )

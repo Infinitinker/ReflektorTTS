@@ -20,7 +20,7 @@ def root(windowing_system: str, font_system: str | None) -> tk.Misc:
         return font_system
 
     fake: Any = SimpleNamespace(tk=SimpleNamespace(call=call))
-    return cast(tk.Misc, fake)
+    return cast("tk.Misc", fake)
 
 
 @pytest.mark.parametrize(

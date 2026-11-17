@@ -43,7 +43,7 @@ def create(voice_name: str) -> PiperEngine:
 
 def voice_info(name: str) -> VoiceInfo:
     """Piper voice names start with the language, e.g. "en_US-ljspeech-medium"."""
-    language = language_tag(name.split("-")[0])
+    language = language_tag(name.split("-", maxsplit=1)[0])
     return VoiceInfo(id=f"piper:{name}", engine="piper", name=name, language=language, engine_title="Piper")
 
 

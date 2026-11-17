@@ -5,12 +5,11 @@ import threading
 from collections.abc import Callable, Mapping
 from dataclasses import replace
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import pytest
 
 from reflektortts.apps.detector import ProcessInfo, RunningApp
-from reflektortts.bus import Event
 from reflektortts.core.coordinator import Core
 from reflektortts.ducking.records import DuckRecords
 from reflektortts.ducking.volume import OpenAppVolume
@@ -36,6 +35,9 @@ from reflektortts.tts.process import NewLine
 from tests.core.fake_plugins import SOURCES, STAGES, app_with
 from tests.fake_integration import FakeIntegration
 from tests.sinks.tts.test_narrator import Clients
+
+if TYPE_CHECKING:
+    from reflektortts.bus import Event
 
 ADAM = VoiceInfo("windows:Microsoft Adam", "windows", "Microsoft Adam", "pl-PL", "Windows")
 PAULINA = VoiceInfo("windows:Microsoft Paulina", "windows", "Microsoft Paulina", "pl-PL", "Windows")
@@ -131,7 +133,8 @@ def test_a_voice_chosen_for_the_app_being_read_is_used_saved_and_remembered_for_
 
     assert (view.profile, view.app_title, view.running, view.voice) == (GTA2.id, "Grand Theft Auto 2", True, PAULINA.id)
     assert core.status().voice == PAULINA.id
-    assert clients.started[-1].voice == PAULINA.id and not clients.started[-1].closed
+    assert clients.started[-1].voice == PAULINA.id
+    assert not clients.started[-1].closed
     assert events == [core.status(), view]
     assert saved_for(tmp_path, GTA2).voice == PAULINA.id
     assert load_shared(tmp_path).voices_by_language == {"pl": PAULINA.id}
@@ -502,7 +505,8 @@ def test_without_a_voice_for_the_output_language_nothing_is_spoken(tmp_path: Pat
     assert view.output_language == "pl"
     assert [client.closed for client in clients.started] == [True]
     change(core, output_language="en")
-    assert len(clients.started) == 2 and not clients.started[1].closed
+    assert len(clients.started) == 2
+    assert not clients.started[1].closed
 
 
 def test_a_voice_installed_while_a_game_is_read_is_used_right_away(tmp_path: Path) -> None:
@@ -511,14 +515,16 @@ def test_a_voice_installed_while_a_game_is_read_is_used_right_away(tmp_path: Pat
     core = make_core(tmp_path, clients, voices=installed)
     core.enter(playing(GTA2))
     change(core, output_language="pl")
-    assert not clients.started[-1].said and clients.started[-1].closed
+    assert not clients.started[-1].said
+    assert clients.started[-1].closed
     events: list[Event] = []
     core.subscribe(events.append)
 
     installed.append(ADAM)
     core._downloaded(DownloadEvent("piper:pl_PL-adam", "installed"))
 
-    assert clients.started[-1].voice == "windows:Microsoft Adam" and not clients.started[-1].closed
+    assert clients.started[-1].voice == "windows:Microsoft Adam"
+    assert not clients.started[-1].closed
     assert events[0] == DownloadEvent("piper:pl_PL-adam", "installed")
     assert isinstance(events[-1], Status)
 

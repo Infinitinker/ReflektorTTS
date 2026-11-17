@@ -15,7 +15,7 @@ def explorer() -> str:
 
 
 def shown_path(path: Path) -> str:
-    """The path as the user would write it: on Windows %LOCALAPPDATA%\\..., elsewhere ~/...; shorter,
+    r"""The path as the user would write it: on Windows %LOCALAPPDATA%\..., elsewhere ~/...; shorter,
     and without the user's name."""
     local = os.environ.get("LOCALAPPDATA")
     if sys.platform == "win32" and local and path.is_relative_to(local):

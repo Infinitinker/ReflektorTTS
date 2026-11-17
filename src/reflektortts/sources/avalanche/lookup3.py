@@ -41,5 +41,4 @@ def hashlittle(data: bytes, seed: int = 0) -> int:
     c = (c ^ b) - _rotate(b, 16) & MASK
     a = (a ^ c) - _rotate(c, 4) & MASK
     b = (b ^ a) - _rotate(a, 14) & MASK
-    c = (c ^ b) - _rotate(b, 24) & MASK
-    return c
+    return (c ^ b) - _rotate(b, 24) & MASK

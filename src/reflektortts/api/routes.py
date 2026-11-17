@@ -5,6 +5,7 @@ import asyncio
 import weakref
 from collections.abc import Callable
 from dataclasses import asdict
+from typing import TYPE_CHECKING
 
 from aiohttp import WSMsgType, web
 
@@ -33,7 +34,6 @@ from reflektortts.api.encoders import (
 from reflektortts.api.errors import json_errors
 from reflektortts.api.guard import refuse_web_pages
 from reflektortts.bus import Event
-from reflektortts.downloads.manager import Listing
 from reflektortts.downloads.source import DownloadError, DownloadStateError, UnknownDownloadError
 from reflektortts.events import Output, ProfileSettingsView
 from reflektortts.integrations import IntegrationError, UnknownIntegrationError
@@ -42,6 +42,9 @@ from reflektortts.profiles.catalog import ProfileChangeError, ProfileExistsError
 from reflektortts.profiles.errors import BrokenProfileError, SourceError, StageError, UnknownProfileError
 from reflektortts.profiles.loader import ProfileError
 from reflektortts.tts.engine import VoiceError
+
+if TYPE_CHECKING:
+    from reflektortts.downloads.manager import Listing
 
 CORE = web.AppKey("core", CoreControl)
 

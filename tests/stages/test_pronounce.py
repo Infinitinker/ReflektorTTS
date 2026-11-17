@@ -46,7 +46,8 @@ def test_a_line_in_another_input_language_gets_none_of_the_glossary() -> None:
 
     processed = PLUGIN.create({}, {"en": GLOSSARY}).process(event)
 
-    assert processed is not None and processed.text == "Hej, Carl."
+    assert processed is not None
+    assert processed.text == "Hej, Carl."
 
 
 def test_a_language_without_pronunciations_is_left_as_is() -> None:
@@ -63,7 +64,8 @@ def test_terms_are_respelled_in_a_language_without_spaces() -> None:
 
     processed = PLUGIN.create({}, {"en": glossary}).process(event)
 
-    assert processed is not None and processed.text == "卡尔在这里。"
+    assert processed is not None
+    assert processed.text == "卡尔在这里。"
 
 
 def test_a_longer_latin_name_is_kept_in_a_language_without_spaces() -> None:
@@ -72,4 +74,5 @@ def test_a_longer_latin_name_is_kept_in_a_language_without_spaces() -> None:
 
     processed = PLUGIN.create({}, {"en": glossary}).process(event)
 
-    assert processed is not None and processed.text == "Carlosが来た。カールも。"
+    assert processed is not None
+    assert processed.text == "Carlosが来た。カールも。"

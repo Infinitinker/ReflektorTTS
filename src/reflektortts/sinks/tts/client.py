@@ -6,6 +6,7 @@ import threading
 from collections.abc import Callable
 from multiprocessing.connection import Connection
 from types import TracebackType
+from typing import Self
 
 from reflektortts.logs import file_log_dir
 from reflektortts.tts.main import run
@@ -95,7 +96,7 @@ class TtsClient:
             self._process.join()
         self._events.join(timeout)
 
-    def __enter__(self) -> "TtsClient":
+    def __enter__(self) -> Self:
         return self
 
     def __exit__(

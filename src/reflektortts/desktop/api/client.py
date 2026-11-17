@@ -1,6 +1,7 @@
 """The desktop app's side of the local API: follows the core's status and sends it commands."""
 
 import asyncio
+import contextlib
 import http.client
 import json
 import logging
@@ -134,10 +135,8 @@ class StatusFeed:
                 stopping.cancel()
                 if not self._stopping.is_set():
                     self._on_status(None)
-                    try:
+                    with contextlib.suppress(TimeoutError):
                         await asyncio.wait_for(self._stopping.wait(), RETRY_SECONDS)
-                    except TimeoutError:
-                        pass
 
     def _handle(self, message: str) -> None:
         """Passes an event on; one the window cannot read is logged and skipped, so it cannot end

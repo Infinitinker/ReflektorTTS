@@ -2,15 +2,17 @@
 
 import ctypes
 import sys
-import tkinter as tk
 from collections.abc import Callable
-from typing import cast
+from typing import TYPE_CHECKING, cast
 from uuid import uuid4
 
 import pytest
 
 from reflektortts.desktop.system.session import announce_running, quit_on_sign_out
 from reflektortts.identity import MODE_VARIABLE
+
+if TYPE_CHECKING:
+    import tkinter as tk
 
 
 def mutex_exists(name: str) -> bool:
@@ -106,6 +108,6 @@ def test_reflektortts_quits_when_the_user_signs_out_of_windows(
     monkeypatch.setattr(sys, "platform", platform)
     root = FakeRoot()
 
-    quit_on_sign_out(cast(tk.Tk, root), nothing)
+    quit_on_sign_out(cast("tk.Tk", root), nothing)
 
     assert root.handlers == ({"WM_SAVE_YOURSELF": nothing} if handled else {})

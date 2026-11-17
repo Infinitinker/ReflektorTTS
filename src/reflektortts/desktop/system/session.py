@@ -39,8 +39,8 @@ class _SecurityAttributes(ctypes.Structure):
 
 
 def announce_running(name: str | None = None) -> bool:
-    """Creates, or opens if another user's ReflektorTTS created it, the mutex in this session and its
-    Global\\ twin, seen from every session, and never closes them: Windows removes them only when
+    r"""Creates, or opens if another user's ReflektorTTS created it, the mutex in this session and its
+    Global\ twin, seen from every session, and never closes them: Windows removes them only when
     every process holding them has ended, so the installer waits until ReflektorTTS's files are free.
     Returns whether this process holds both.
 

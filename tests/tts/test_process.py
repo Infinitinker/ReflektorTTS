@@ -2,14 +2,16 @@
 
 import threading
 from collections.abc import Iterable, Iterator
-from multiprocessing.connection import Connection
-from typing import cast
+from typing import TYPE_CHECKING, cast
 
 import numpy as np
 import pytest
 
 from reflektortts.tts.engine import AudioChunk
 from reflektortts.tts.process import NewLine, Say, Speaker, Stop, serve
+
+if TYPE_CHECKING:
+    from multiprocessing.connection import Connection
 
 TIMEOUT = 2.0
 
@@ -68,7 +70,8 @@ def test_new_line_cuts_off_the_current_one() -> None:
         speaker.say("second")
         assert player.started.acquire(timeout=TIMEOUT)
         player.finish()
-        assert player.done.acquire(timeout=TIMEOUT) and player.done.acquire(timeout=TIMEOUT)
+        assert player.done.acquire(timeout=TIMEOUT)
+        assert player.done.acquire(timeout=TIMEOUT)
     finally:
         speaker.close()
 
@@ -208,7 +211,8 @@ def test_a_cutting_line_drops_the_waiting_ones() -> None:
         speaker.say("urgent", new_line=NewLine.CUT_OFF)
         assert player.started.acquire(timeout=TIMEOUT)
         player.finish()
-        assert player.done.acquire(timeout=TIMEOUT) and player.done.acquire(timeout=TIMEOUT)
+        assert player.done.acquire(timeout=TIMEOUT)
+        assert player.done.acquire(timeout=TIMEOUT)
     finally:
         speaker.close()
 
@@ -234,11 +238,13 @@ def test_speaking_is_reported_once_per_stretch_of_speech() -> None:
         speaker.say("second")
         assert player.started.acquire(timeout=TIMEOUT)
         player.finish()
-        assert recorder.changed.acquire(timeout=TIMEOUT) and recorder.changed.acquire(timeout=TIMEOUT)
+        assert recorder.changed.acquire(timeout=TIMEOUT)
+        assert recorder.changed.acquire(timeout=TIMEOUT)
         speaker.say("third")
         assert player.started.acquire(timeout=TIMEOUT)
         speaker.stop()
-        assert recorder.changed.acquire(timeout=TIMEOUT) and recorder.changed.acquire(timeout=TIMEOUT)
+        assert recorder.changed.acquire(timeout=TIMEOUT)
+        assert recorder.changed.acquire(timeout=TIMEOUT)
     finally:
         speaker.close()
 
@@ -288,6 +294,6 @@ def test_serve_passes_messages_on_and_closes_when_the_core_hangs_up() -> None:
     speaker = RecordingSpeaker()
     connection = FakeConnection([Say("hello", 1.5, NewLine.WAIT), Stop(drop_waiting=False), "garbage"])
 
-    serve(cast(Connection, connection), speaker)
+    serve(cast("Connection", connection), speaker)
 
     assert speaker.calls == [("say", "hello", 1.5, NewLine.WAIT), ("stop", False), ("close",)]

@@ -46,7 +46,8 @@ def test_a_window_is_measured_in_physical_pixels_on_its_display() -> None:
         assert screen.scale >= 1.0
         # The frame: the inside, scaled to physical pixels, and a border, but not the invisible ones.
         assert 400 * screen.scale <= screen.frame.width <= 400 * screen.scale + 4
-        assert screen.work_area.width > 0 and screen.work_area.height > 0
+        assert screen.work_area.width > 0
+        assert screen.work_area.height > 0
     finally:
         root.destroy()
 

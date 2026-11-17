@@ -107,7 +107,8 @@ def test_offline_the_saved_list_is_shown_with_the_cards_read_before(tmp_path: Pa
 
     entries = source(tmp_path, fake).entries(refresh=True)
 
-    assert len(entries) == 2 and all(entry.license is not None for entry in entries)
+    assert len(entries) == 2
+    assert all(entry.license is not None for entry in entries)
 
 
 def test_a_refresh_fetches_the_cards_that_changed(tmp_path: Path) -> None:

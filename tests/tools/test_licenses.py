@@ -131,6 +131,7 @@ def test_the_report_names_what_fails() -> None:
 
     lines = report([refused], [stale])
 
-    assert lines[0].startswith("NOT ALLOWED") and lines[0].endswith("tool 1.0: SSPL-1.0")
+    assert lines[0].startswith("NOT ALLOWED")
+    assert lines[0].endswith("tool 1.0: SSPL-1.0")
     assert "  tool 1.0: SSPL-1.0" in lines
     assert "  removed: MPL-2.0" in lines
