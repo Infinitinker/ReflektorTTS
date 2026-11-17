@@ -47,20 +47,20 @@ def hint_color(status: CoreStatus | None) -> str:
 
 
 def read_app(status: CoreStatus | None, missing: str | None) -> tuple[str, str] | None:
-    """The profile and title of the app being read, whose settings App settings… opens; None while
+    """The profile and title of the app being read, whose settings Profile settings… opens; None while
     no app is read, or where there is no settings window (missing says why)."""
     if missing is not None or status is None or status.app is None or status.profile is None:
         return None
     return status.profile, status.app
 
 
-def app_settings_hint(status: CoreStatus | None, missing: str | None) -> str:
-    """What App settings… does, or why it does nothing now."""
+def profile_settings_hint(status: CoreStatus | None, missing: str | None) -> str:
+    """What Profile settings… does, or why it does nothing now."""
     if missing is not None:
         return missing
     app = read_app(status, missing)
     if app is None:
-        return "Opens the settings of the app being read. To set up another app, select it in the Profiles tab."
+        return "Opens the profile settings of the app being read. To set up another app, select it in the Profiles tab."
     return f"Change the voice, languages and the rest for {app[1]}, in a window of its own."
 
 
@@ -70,8 +70,8 @@ class StatusTab:
         notebook: ttk.Notebook,
         status_bar: StatusBar,
         on_pause_toggle: Callable[[], None],
-        on_read_app_settings: Callable[[str, str], None],
-        app_settings_missing: str | None,
+        on_read_profile_settings: Callable[[str, str], None],
+        profile_settings_missing: str | None,
         on_quit: Callable[[], None],
         on_open_link: Callable[[str], None],
         about: About,
@@ -82,9 +82,9 @@ class StatusTab:
         """has_tray: whether closing the window leaves ReflektorTTS running in the tray, or quits it."""
         self._languages_text = languages_text
         self._voice_title = voice_title
-        self._app_settings_missing = app_settings_missing
+        self._profile_settings_missing = profile_settings_missing
         self._shown: CoreStatus | None = None
-        """The status shown, which the App settings… hint follows."""
+        """The status shown, which the Profile settings… hint follows."""
         self._paused = False
         # Kept here: Tkinter drops an image nothing in Python refers to.
         self._header_icon = icon_photo(HEADER_ICON_SIZE)
@@ -136,14 +136,16 @@ class StatusTab:
         )
         self._pause.grid(row=0, column=0)
         status_bar.hint(self._pause, self._pause_hint)
-        self._app_settings = ttk.Button(
+        self._profile_settings = ttk.Button(
             buttons,
-            text="App settings…",
-            command=lambda: self._open_app_settings(on_read_app_settings),
+            text="Profile settings…",
+            command=lambda: self._open_profile_settings(on_read_profile_settings),
             state="disabled",
         )
-        self._app_settings.grid(row=0, column=1, padx=(6, 0))
-        status_bar.hint(self._app_settings, lambda: app_settings_hint(self._shown, self._app_settings_missing))
+        self._profile_settings.grid(row=0, column=1, padx=(6, 0))
+        status_bar.hint(
+            self._profile_settings, lambda: profile_settings_hint(self._shown, self._profile_settings_missing)
+        )
 
         links = ttk.Frame(self.frame)
         links.grid(row=3, column=0, sticky="ew")
@@ -189,8 +191,8 @@ class StatusTab:
             text=PAUSE_LABELS[1] if self._paused else PAUSE_LABELS[0],
             state="disabled" if status is None else "normal",
         )
-        self._app_settings.configure(
-            state="disabled" if read_app(status, self._app_settings_missing) is None else "normal"
+        self._profile_settings.configure(
+            state="disabled" if read_app(status, self._profile_settings_missing) is None else "normal"
         )
 
     def show_stopped(self, message: str) -> None:
@@ -201,12 +203,12 @@ class StatusTab:
         for label in self._details:
             label.configure(text="")
         self._pause.configure(state="disabled")
-        self._app_settings.configure(state="disabled")
+        self._profile_settings.configure(state="disabled")
 
-    def _open_app_settings(self, on_read_app_settings: Callable[[str, str], None]) -> None:
-        app = read_app(self._shown, self._app_settings_missing)
+    def _open_profile_settings(self, on_read_profile_settings: Callable[[str, str], None]) -> None:
+        app = read_app(self._shown, self._profile_settings_missing)
         if app is not None:
-            on_read_app_settings(*app)
+            on_read_profile_settings(*app)
 
     def _pause_hint(self) -> str:
         return "Read lines aloud again." if self._paused else "Stop reading lines aloud until you resume."

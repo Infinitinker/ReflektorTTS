@@ -26,21 +26,21 @@ A profile rises as it is tested further. If you played on and everything was rea
 
 ## Settings for each app
 
-Every app keeps its own settings: the voice, the languages, the speech rate and the rest. In an app with the overlay, press **Ctrl+Shift+R** to change them in the in-game panel without leaving it, and ReflektorTTS can show each line as a subtitle over the app, for example the translation. Apps without the overlay are read aloud the same way, with no panel and no subtitles of ReflektorTTS's own. For any app, the same settings open with **App settings…**: in the Status tab while the app is read, or in the Profiles tab, whether the app runs or not.
+Every app keeps its own settings: the voice, the languages, the speech rate and the rest. In an app with the overlay, press **Ctrl+Shift+R** to change them in the in-game panel without leaving it, and ReflektorTTS can show each line as a subtitle over the app, for example the translation. Apps without the overlay are read aloud the same way, with no panel and no subtitles of ReflektorTTS's own. For any app, the same settings open with **Profile settings…**: in the Status tab while the app is read, or in the Profiles tab, whether the app runs or not.
 
 ## Grand Theft Auto 2
 
 - **From**: the freeware download, 9.6 (`gta2.exe`). Other builds are not read yet; the Status tab says so when it meets one.
 - **Rating**: 💎 Platinum, tested with English and Polish.
 - **What is read**: subtitles.
-- **Overlay**: none, since the game draws with DirectDraw, which the overlay does not support: no in-game panel, and no subtitles of ReflektorTTS's own. Change its settings with **App settings…**: in the Status tab while the game is read, or in the Profiles tab.
+- **Overlay**: none, since the game draws with DirectDraw, which the overlay does not support: no in-game panel, and no subtitles of ReflektorTTS's own. Change its settings with **Profile settings…**: in the Status tab while the game is read, or in the Profiles tab.
 
 ## Grand Theft Auto III
 
 - **From**: Steam (`gta3.exe`). Other builds are not read yet; the Status tab says so when it meets one.
 - **Rating**: 💎 Platinum, tested with English and Polish.
 - **What is read**: subtitles with mission objectives, the help box and pager messages.
-- **Overlay**: none, since the game draws with Direct3D 8, which the overlay does not support: no in-game panel, and no subtitles of ReflektorTTS's own. Change its settings with **App settings…**: in the Status tab while the game is read, or in the Profiles tab.
+- **Overlay**: none, since the game draws with Direct3D 8, which the overlay does not support: no in-game panel, and no subtitles of ReflektorTTS's own. Change its settings with **Profile settings…**: in the Status tab while the game is read, or in the Profiles tab.
 - **Glossary**: Misty, 8-Ball, Love and SPANK stay untranslated, and the Polish voice says Claude, Luigi, Joey, Leone and Liberty City the English way.
 - **Good to know**: if the game starts only in Windows XP (Service Pack 3) compatibility mode, that mode runs it as administrator, so run ReflektorTTS as administrator too, or it cannot read the game.
 
@@ -49,7 +49,7 @@ Every app keeps its own settings: the voice, the languages, the speech rate and 
 - **From**: Steam (`gta-vc.exe`). Other builds are not read yet; the Status tab says so when it meets one.
 - **Rating**: 💎 Platinum, tested with English and Polish.
 - **What is read**: subtitles with mission objectives, and the help box.
-- **Overlay**: none, since the game draws with Direct3D 8, which the overlay does not support: no in-game panel, and no subtitles of ReflektorTTS's own. Change its settings with **App settings…**: in the Status tab while the game is read, or in the Profiles tab.
+- **Overlay**: none, since the game draws with Direct3D 8, which the overlay does not support: no in-game panel, and no subtitles of ReflektorTTS's own. Change its settings with **Profile settings…**: in the Status tab while the game is read, or in the Profiles tab.
 - **Glossary**: Lance, Vance and Mercedes stay untranslated, the Polish voice says Tommy Vercetti, Sonny, Rosenberg and Vice City the English way, and "the greens" is translated as money.
 - **Good to know**: if the game starts only in Windows XP (Service Pack 3) compatibility mode, that mode runs it as administrator, so run ReflektorTTS as administrator too, or it cannot read the game.
 
@@ -58,7 +58,7 @@ Every app keeps its own settings: the voice, the languages, the speech rate and 
 - **From**: Steam (`gta-sa.exe`). Other builds are not read yet; the Status tab says so when it meets one.
 - **Rating**: 💎 Platinum, tested with English and Polish.
 - **What is read**: subtitles and the help box.
-- **Overlay**: yes: change its settings in the in-game panel (**Ctrl+Shift+R**) or with **App settings…**, and switch on subtitles over the game there.
+- **Overlay**: yes: change its settings in the in-game panel (**Ctrl+Shift+R**) or with **Profile settings…**, and switch on subtitles over the game there.
 - **Glossary**: Sweet, Big Smoke, Big Bear, Truth and Kendl stay untranslated, the Polish voice says Carl, CJ, Ryder, Woozie, Cesar and Grove Street the English way, and slang is translated by its meaning: "hood" as turf, "paper" as money, "whip" as car, and more.
 
 ## Mad Max
@@ -66,14 +66,14 @@ Every app keeps its own settings: the voice, the languages, the speech rate and 
 - **From**: Steam (`MadMax.exe`). Other builds are not read yet; the Status tab says so when it meets one.
 - **Rating**: 💎 Platinum, tested with English and Polish.
 - **What is read**: subtitles, in the game language you choose as the input language (English, French, German, Italian, Japanese, Polish, Brazilian Portuguese, Russian or Spanish), whatever language the game itself runs in: with English speech and Polish subtitles, for example, the English or the Polish line can be read. The game's text is read from its own files when it starts, which takes a few seconds.
-- **Overlay**: yes: change its settings in the in-game panel (**Ctrl+Shift+R**) or with **App settings…**, and switch on subtitles over the game there.
+- **Overlay**: yes: change its settings in the in-game panel (**Ctrl+Shift+R**) or with **Profile settings…**, and switch on subtitles over the game there.
 
 ## VLC media player
 
 - **From**: videolan.org, installed (VLC 3). A portable copy of VLC keeps its settings elsewhere, and VLC 4 has not been tried yet.
 - **Rating**: 💎 Platinum, tested with any language.
 - **What is read**: the subtitles of the video playing, in time with VLC, also when you pause, change the speed or the subtitle delay. They are read from the video's subtitle file next to it, in SubRip (`.srt`), WebVTT (`.vtt`), Advanced SubStation Alpha or SubStation Alpha (`.ass`, `.ssa`) or YouTube SubViewer (`.sbv`) format; subtitles inside the video file are not read.
-- **Overlay**: none: VLC shows the video's own subtitles, and ReflektorTTS reads them aloud, translated if you choose, without an in-game panel or subtitles of its own. Change its settings with **App settings…**: in the Status tab while a video is read, or in the Profiles tab.
+- **Overlay**: none: VLC shows the video's own subtitles, and ReflektorTTS reads them aloud, translated if you choose, without an in-game panel or subtitles of its own. Change its settings with **Profile settings…**: in the Status tab while a video is read, or in the Profiles tab.
 - **Setting it up**: ReflektorTTS follows VLC through VLC's web interface, which is off by default. With VLC closed, select VLC media player in the Profiles tab, choose **Integration…**, then **Enable**: it turns the web interface on for this computer only. **Disable** puts back what it changed. [docs/profiles.md](docs/profiles.md#vlc-source-type-vlc) says how subtitle files are found and more.
 
 ## Your app is not listed?

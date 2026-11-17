@@ -66,8 +66,8 @@ class ProfilesTab:
         parent: ttk.Notebook,
         status_bar: StatusBar,
         on_enable: Callable[[ProfileItem, bool], None],
-        on_app_settings: Callable[[ProfileItem], None],
-        app_settings_missing: str | None,
+        on_profile_settings: Callable[[ProfileItem], None],
+        profile_settings_missing: str | None,
         on_copy: Callable[[ProfileItem], None],
         on_remove: Callable[[ProfileItem], None],
         on_import: Callable[[], None],
@@ -76,14 +76,14 @@ class ProfilesTab:
         on_integration: Callable[[IntegrationItem, bool], None],
         languages_text: Callable[[Sequence[str]], str],
     ) -> None:
-        """app_settings_missing: why the settings window cannot be opened, or None when it can.
+        """profile_settings_missing: why the settings window cannot be opened, or None when it can.
         on_integration is given an integration and whether to enable it."""
         self._languages_text = languages_text
         self.frame = ttk.Frame(parent, padding=(8, 8, 8, 6))
         self._status_bar = status_bar
         self._on_enable = on_enable
-        self._on_app_settings = on_app_settings
-        self._app_settings_missing = app_settings_missing
+        self._on_profile_settings = on_profile_settings
+        self._profile_settings_missing = profile_settings_missing
         self._on_copy = on_copy
         self._on_integration = on_integration
         self._integration_window: IntegrationWindow | None = None
@@ -164,10 +164,10 @@ class ProfilesTab:
             buttons, text="Disable", width=button_width(ENABLE_LABELS), state="disabled", command=self._act
         )
         self._button.grid(row=0, column=0)
-        self._app_settings = ttk.Button(
-            buttons, text="App settings…", state="disabled", command=self._open_app_settings
+        self._profile_settings = ttk.Button(
+            buttons, text="Profile settings…", state="disabled", command=self._open_profile_settings
         )
-        self._app_settings.grid(row=0, column=1, padx=(6, 0))
+        self._profile_settings.grid(row=0, column=1, padx=(6, 0))
         self._integration = ttk.Button(buttons, text="Integration…", state="disabled", command=self._open_integration)
         self._integration.grid(row=0, column=2, padx=(6, 0))
         self._copy = ttk.Button(buttons, text="Copy to edit", state="disabled", command=self._copy_selected)
@@ -181,7 +181,7 @@ class ProfilesTab:
         folder = ttk.Button(buttons, text="Open profiles folder", command=on_open_folder)
         folder.grid(row=0, column=7, padx=(6, 0))
         self._status_bar.hint(self._button, self._button_hint)
-        self._status_bar.hint(self._app_settings, self._app_settings_hint)
+        self._status_bar.hint(self._profile_settings, self._profile_settings_hint)
         self._status_bar.hint(self._integration, self._integration_hint)
         self._status_bar.hint(
             self._copy, lambda: "Copy a bundled profile to your folder and show it there, to edit it in an editor."
@@ -253,7 +253,7 @@ class ProfilesTab:
             self._details.insert("1.0", details_text(item, lambda code: self._languages_text((code,))))
         self._details.configure(state="disabled")
         self._integration.configure(state="normal" if integrations_of(item, self._integrations) else "disabled")
-        self._app_settings.configure(state="normal" if self._can_open_app_settings(item) else "disabled")
+        self._profile_settings.configure(state="normal" if self._can_open_profile_settings(item) else "disabled")
         self._copy.configure(state="normal" if item is not None and item.origin == "bundled" else "disabled")
         self._remove.configure(state="normal" if item is not None and item.origin != "bundled" else "disabled")
         if item is None or item.state == "broken":
@@ -273,12 +273,12 @@ class ProfilesTab:
             return "Use this profile again."
         return "Stop using this profile: its app is not read until it is enabled again."
 
-    def _can_open_app_settings(self, item: ProfileItem | None) -> bool:
-        return self._app_settings_missing is None and item is not None and item.state != "broken"
+    def _can_open_profile_settings(self, item: ProfileItem | None) -> bool:
+        return self._profile_settings_missing is None and item is not None and item.state != "broken"
 
-    def _app_settings_hint(self) -> str:
-        if self._app_settings_missing is not None:
-            return self._app_settings_missing
+    def _profile_settings_hint(self) -> str:
+        if self._profile_settings_missing is not None:
+            return self._profile_settings_missing
         item = self._selected()
         if item is not None and item.state == "broken":
             return "A broken profile has no settings: fix its file, or remove it."
@@ -329,10 +329,10 @@ class ProfilesTab:
             return "Delete your own file: the bundled profile is used again."
         return "Delete your own profile file."
 
-    def _open_app_settings(self) -> None:
+    def _open_profile_settings(self) -> None:
         item = self._selected()
-        if self._can_open_app_settings(item) and item is not None:
-            self._on_app_settings(item)
+        if self._can_open_profile_settings(item) and item is not None:
+            self._on_profile_settings(item)
 
     def _copy_selected(self) -> None:
         item = self._selected()

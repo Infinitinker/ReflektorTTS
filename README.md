@@ -42,7 +42,7 @@ ReflektorTTS reads games such as Grand Theft Auto III, Vice City, San Andreas an
 1. **Download** `ReflektorTTS-<version>-windows-x64-setup.exe` from the [latest release](https://github.com/Infinitinker/ReflektorTTS/releases/latest) and run it. It installs ReflektorTTS for you alone, without asking for administrator rights, or, if you choose, for all users of the computer.
 2. **Start ReflektorTTS** from the installer's last page or the Start menu. Its icon appears next to the clock; click it to open the window.
 3. **Start a supported app.** ReflektorTTS notices it and reads its text aloud, with a voice Windows already has.
-4. **Choose the voice**, the languages, the speech rate and more: press **Ctrl+Shift+R** in a game with the overlay ([SUPPORTED-APPS.md](SUPPORTED-APPS.md) says which), or, for any app, choose **App settings…** in the window's Status tab while the app is read.
+4. **Choose the voice**, the languages, the speech rate and more: press **Ctrl+Shift+R** in a game with the overlay ([SUPPORTED-APPS.md](SUPPORTED-APPS.md) says which), or, for any app, choose **Profile settings…** in the window's Status tab while the app is read.
 
 For better voices, or to translate, download them in the window's **Voices** and **Translations** tabs.
 
@@ -71,8 +71,8 @@ Rather not install anything? Download `ReflektorTTS-<version>-windows-x64.zip` i
 
 ReflektorTTS runs next to the clock: its icon there opens the window, pauses reading, switches **Start with Windows** on or off, or quits. Closing the window leaves ReflektorTTS running.
 
-- **Status** shows what ReflektorTTS is doing: the app it reads, or that it waits for one, and a build of an app its profile does not support yet, with the voice, the languages and what happens to the app's sound: the app's own settings, or with no app running, the ones a new app starts with. When ReflektorTTS cannot read the app, it says why and what to do, until it can again. It also pauses reading, opens the settings of the app being read with **App settings…**, quits ReflektorTTS, and links to the project page, bug reports and the support pages.
-- **Profiles** lists the profiles, bundled and your own, with the medal for how far each is tested and the languages it was tested with, says which are used and why others are not, enables or disables them, and copies, removes or imports profile files. **App settings…** opens the selected app's settings in a window of their own beside the ReflektorTTS window, the same as in the game, whether or not the app is running: set up an app before you start it, or one without the overlay. Clicking it again brings that window to the front. An app that can be read only once its own settings are changed, such as VLC media player, shows as **Not set up** until its integration is enabled: **Integration…** opens a window that says what the integration changes and whether it is enabled; **Enable** there makes the change, and **Disable** puts back what it changed.
+- **Status** shows what ReflektorTTS is doing: the app it reads, or that it waits for one, and a build of an app its profile does not support yet, with the voice, the languages and what happens to the app's sound: the profile settings of the app being read, or with no app running, the ones a new app starts with. When ReflektorTTS cannot read the app, it says why and what to do, until it can again. It also pauses reading, opens the profile settings of the app being read with **Profile settings…**, quits ReflektorTTS, and links to the project page, bug reports and the support pages.
+- **Profiles** lists the profiles, bundled and your own, with the medal for how far each is tested and the languages it was tested with, says which are used and why others are not, enables or disables them, and copies, removes or imports profile files. **Profile settings…** opens the selected app's profile settings in a window of their own beside the ReflektorTTS window, the same as in the game, whether or not the app is running: set up an app before you start it, or one without the overlay. Clicking it again brings that window to the front. An app that can be read only once its own settings are changed, such as VLC media player, shows as **Not set up** until its integration is enabled: **Integration…** opens a window that says what the integration changes and whether it is enabled; **Enable** there makes the change, and **Disable** puts back what it changed.
 - **Voices** and **Translations** download voices and translation models; see [Voices](#voices) and [Translation](#translation).
 - **Settings** has the **Start with Windows** switch: ReflektorTTS then starts, hidden next to the clock, when you sign in. A first install for you alone turns it on unless you untick it; Task Manager's Startup apps can turn it off too. It also opens the settings, logs and profiles folders.
 
@@ -88,7 +88,7 @@ In an app with the overlay, press **Ctrl+Shift+R** to open the ReflektorTTS pane
 
 It also shows the last line read. Everything chosen there is saved for each app, in `%LOCALAPPDATA%\ReflektorTTS\settings\profiles\`, one file per app; deleting an app's file resets it.
 
-The same settings, without pause and the last line read, open in a window of their own from **App settings…**: in the Status tab for the app being read, in the Profiles tab for any app, running or not.
+The same settings, without pause and the last line read, open in a window of their own from **Profile settings…**: in the Status tab for the app being read, in the Profiles tab for any app, running or not.
 
 ## Voices
 

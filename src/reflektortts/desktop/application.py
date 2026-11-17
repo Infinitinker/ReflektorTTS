@@ -112,9 +112,9 @@ class Application:
             voice_title=lambda voice: self._voice_titles.get(voice, voice),
             on_profiles_opened=self._profiles_opened,
             on_enable_profile=self._enable_profile,
-            on_app_settings=lambda item: self._open_app_settings(item.id, name_text(item)),
-            on_read_app_settings=self._open_app_settings,
-            app_settings_missing=self._panels.missing,
+            on_profile_settings=lambda item: self._open_profile_settings(item.id, name_text(item)),
+            on_read_profile_settings=self._open_profile_settings,
+            profile_settings_missing=self._panels.missing,
             on_copy_profile=self._copy_profile,
             on_remove_profile=self._remove_profile,
             on_import_profile=self._import_profile,
@@ -275,7 +275,7 @@ class Application:
         body = {"id": item.id, "enabled": enabled}
         self._profile_request("PATCH", "/profiles", body, f"{name_text(item)} could not be {action}")
 
-    def _open_app_settings(self, profile: str, title: str) -> None:
+    def _open_profile_settings(self, profile: str, title: str) -> None:
         """Opens the profile's settings window beside this one, or brings it to the front; it talks to
         the core itself. title names the app in an error."""
         try:

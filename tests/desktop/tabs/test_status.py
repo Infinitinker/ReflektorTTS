@@ -3,7 +3,7 @@
 import pytest
 
 from reflektortts.desktop.api.status import CoreStatus
-from reflektortts.desktop.tabs.status import app_settings_hint, hint_color, read_app, status_color
+from reflektortts.desktop.tabs.status import hint_color, profile_settings_hint, read_app, status_color
 from reflektortts.desktop.widgets.theme import BUSY, DIM, GOOD
 
 
@@ -47,13 +47,16 @@ READ = CoreStatus(app="GTA2", paused=False, profile="gta2")
         (None, None, None),
     ],
 )
-def test_app_settings_opens_the_app_being_read(
+def test_profile_settings_opens_the_app_being_read(
     status: CoreStatus | None, missing: str | None, app: tuple[str, str] | None
 ) -> None:
     assert read_app(status, missing) == app
 
 
-def test_the_app_settings_hint_names_the_app_or_says_why_it_does_nothing() -> None:
-    assert app_settings_hint(READ, None) == "Change the voice, languages and the rest for GTA2, in a window of its own."
-    assert app_settings_hint(READ, "No settings window.") == "No settings window."
-    assert app_settings_hint(CoreStatus(app=None, paused=False), None).endswith("select it in the Profiles tab.")
+def test_the_profile_settings_hint_names_the_app_or_says_why_it_does_nothing() -> None:
+    assert (
+        profile_settings_hint(READ, None)
+        == "Change the voice, languages and the rest for GTA2, in a window of its own."
+    )
+    assert profile_settings_hint(READ, "No settings window.") == "No settings window."
+    assert profile_settings_hint(CoreStatus(app=None, paused=False), None).endswith("select it in the Profiles tab.")

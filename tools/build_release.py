@@ -111,7 +111,7 @@ Starting
 
   Start an app ReflektorTTS has a profile for (the window’s Profiles tab lists them): its
   text is read aloud. In apps with the overlay, Ctrl+Shift+R opens the ReflektorTTS panel.
-  The Profiles tab’s App settings… button opens the same settings in a window, for any
+  The Profiles tab’s Profile settings… button opens the same settings in a window, for any
   app, also while it isn’t running.
 
 Voices and translation
