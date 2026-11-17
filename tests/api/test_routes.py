@@ -106,7 +106,7 @@ def test_downloads_are_listed_with_their_state_and_errors() -> None:
             "entries": [
                 {
                     "id": "piper:pl_PL-gosia-medium",
-                    "source_title": "Piper",
+                    "download_source_title": "Piper",
                     "kind": "voice",
                     "name": "pl_PL-gosia-medium",
                     "languages": ["pl"],

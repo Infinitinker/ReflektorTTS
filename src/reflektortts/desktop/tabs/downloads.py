@@ -18,7 +18,7 @@ LICENSE_LINES = 6
 NO_LICENSE = "The license is not published with this list. Open its page to read about it."
 COLUMNS = (
     ("name", "Name"),
-    ("source", "Source"),
+    ("comes_from", "From"),
     ("languages", "Languages"),
     ("size", "Size"),
     ("state", "State"),
@@ -161,7 +161,7 @@ class DownloadsTab:
 
     def _row(self, item: DownloadItem) -> tuple[str, str, str, str, str]:
         state = state_text(item.state, item.done, item.total)
-        return item.name, item.source, self._languages(item), size_text(item.size), state
+        return item.name, item.comes_from, self._languages(item), size_text(item.size), state
 
     def _languages(self, item: DownloadItem) -> str:
         """Its languages, each named in full: a model's from and to as "English, Polish (Polski)",

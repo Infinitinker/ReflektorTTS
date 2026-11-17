@@ -182,7 +182,7 @@ def listed_json(listed: Listed) -> dict[str, Any]:
     entry = listed.entry
     return {
         "id": entry.id,
-        "source_title": entry.source_title,
+        "download_source_title": entry.download_source_title,
         "kind": entry.kind,
         "name": entry.name,
         "languages": list(entry.languages),

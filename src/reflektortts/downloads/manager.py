@@ -1,4 +1,4 @@
-"""Downloads: every source's entries with their state, and the downloads the user started.
+"""Downloads: every download source's entries with their state, and the downloads the user started.
 
 Several downloads can run at once, each on a thread of its own. Their progress is reported as
 DownloadEvents, at most a few times a second each.
@@ -46,7 +46,7 @@ class Listed:
 class Listing:
     entries: tuple[Listed, ...]
     errors: tuple[str, ...]
-    """Why some source's list could not be shown, for the user."""
+    """Why some download source's list could not be shown, for the user."""
 
 
 class Downloads:
@@ -62,7 +62,7 @@ class Downloads:
         """Bytes done and total of each running download, by entry ID."""
 
     def listing(self, refresh: bool) -> Listing:
-        """Every source's entries; refresh fetches their lists from the internet. A source that
+        """Every download source's entries; refresh fetches their lists from the internet. One that
         fails is reported in errors, and the others are listed."""
         entries: list[Entry] = []
         errors: list[str] = []

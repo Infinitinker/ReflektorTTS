@@ -17,7 +17,7 @@ from typing import Any
 
 from reflektortts.downloads import http
 from reflektortts.downloads.cache import cached, save
-from reflektortts.downloads.source import DownloadError, DownloadPlugin, Entry, Kind, Progress
+from reflektortts.downloads.source import DownloadError, DownloadSourcePlugin, Entry, Kind, Progress
 from reflektortts.languages import LANGUAGES, primary_language
 from reflektortts.staging import remove_leftovers, staging_folder
 from reflektortts.tts.engines.piper import SPOKEN_PHONEME_TYPES
@@ -140,7 +140,7 @@ class PiperVoices:
         model = next(iter(files))
         return Entry(
             id=f"{NAME}:{key}",
-            source_title=TITLE,
+            download_source_title=TITLE,
             kind=Kind.VOICE,
             name=key,
             languages=(_language(info),),
@@ -197,4 +197,4 @@ def _voice_files(info: dict[str, Any]) -> dict[str, dict[str, Any]]:
     return {model: files[model], config: files[config]}
 
 
-PLUGIN = DownloadPlugin(name=NAME, create=PiperVoices)
+PLUGIN = DownloadSourcePlugin(name=NAME, create=PiperVoices)

@@ -283,14 +283,14 @@ Voices and translation models the user can download, from download source plugin
 
 ### `GET /v1/downloads`
 
-Lists every source's entries, from the lists saved earlier; see `POST /v1/downloads/refresh` for fetching them again.
+Lists every download source's entries, from the lists saved earlier; see `POST /v1/downloads/refresh` for fetching them again.
 
 ```json
 {
   "entries": [
     {
       "id": "piper:pl_PL-gosia-medium",
-      "source_title": "Piper",
+      "download_source_title": "Piper",
       "kind": "voice",
       "name": "pl_PL-gosia-medium",
       "languages": ["pl"],
@@ -306,16 +306,16 @@ Lists every source's entries, from the lists saved earlier; see `POST /v1/downlo
 }
 ```
 
-- `source_title`: the source's name as shown to users, e.g. `Argos Translate`.
+- `download_source_title`: the download source's name as shown to users, e.g. `Argos Translate`.
 - `kind`: `voice` or `translation`; `languages`: a voice's language, or a translation's from and to.
-- `size` in bytes, or `null` if the source does not say.
-- `license`: as the source publishes it (for Piper voices, the voice's model card), or `null` if the source does not; `page` is where to read more.
+- `size` in bytes, or `null` if the download source does not say.
+- `license`: as the download source publishes it (for Piper voices, the voice's model card), or `null` if it does not; `page` is where to read more.
 - `state`: `available`, `downloading` (with `done` and `total` bytes) or `installed`.
-- `errors`: why a source's list could not be shown, e.g. without an internet connection and no list saved earlier; the other sources are still listed.
+- `errors`: why a download source's list could not be shown, e.g. without an internet connection and no list saved earlier; the other download sources are still listed.
 
 ### `POST /v1/downloads/refresh`
 
-Fetches every source's list from the internet, saves it, and returns the entries as `GET /v1/downloads` does; a client does this when its downloads view opens. It can take a while. Offline, the lists saved earlier are used. It is a POST because it reaches the internet: a web page can send GETs, but not this (see [Requests from web pages](#requests-from-web-pages)).
+Fetches every download source's list from the internet, saves it, and returns the entries as `GET /v1/downloads` does; a client does this when its downloads view opens. It can take a while. Offline, the lists saved earlier are used. It is a POST because it reaches the internet: a web page can send GETs, but not this (see [Requests from web pages](#requests-from-web-pages)).
 
 ### `POST /v1/downloads`
 

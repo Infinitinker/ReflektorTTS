@@ -62,7 +62,7 @@ memory = "reflektortts.sources.memory.plugin:PLUGIN"
 avalanche = "reflektortts.sources.avalanche.plugin:PLUGIN"
 vlc = "reflektortts.sources.vlc.plugin:PLUGIN"
 
-[project.entry-points."reflektortts.downloads"]
+[project.entry-points."reflektortts.download_sources"]
 piper = "reflektortts.downloads.piper:PLUGIN"
 argos = "reflektortts.downloads.argos:PLUGIN"
 

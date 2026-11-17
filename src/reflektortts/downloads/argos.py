@@ -12,7 +12,7 @@ from typing import Any
 
 from reflektortts.downloads import http
 from reflektortts.downloads.cache import cached, save
-from reflektortts.downloads.source import DownloadError, DownloadPlugin, Entry, Kind, Progress
+from reflektortts.downloads.source import DownloadError, DownloadSourcePlugin, Entry, Kind, Progress
 from reflektortts.languages import ALIASES, LANGUAGES, primary_language
 from reflektortts.stages.translate.model import (
     ModelInstallError,
@@ -52,7 +52,7 @@ class ArgosModels:
         return [
             Entry(
                 id=f"{NAME}:{pair[0]}-{pair[1]}",
-                source_title=TITLE,
+                download_source_title=TITLE,
                 kind=Kind.TRANSLATION,
                 name=f"{LANGUAGES[pair[0]].english_name} → {LANGUAGES[pair[1]].english_name}",
                 languages=pair,
@@ -116,4 +116,4 @@ def _pair(entry: Entry) -> Pair:
     return entry.languages[0], entry.languages[1]
 
 
-PLUGIN = DownloadPlugin(name=NAME, create=ArgosModels)
+PLUGIN = DownloadSourcePlugin(name=NAME, create=ArgosModels)

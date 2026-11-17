@@ -30,7 +30,7 @@ from reflektortts.core.profile_states import profile_views, used_profiles
 from reflektortts.core.source_errors import SourceErrors, exits_within
 from reflektortts.core.watching import Watcher
 from reflektortts.downloads.manager import Downloads, Listing
-from reflektortts.downloads.source import DownloadSource, download_plugins
+from reflektortts.downloads.source import DownloadSource, download_source_plugins
 from reflektortts.ducking.ducker import Ducker
 from reflektortts.ducking.records import DuckRecords, records_path
 from reflektortts.ducking.volume import DuckingUnavailableError, OpenAppVolume, system_app_volume
@@ -90,7 +90,7 @@ INTEGRATIONS_FOLDER = "integrations"
 def load_download_sources() -> dict[str, DownloadSource]:
     """Every download source plugin, each with a cache folder of its own; a failing one is logged."""
     sources = {}
-    for name, plugin in download_plugins().items():
+    for name, plugin in download_source_plugins().items():
         try:
             sources[name] = plugin.create(cache_dir() / "downloads" / name)
         except Exception:

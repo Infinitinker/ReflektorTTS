@@ -7,7 +7,7 @@ ReflektorTTS reads text through **sources**, processes it with **stages**, and s
 | Source | `reflektortts.sources` | `Source` in `pipeline/protocols.py` | `memory`, `avalanche`, `vlc` (`sources/`) |
 | Stage | `reflektortts.stages` | `Stage` in `pipeline/protocols.py` | `tracker`, `replace`, `translate`, `pronounce`, `normalize` (`stages/`) |
 | TTS engine | `reflektortts.tts_engines` | `TtsEngine` in `tts/engine.py` | `piper`, `windows` (`tts/engines/`) |
-| Download source | `reflektortts.downloads` | `DownloadSource` in `downloads/source.py` | `piper`, `argos` (`downloads/`) |
+| Download source | `reflektortts.download_sources` | `DownloadSource` in `downloads/source.py` | `piper`, `argos` (`downloads/`) |
 
 Sinks (where finished lines go) follow the `Sink` contract but have no plugin group yet: the core uses its built-in `tts`, `subtitles` and `events` sinks, which the user sets up in the settings panel rather than per app. A group will be added with the first sink a profile needs to choose.
 
@@ -20,7 +20,7 @@ A plugin package declares an entry point whose value is a plugin object, for exa
 ocr = "my_package.ocr_plugin:PLUGIN"
 ```
 
-The entry point's object must be a `SourcePlugin`, `StagePlugin`, `TtsEnginePlugin` or `DownloadPlugin`. A plugin that cannot be imported, or is something else, is logged and skipped, so it never stops ReflektorTTS or the other plugins; so is a source or stage plugin whose settings schema is not a valid JSON Schema, and of two plugins of one kind with the same type (or download sources with the same name), the second. Likewise, a source or stage that fails while an app is read is reported (`source.error`, `stage.error`) and skipped, and a stage whose `inactive_reason` fails counts as inactive.
+The entry point's object must be a `SourcePlugin`, `StagePlugin`, `TtsEnginePlugin` or `DownloadSourcePlugin`. A plugin that cannot be imported, or is something else, is logged and skipped, so it never stops ReflektorTTS or the other plugins; so is a source or stage plugin whose settings schema is not a valid JSON Schema, and of two plugins of one kind with the same type (or download sources with the same name), the second. Likewise, a source or stage that fails while an app is read is reported (`source.error`, `stage.error`) and skipped, and a stage whose `inactive_reason` fails counts as inactive.
 
 ## Settings and profiles
 
@@ -170,13 +170,13 @@ class DownloadSource(Protocol):
 ```
 
 ```python
-DownloadPlugin(name="piper", create=PiperVoices)  # create gets a cache folder of the source's own
+DownloadSourcePlugin(name="piper", create=PiperVoices)  # create gets a cache folder of the download source's own
 ```
 
-- Every source behaves the same, so the desktop app shows them all alike. An `Entry` has an ID starting with the source's name (`piper:pl_PL-gosia-medium`; for a voice, the ID its TTS engine gives the voice once installed, so it can be previewed and voices installed by other means are told apart), the source's name as shown to users (`source_title`, e.g. `Argos Translate`), a kind (`voice` or `translation`), its languages, size (or `None`), license as the source publishes it (or `None` if it does not), a page to read more, and whether it is installed.
+- Every download source behaves the same, so the desktop app shows them all alike. An `Entry` has an ID starting with the download source's name (`piper:pl_PL-gosia-medium`; for a voice, the ID its TTS engine gives the voice once installed, so it can be previewed and voices installed by other means are told apart), the download source's name as shown to users (`download_source_title`, e.g. `Argos Translate`), a kind (`voice` or `translation`), its languages, size (or `None`), license as the download source publishes it (or `None` if it does not), a page to read more, and whether it is installed.
 - `entries` lists only languages in `reflektortts.languages.LANGUAGES` (every ISO 639-1 language), by the codes there: `primary_language` turns a catalog's tags into them (`no_NO` is `nb`). Leave out what ReflektorTTS cannot run, such as voices that need parts it does not ship. With `refresh`, fetch the list from the internet and save it in the cache folder; without a connection, use the saved list; raise `DownloadError` with a message for the user only if there is neither.
-- `download` checks the download (against the source's checksums, if it gives any), installs it where its engine or stage finds it, and reports progress as it goes; it runs on a thread of its own. Use a staging folder (`reflektortts.staging`, in the folder you install into, so one cut off by quitting is removed at the next start), so a failed download never leaves a broken install, and treat names from the list or an archive as untrusted: check that every file lands inside its folder (a name like `../x` or, on Windows, `D:x` leads out) and cap what an archive may unpack to.
-- Fetch with `downloads/http.py` and keep lists with `downloads/cache.py`, so every source talks to the internet the same way.
+- `download` checks the download (against the download source's checksums, if it gives any), installs it where its engine or stage finds it, and reports progress as it goes; it runs on a thread of its own. Use a staging folder (`reflektortts.staging`, in the folder you install into, so one cut off by quitting is removed at the next start), so a failed download never leaves a broken install, and treat names from the list or an archive as untrusted: check that every file lands inside its folder (a name like `../x` or, on Windows, `D:x` leads out) and cap what an archive may unpack to.
+- Fetch with `downloads/http.py` and keep lists with `downloads/cache.py`, so every download source talks to the internet the same way.
 
 ## Testing
 
