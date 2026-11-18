@@ -10,7 +10,7 @@ import wx
 import wx.html2
 
 from reflektortts.browser.address import address_for
-from reflektortts.browser.icons import icon
+from reflektortts.browser.icons import app_icons, icon
 
 HOME = "https://www.youtube.com/"
 
@@ -18,9 +18,10 @@ logger = logging.getLogger(__name__)
 
 
 class Window(wx.Frame):
-    def __init__(self, app_title: str) -> None:
-        super().__init__(None, title=app_title, size=wx.Size(1280, 800))
-        self._app_title = app_title
+    def __init__(self, app_name: str) -> None:
+        self._name = f"{app_name} browser"
+        super().__init__(None, title=self._name, size=wx.Size(1280, 800))
+        self.SetIcons(app_icons())
         # The toolbar has the page's background, with a line below it, as browsers' toolbars do.
         self._toolbar = wx.Panel(self)
         self._toolbar.SetBackgroundColour(wx.SystemSettings.GetColour(wx.SYS_COLOUR_WINDOW))
@@ -122,7 +123,7 @@ class Window(wx.Frame):
         self._forward.Enable(self._view.CanGoForward())
 
     def _on_title(self, event: wx.html2.WebViewEvent) -> None:
-        self.SetTitle(f"{event.GetString()} – {self._app_title}")
+        self.SetTitle(f"{event.GetString()} – {self._name}")
         self._follow_page()
 
     def _on_new_window(self, event: wx.html2.WebViewEvent) -> None:

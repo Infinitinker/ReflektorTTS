@@ -1,10 +1,16 @@
-"""The toolbar's icons: line drawings in SVG, drawn for ReflektorTTS, in a color of the system's, so
-they are sharp at any display scaling and fit light and dark themes."""
+"""The browser's icons: ReflektorTTS's icon for its window, and line drawings in SVG for its toolbar,
+drawn for ReflektorTTS in a color of the system's, so they are sharp at any display scaling and fit
+light and dark themes."""
+
+from importlib import resources
 
 import wx
 
+APP_ICON = "icon.ico"
+"""ReflektorTTS's icon, in the package's folder."""
+
 SIZE = wx.Size(20, 20)
-"""An icon's size at 100% scaling; wx scales the drawing to the display."""
+"""A toolbar icon's size at 100% scaling; wx scales the drawing to the display."""
 
 DRAWINGS = {
     "back": "M20 12H4M10 6l-6 6 6 6",
@@ -17,6 +23,12 @@ SVG = (
     '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" '
     'stroke="{color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{path}"/></svg>'
 )
+
+
+def app_icons() -> wx.IconBundle:
+    """ReflektorTTS's icon in each size its file holds, for the window's title bar and the taskbar."""
+    with resources.as_file(resources.files("reflektortts").joinpath(APP_ICON)) as path:
+        return wx.IconBundle(str(path), wx.BITMAP_TYPE_ICO)
 
 
 def icon(name: str, color: wx.Colour) -> wx.BitmapBundle:
