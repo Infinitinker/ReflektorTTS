@@ -1,7 +1,10 @@
 """The browser's window: a toolbar with Back, Forward, Reload and the address bar, above the
-page. Esc stops a page loading; there is no Stop button, since the view cannot say when a page has
-loaded: wxPython's WebView2 backend reports the navigations of the page's frames (its ads, say) as
-the page's, and never says they ended."""
+page. The toolbar follows the page by asking it for its address a few times a second, since pages
+such as YouTube's change their address without loading and the view tells nothing of it.
+
+Esc stops a page loading; there is no Stop button, since the view cannot say when a page has loaded:
+wxPython's WebView2 backend reports the navigations of the page's frames (its ads, say) as the
+page's, and never says they ended."""
 
 import logging
 from collections.abc import Callable
@@ -10,9 +13,13 @@ import wx
 import wx.html2
 
 from reflektortts.browser.address import address_for
+from reflektortts.browser.address_bar import AddressBar
 from reflektortts.browser.icons import app_icons, icon
 
 HOME = "https://www.youtube.com/"
+
+FOLLOW_MS = 250
+"""How often the toolbar asks the page for its address."""
 
 logger = logging.getLogger(__name__)
 
@@ -28,8 +35,7 @@ class Window(wx.Frame):
         self._back = self._button("back", "Back (Alt+Left)", self._go_back)
         self._forward = self._button("forward", "Forward (Alt+Right)", self._go_forward)
         self._reload = self._button("reload", "Reload (F5)", self._do_reload)
-        self._address = wx.TextCtrl(self._toolbar, style=wx.TE_PROCESS_ENTER)
-        self._address.Bind(wx.EVT_TEXT_ENTER, self._open_typed)
+        self._address = AddressBar(self._toolbar, self._open_typed)
         row = wx.BoxSizer(wx.HORIZONTAL)
         for button in (self._back, self._forward, self._reload):
             row.Add(button, flag=wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, border=self.FromDIP(6))
@@ -48,13 +54,14 @@ class Window(wx.Frame):
         column.Add(self._view, proportion=1, flag=wx.EXPAND)
         self.SetSizer(column)
 
-        for event in (wx.html2.EVT_WEBVIEW_NAVIGATED, wx.html2.EVT_WEBVIEW_LOADED):
-            self._view.Bind(event, lambda _event: self._follow_page())
         self._view.Bind(wx.html2.EVT_WEBVIEW_TITLE_CHANGED, self._on_title)
         self._view.Bind(wx.html2.EVT_WEBVIEW_NEWWINDOW, self._on_new_window)
         self._view.Bind(wx.html2.EVT_WEBVIEW_FULLSCREEN_CHANGED, self._on_full_screen)
         self._view.Bind(wx.html2.EVT_WEBVIEW_ERROR, self._on_error)
         self._bind_keys()
+        self._following = wx.Timer(self)
+        self.Bind(wx.EVT_TIMER, lambda _event: self._follow_page(), self._following)
+        self._following.Start(FOLLOW_MS)
         self._follow_page()
 
     def _button(self, name: str, tooltip: str, action: Callable[[wx.Event], None]) -> wx.BitmapButton:
@@ -105,27 +112,23 @@ class Window(wx.Frame):
     def _do_stop(self, _event: wx.Event) -> None:
         self._view.Stop()
 
-    def _open_typed(self, _event: wx.Event) -> None:
-        address = address_for(self._address.GetValue())
+    def _open_typed(self, typed: str) -> None:
+        address = address_for(typed)
         if address is not None:
             self._view.LoadURL(address)
             self._view.SetFocus()
 
     def _select_address(self, _event: wx.Event) -> None:
-        self._address.SetFocus()
-        self._address.SelectAll()
+        self._address.select()
 
     def _follow_page(self) -> None:
-        """Shows the page's address and whether it can go back or forward, also after a page such
-        as YouTube's changes its address without loading."""
-        if not self._address.HasFocus():
-            self._address.ChangeValue(self._view.GetCurrentURL())
+        """Shows the page's address and whether it can go back or forward."""
+        self._address.show(self._view.GetCurrentURL())
         self._back.Enable(self._view.CanGoBack())
         self._forward.Enable(self._view.CanGoForward())
 
     def _on_title(self, event: wx.html2.WebViewEvent) -> None:
         self.SetTitle(f"{event.GetString()} – {self._name}")
-        self._follow_page()
 
     def _on_new_window(self, event: wx.html2.WebViewEvent) -> None:
         """Opens a link meant for a new window or tab in the page: the viewer shows one page."""

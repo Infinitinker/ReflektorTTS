@@ -16,6 +16,8 @@ DRAWINGS = {
     "back": "M20 12H4M10 6l-6 6 6 6",
     "forward": "M4 12h16M14 6l6 6-6 6",
     "reload": "M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4v4h-4",
+    "lock": "M8 11V8a4 4 0 0 1 8 0v3M6 11h12v9H6z",
+    "globe": "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18",
 }
 """Each icon's SVG path on a grid of 24 by 24, drawn as a line."""
 
@@ -31,8 +33,8 @@ def app_icons() -> wx.IconBundle:
         return wx.IconBundle(str(path), wx.BITMAP_TYPE_ICO)
 
 
-def icon(name: str, color: wx.Colour) -> wx.BitmapBundle:
-    """The icon called name (a key of DRAWINGS), drawn in color."""
+def icon(name: str, color: wx.Colour, size: wx.Size = SIZE) -> wx.BitmapBundle:
+    """The icon called name (a key of DRAWINGS), drawn in color, size big at 100% scaling."""
     svg = SVG.format(color=color.GetAsString(wx.C2S_HTML_SYNTAX), path=DRAWINGS[name])
-    bundle: wx.BitmapBundle = wx.BitmapBundle.FromSVG(svg.encode(), SIZE)  # type: ignore[call-overload]  # Takes bytes: its stubs say str.
+    bundle: wx.BitmapBundle = wx.BitmapBundle.FromSVG(svg.encode(), size)  # type: ignore[call-overload]  # Takes bytes: its stubs say str.
     return bundle
