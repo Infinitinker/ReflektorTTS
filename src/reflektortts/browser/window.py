@@ -38,7 +38,8 @@ class Window(wx.Frame):
         padding.Add(row, flag=wx.EXPAND | wx.ALL, border=self.FromDIP(6))
         self._toolbar.SetSizer(padding)
 
-        self._view = wx.html2.WebView.New(self, url=HOME)
+        # Without a border of its own: the window's frame and the line above it are enough.
+        self._view = wx.html2.WebView.New(self, url=HOME, style=wx.BORDER_NONE)
         self._line = wx.Panel(self, size=wx.Size(-1, self.FromDIP(1)))
         self._line.SetBackgroundColour(wx.SystemSettings.GetColour(wx.SYS_COLOUR_3DLIGHT))
         column = wx.BoxSizer(wx.VERTICAL)
