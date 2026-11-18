@@ -21,6 +21,8 @@ SOURCES: dict[str, list[str]] = {
     ],
     "pystray 0.19.5": ["https://github.com/moses-palmer/pystray/archive/refs/tags/v0.19.5.tar.gz"],
     "tqdm 4.70.1": ["https://files.pythonhosted.org/packages/source/t/tqdm/tqdm-4.70.1.tar.gz"],
+    # With the wxWidgets it builds in.
+    "wxPython 4.3.2": ["https://files.pythonhosted.org/packages/source/w/wxpython/wxpython-4.3.2.tar.gz"],
 }
 """Source archives of the copyleft packages, by "<package> <version>": the project's source at the
 released version, and the sources of what its build compiles in."""

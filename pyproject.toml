@@ -48,6 +48,7 @@ dependencies = [
     "winrt-Windows.Foundation.Collections>=3.0; sys_platform == 'win32'",
     "winrt-Windows.Media.SpeechSynthesis>=3.0; sys_platform == 'win32'",
     "winrt-Windows.Storage.Streams>=3.0; sys_platform == 'win32'",
+    "wxPython>=4.3.2",
 ]
 
 [project.urls]
@@ -120,7 +121,7 @@ line-length = 120
 # - PLR0913: arguments passed by name stay readable however many there are. The window and the core
 #   take their collaborators and callbacks by keyword.
 # - TRY400: an error the app expects is logged as a message for the user, without a traceback.
-# - allowed-confusables: the apostrophe ’ is the interface texts' own.
+# - allowed-confusables: the apostrophe ’ and the en dash – are the interface texts' own.
 # The per-file entries:
 # - RUF001, RUF003: those files hold other scripts' punctuation and letters on purpose.
 # - The tests (ARG001, ARG002, ARG005, PLR2004, S101): they check with assert, compare with the values
@@ -134,7 +135,7 @@ ignore = [
     "COM812", "CPY001", "D101", "D102", "D103", "D105", "D106", "D107", "D203", "D205", "D209", "D213",
     "D401", "D403", "EM101", "EM102", "PLC0415", "PLR0913", "TRY003", "TRY400",
 ]
-allowed-confusables = ["’"]
+allowed-confusables = ["’", "–"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["ARG001", "ARG002", "ARG005", "PLR2004", "S101"]
