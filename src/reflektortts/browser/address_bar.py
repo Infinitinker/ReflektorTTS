@@ -23,7 +23,8 @@ SHADE = 0.07
 
 class AddressBar(wx.Panel):
     def __init__(self, parent: wx.Window, open_address: Callable[[str], None]) -> None:
-        super().__init__(parent, size=wx.Size(-1, parent.FromDIP(HEIGHT)))
+        # Painted whole on each resize: the rounded ends move with the width.
+        super().__init__(parent, size=wx.Size(-1, parent.FromDIP(HEIGHT)), style=wx.FULL_REPAINT_ON_RESIZE)
         self.SetBackgroundStyle(wx.BG_STYLE_PAINT)
         self._open_address = open_address
         self._page_address = ""
