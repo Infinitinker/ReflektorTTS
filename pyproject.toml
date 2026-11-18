@@ -57,6 +57,7 @@ Issues = "https://github.com/Infinitinker/ReflektorTTS/issues"
 
 [project.gui-scripts]
 reflektortts-desktop = "reflektortts.desktop.__main__:main"
+reflektortts-browser = "reflektortts.browser.__main__:main"
 
 [project.entry-points."reflektortts.sources"]
 memory = "reflektortts.sources.memory.plugin:PLUGIN"

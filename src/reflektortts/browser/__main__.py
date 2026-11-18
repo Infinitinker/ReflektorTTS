@@ -1,4 +1,4 @@
-"""Entry point of the browser: python -m reflektortts.browser."""
+"""Entry point of the browser: reflektortts-browser, or python -m reflektortts.browser."""
 
 import logging
 import os

@@ -69,6 +69,8 @@ Both take these options (`--help` lists them; a release's `reflektortts.exe`, wh
 - `--profiles FOLDER`: folder with custom profiles, used next to the bundled ones. Default: `profiles` in the user data folder (`%LOCALAPPDATA%\ReflektorTTS Dev\profiles` from source, `%LOCALAPPDATA%\ReflektorTTS\profiles` in a release).
 - `--hidden`, the desktop app only: starts with only the icon next to the clock, as when Windows starts it at sign-in.
 
+The ReflektorTTS browser, a proof of concept that only browses for now, is started on its own with `.venv\Scripts\reflektortts-browser`. It runs as a process of that name (on Windows the launcher stays the parent of the Python it starts, and of the web view's processes), which is how ReflektorTTS is to recognize it, as it does any app, by its executable. On Linux a process name is cut to 15 characters, to `reflektortts-br`.
+
 The sidebar (`reflektortts-sidebar.exe`) and the injector (`reflektortts-inject.exe`) take options of their own, which only ReflektorTTS passes them; [native/README.md](../native/README.md) describes them.
 
 ## Checks
