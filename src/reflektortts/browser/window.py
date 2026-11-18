@@ -18,6 +18,14 @@ from reflektortts.browser.icons import app_icons, icon
 
 HOME = "https://www.youtube.com/"
 
+DEFAULT_SIZE = wx.Size(1280, 800)
+"""The window's size at 100% scaling, room for YouTube's video beside its list of videos; smaller on
+a screen without room for it."""
+
+MINIMUM_SIZE = wx.Size(480, 360)
+"""The smallest the window can be made at 100% scaling, its frame included: the toolbar, and below it
+a 16:9 video of about 480 by 270, under which YouTube switches to its narrow layout."""
+
 FOLLOW_MS = 250
 """How often the toolbar asks the page for its address."""
 
@@ -27,8 +35,9 @@ logger = logging.getLogger(__name__)
 class Window(wx.Frame):
     def __init__(self, app_name: str) -> None:
         self._name = f"{app_name} browser"
-        super().__init__(None, title=self._name, size=wx.Size(1280, 800))
+        super().__init__(None, title=self._name)
         self.SetIcons(app_icons())
+        self._size_to_screen()
         # The toolbar has the page's background, with a line below it, as browsers' toolbars do.
         self._toolbar = wx.Panel(self)
         self._toolbar.SetBackgroundColour(wx.SystemSettings.GetColour(wx.SYS_COLOUR_WINDOW))
@@ -63,6 +72,15 @@ class Window(wx.Frame):
         self.Bind(wx.EVT_TIMER, lambda _event: self._follow_page(), self._following)
         self._following.Start(FOLLOW_MS)
         self._follow_page()
+
+    def _size_to_screen(self) -> None:
+        """Gives the window its default size, or the screen's usable area if that is smaller, and
+        centers it."""
+        area = wx.Display().GetClientArea()
+        size = self.FromDIP(DEFAULT_SIZE)
+        self.SetMinSize(self.FromDIP(MINIMUM_SIZE))
+        self.SetSize(wx.Size(min(size.width, area.width), min(size.height, area.height)))
+        self.Centre()
 
     def _button(self, name: str, tooltip: str, action: Callable[[wx.Event], None]) -> wx.BitmapButton:
         """A flat button with the icon called name: in the text's color, the system's accent color
