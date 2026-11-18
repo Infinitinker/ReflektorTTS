@@ -216,7 +216,7 @@ A test is a `TEST_CASE` in the file for the part it tests (`native/tests/sidebar
 
 ### Generated files
 
-The icon of ReflektorTTS is drawn in code by `tools/draw_icon.py`, into `src/reflektortts/desktop/icon.ico` and the README's `docs/images/icon.png`. After changing the drawing, run it from the repository root:
+The icon of ReflektorTTS is drawn in code by `tools/draw_icon.py`, into `src/reflektortts/icon.ico` and the README's `docs/images/icon.png`. After changing the drawing, run it from the repository root:
 
 ```powershell
 .venv\Scripts\python tools\draw_icon.py

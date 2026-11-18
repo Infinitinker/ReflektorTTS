@@ -1,4 +1,4 @@
-"""Draws ReflektorTTS's icon into src/reflektortts/desktop/icon.ico, and the README's copy into
+"""Draws ReflektorTTS's icon into src/reflektortts/icon.ico, and the README's copy into
 docs/images/icon.png.
 
 A studio microphone in a shock mount with a pop filter, lit from behind by a round spotlight in
@@ -12,7 +12,7 @@ from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps
 
-OUTPUT = Path("src/reflektortts/desktop/icon.ico")
+OUTPUT = Path("src/reflektortts/icon.ico")
 README_ICON = Path("docs/images/icon.png")
 README_SIZE = 256
 SIZES = (16, 24, 32, 48, 64, 128, 256)

@@ -36,11 +36,11 @@ if(WIN32)
 endif()
 
 if(WIN32)
-    # The desktop app's icon, which SDL also gives the window.
+    # ReflektorTTS's icon, which SDL also gives the window.
     enable_language(RC)
     target_sources(reflektortts-sidebar PRIVATE src/sidebar.rc)
     set_source_files_properties(src/sidebar.rc PROPERTIES
-        INCLUDE_DIRECTORIES ${PROJECT_SOURCE_DIR}/../src/reflektortts/desktop)
+        INCLUDE_DIRECTORIES ${PROJECT_SOURCE_DIR}/../src/reflektortts)
 endif()
 
 if(MINGW)

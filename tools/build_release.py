@@ -47,7 +47,7 @@ from packaging.version import Version
 from sources import check_sources, write_sources
 
 ENTRY = Path("src/reflektortts/desktop/__main__.py")
-ICON = Path("src/reflektortts/desktop/icon.ico")
+ICON = Path("src/reflektortts/icon.ico")
 BUILD = Path("build/release")
 NAME = "ReflektorTTS"
 """The release's name: its files' names, its folder's and the product name in the exe."""
