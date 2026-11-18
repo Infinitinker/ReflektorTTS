@@ -19,7 +19,7 @@ runs:
     - name: Install wxPython's libraries
       if: inputs.libraries == 'true'
       shell: bash
-      # GTK 3 and WebKitGTK, for the windows and the browser's page, and what else wx's libraries
+      # GTK 3 and WebKitGTK, for the windows and the ReflektorTTS browser's page, and what else wx's libraries
       # load that a runner may lack.
       run: |
         sudo apt-get update
