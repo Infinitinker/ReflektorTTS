@@ -81,7 +81,7 @@ A failing source, stage or sink is reported once as a `source.error`, `stage.err
 | `staging.py` | Staging folders, where downloads are put together before they replace what is installed |
 | `pipeline/` | Plugin contracts, the plugin registry and the runner |
 | `profiles/` | Profiles: the format (`profile.schema.json`), loading, checking and migrating a file (`loader.py`), which profiles are used, of the bundled ones and the user's own (`catalog.py`), the errors of a profile or a part of it that is not there (`errors.py`), and the bundled profiles (`bundled/`); see [profiles.md](profiles.md) |
-| `apps/` | Finds running apps with a profile, and which build each is (`executable.py`) |
+| `apps/` | Finds running apps with a profile, by their executable's name (in full, also where Linux has cut a long one to 15 bytes, taken from the command line), and which build each is (`executable.py`) |
 | `sources/`, `stages/`, `sinks/` | Built-in plugins. `sources/vlc/` also brings the VLC integration, which turns on VLC's web interface in VLC's own settings file |
 | `sinks/tts/` | The tts sink: the core's side of speech (the narrator, which pauses and switches voices, and the client that starts the TTS process; the process runs only while an app is read), and the voice preview, which speaks a sample sentence through a TTS process of its own that exits once it is spoken |
 | `tts/` | The TTS process: its entry point (`main.py`, which imports little, so its log is set up before the engines load), its loop (`process.py`), TTS engines, playback and voices |
