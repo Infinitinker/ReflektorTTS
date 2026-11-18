@@ -1,4 +1,4 @@
-"""Entry point of the web viewer: python -m reflektortts.web_viewer."""
+"""Entry point of the browser: python -m reflektortts.browser."""
 
 import logging
 import os
@@ -6,13 +6,13 @@ import sys
 
 import wx
 
+from reflektortts.browser.window import Window
 from reflektortts.identity import app_name
 from reflektortts.logs import log_to_file
 from reflektortts.user_dirs import data_dir, log_dir
-from reflektortts.web_viewer.window import Window
 
-LOG_FILE = "web-viewer.log"
-BROWSER_DATA = "web-viewer"
+LOG_FILE = "browser.log"
+BROWSER_DATA = "browser"
 """The browser's folder in the data folder: its cookies and history stay between runs, apart from
 any other browser's."""
 

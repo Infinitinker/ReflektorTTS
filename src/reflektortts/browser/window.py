@@ -1,4 +1,4 @@
-"""The web viewer's window: a toolbar with Back, Forward, Reload and the address bar, above the
+"""The browser's window: a toolbar with Back, Forward, Reload and the address bar, above the
 page. Esc stops a page loading; there is no Stop button, since the view cannot say when a page has
 loaded: wxPython's WebView2 backend reports the navigations of the page's frames (its ads, say) as
 the page's, and never says they ended."""
@@ -9,8 +9,8 @@ from collections.abc import Callable
 import wx
 import wx.html2
 
-from reflektortts.web_viewer.address import address_for
-from reflektortts.web_viewer.icons import icon
+from reflektortts.browser.address import address_for
+from reflektortts.browser.icons import icon
 
 HOME = "https://www.youtube.com/"
 

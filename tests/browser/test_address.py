@@ -1,6 +1,6 @@
 """What the address bar opens for what the user types."""
 
-from reflektortts.web_viewer.address import address_for
+from reflektortts.browser.address import address_for
 
 
 def test_an_address_without_a_scheme_opens_over_https() -> None:
