@@ -264,10 +264,10 @@ On Windows, the Linux jobs can run in WSL 2 with Ubuntu 26.04, the release the L
 
 Run them before pushing a change that touches Linux: platform code (anything that checks `sys.platform`, such as `desktop/system/tray_host.py` or `desktop/system/folders.py`), paths and the per-user folders, packaging and dependencies, or the Linux CI jobs. Other changes can leave the Linux jobs to CI, which runs them for every push.
 
-In the Ubuntu shell, install the system packages the Linux jobs install: PortAudio, which plays sound, Xvfb, which gives the window's tests a display, and stalonetray, a tray for the end-to-end test:
+In the Ubuntu shell, install the system packages the Linux jobs install: PortAudio, which plays sound, Xvfb, which gives the window's tests a display, stalonetray, a tray for the end-to-end test, and the libraries wxPython loads (GTK 3, WebKitGTK and a few more, as the wxPython action, `.github/actions/wxpython`, lists them):
 
 ```bash
-sudo apt-get update && sudo apt-get install -y libportaudio2 xvfb stalonetray
+sudo apt-get update && sudo apt-get install -y libportaudio2 xvfb stalonetray libgtk-3-0t64 libwebkit2gtk-4.1-0 libnotify4 libsdl2-2.0-0 libsm6 libxtst6 libxxf86vm1 libcurl4t64 libtiff6 libpcre2-32-0 libwebpdemux2
 ```
 
 Ubuntu 26.04's own Python is newer than the 3.13 ReflektorTTS uses, so install 3.13 from the [deadsnakes PPA](https://launchpad.net/~deadsnakes/+archive/ubuntu/ppa), with venv and Tk, next to the system's Python:
@@ -281,8 +281,13 @@ Clone your Windows checkout into `~/Projekty`, so commits you haven't pushed are
 ```bash
 git clone --branch dev /mnt/d/Projekty/ReflektorTTS ~/Projekty/ReflektorTTS
 ```
+PyPI has no wxPython for Linux but its source, which takes long to build, so install the wheel wxPython builds for Ubuntu 26.04 first, as the Linux jobs do:
+
 ```bash
-cd ~/Projekty/ReflektorTTS && python3.13 -m venv .venv && .venv/bin/pip install -e ".[dev]"
+cd ~/Projekty/ReflektorTTS && python3.13 -m venv .venv && .venv/bin/pip install https://github.com/wxWidgets/Phoenix/releases/download/wxPython-4.3.2/wxpython-4.3.2+ubuntu2604-cp313-cp313-linux_x86_64.whl
+```
+```bash
+cd ~/Projekty/ReflektorTTS && .venv/bin/pip install -e ".[dev]"
 ```
 
 The clone is only for running the checks: make and commit changes in the Windows checkout, and `git pull` in the clone brings them in (`git fetch`, then `git checkout <branch>`, another branch). Build and test in the clone, never in the checkout on `/mnt/d`.

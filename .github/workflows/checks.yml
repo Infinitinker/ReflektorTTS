@@ -26,6 +26,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/python
+      - uses: ./.github/actions/wxpython
+        with:
+          libraries: "false"
       - name: Install
         run: python -m pip install -e .[dev]
       - name: Lint
@@ -54,6 +57,8 @@ jobs:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/python
       - uses: ./.github/actions/linux-libraries
+        if: runner.os == 'Linux'
+      - uses: ./.github/actions/wxpython
         if: runner.os == 'Linux'
       - name: Install
         run: python -m pip install -e .[dev]
