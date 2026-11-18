@@ -14,7 +14,7 @@ text stops it. Run from the repository root:
 import argparse
 import re
 import sys
-from importlib.metadata import Distribution, distribution
+from importlib.metadata import Distribution, PackagePath, distribution
 from pathlib import Path
 from typing import NamedTuple
 
@@ -159,8 +159,20 @@ def is_copyleft(package: Distribution) -> bool:
 def license_texts(package: Distribution) -> list[str]:
     """The license files the package installs, then the text kept for it in tools/licenses."""
     files = [file for file in package.files or [] if LICENSE_FILE.match(file.name) and file.suffix != ".py"]
-    texts = [text for file in sorted(files, key=str) if (text := (file.read_text(encoding="utf-8") or "").strip())]
+    texts = [text for file in sorted(files, key=str) if (text := _license_text(file).strip())]
     return texts + _kept(canonicalize_name(package.metadata["Name"]))
+
+
+def _license_text(file: PackagePath) -> str:
+    """A license file's text, with its lines ending in a line feed, as text mode reads them: UTF-8,
+    or Windows-1252 for one that is not, such as wxPython's, whose quotation marks around "AS IS"
+    are Windows-1252's."""
+    data = file.read_binary()
+    try:
+        text = data.decode("utf-8")
+    except UnicodeDecodeError:
+        text = data.decode("cp1252")
+    return text.replace("\r\n", "\n").replace("\r", "\n")
 
 
 def notices(root: str, *, draft: bool) -> str:

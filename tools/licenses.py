@@ -30,6 +30,7 @@ ALLOWED = frozenset(
         "GPL-2.0-or-later",
         "GPL-3.0-only",
         "GPL-3.0-or-later",
+        "LGPL-2.0-or-later WITH WxWindows-exception-3.1",
         "LGPL-2.1-only",
         "LGPL-2.1-or-later",
         "LGPL-3.0-only",
@@ -43,7 +44,8 @@ ALLOWED = frozenset(
 )
 """The licenses everything ReflektorTTS ships may be under, as SPDX identifiers: the GPL-compatible
 ones CLAUDE.md's "Open source" names (MIT, BSD, Apache-2.0, LGPL, GPL, or the permissive PSF-2.0,
-Zlib and MIT-CMU), where PSF-2.0 is Python's and MIT-CMU Pillow's HPND."""
+Zlib and MIT-CMU), where PSF-2.0 is Python's and MIT-CMU Pillow's HPND. The LGPL with the wxWindows
+exception is wxPython's: the exception only adds the right to ship builds under other terms."""
 ALIASES = {
     "3-Clause BSD License": "BSD-3-Clause",
     "Apache 2.0": "Apache-2.0",
