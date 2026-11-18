@@ -10,6 +10,7 @@ import wx
 import wx.html2
 
 from reflektortts.web_viewer.address import address_for
+from reflektortts.web_viewer.icons import icon
 
 HOME = "https://www.youtube.com/"
 
@@ -20,21 +21,28 @@ class Window(wx.Frame):
     def __init__(self, app_title: str) -> None:
         super().__init__(None, title=app_title, size=wx.Size(1280, 800))
         self._app_title = app_title
+        # The toolbar has the page's background, with a line below it, as browsers' toolbars do.
         self._toolbar = wx.Panel(self)
-        self._back = self._button(wx.ART_GO_BACK, "Back (Alt+Left)", self._go_back)
-        self._forward = self._button(wx.ART_GO_FORWARD, "Forward (Alt+Right)", self._go_forward)
-        self._reload = self._button(wx.ART_REFRESH, "Reload (F5)", self._do_reload)
+        self._toolbar.SetBackgroundColour(wx.SystemSettings.GetColour(wx.SYS_COLOUR_WINDOW))
+        self._back = self._button("back", "Back (Alt+Left)", self._go_back)
+        self._forward = self._button("forward", "Forward (Alt+Right)", self._go_forward)
+        self._reload = self._button("reload", "Reload (F5)", self._do_reload)
         self._address = wx.TextCtrl(self._toolbar, style=wx.TE_PROCESS_ENTER)
         self._address.Bind(wx.EVT_TEXT_ENTER, self._open_typed)
         row = wx.BoxSizer(wx.HORIZONTAL)
         for button in (self._back, self._forward, self._reload):
-            row.Add(button, flag=wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, border=2)
-        row.Add(self._address, proportion=1, flag=wx.ALIGN_CENTER_VERTICAL | wx.LEFT, border=4)
-        self._toolbar.SetSizer(row)
+            row.Add(button, flag=wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, border=self.FromDIP(6))
+        row.Add(self._address, proportion=1, flag=wx.ALIGN_CENTER_VERTICAL | wx.LEFT, border=self.FromDIP(4))
+        padding = wx.BoxSizer(wx.VERTICAL)
+        padding.Add(row, flag=wx.EXPAND | wx.ALL, border=self.FromDIP(6))
+        self._toolbar.SetSizer(padding)
 
         self._view = wx.html2.WebView.New(self, url=HOME)
+        self._line = wx.Panel(self, size=wx.Size(-1, self.FromDIP(1)))
+        self._line.SetBackgroundColour(wx.SystemSettings.GetColour(wx.SYS_COLOUR_3DLIGHT))
         column = wx.BoxSizer(wx.VERTICAL)
-        column.Add(self._toolbar, flag=wx.EXPAND | wx.ALL, border=4)
+        column.Add(self._toolbar, flag=wx.EXPAND)
+        column.Add(self._line, flag=wx.EXPAND)
         column.Add(self._view, proportion=1, flag=wx.EXPAND)
         self.SetSizer(column)
 
@@ -47,9 +55,17 @@ class Window(wx.Frame):
         self._bind_keys()
         self._follow_page()
 
-    def _button(self, art: bytes, tooltip: str, action: Callable[[wx.Event], None]) -> wx.BitmapButton:
-        bitmap = wx.ArtProvider.GetBitmapBundle(art, wx.ART_TOOLBAR)
-        button = wx.BitmapButton(self._toolbar, bitmap=bitmap, style=wx.BORDER_NONE)
+    def _button(self, name: str, tooltip: str, action: Callable[[wx.Event], None]) -> wx.BitmapButton:
+        """A flat button with the icon called name: in the text's color, the system's accent color
+        under the mouse, and gray when it cannot be used."""
+        button = wx.BitmapButton(
+            self._toolbar,
+            bitmap=icon(name, wx.SystemSettings.GetColour(wx.SYS_COLOUR_WINDOWTEXT)),
+            style=wx.BORDER_NONE,
+        )
+        button.SetBackgroundColour(self._toolbar.GetBackgroundColour())
+        button.SetBitmapCurrent(icon(name, wx.SystemSettings.GetColour(wx.SYS_COLOUR_HOTLIGHT)))
+        button.SetBitmapDisabled(icon(name, wx.SystemSettings.GetColour(wx.SYS_COLOUR_GRAYTEXT)))
         button.SetToolTip(tooltip)
         button.Bind(wx.EVT_BUTTON, action)
         return button
@@ -117,6 +133,7 @@ class Window(wx.Frame):
         """A video asks to fill the screen, or to stop."""
         full_screen = bool(event.GetInt())
         self._toolbar.Show(not full_screen)
+        self._line.Show(not full_screen)
         self.ShowFullScreen(full_screen)
         self.Layout()
 
