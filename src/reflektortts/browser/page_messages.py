@@ -15,6 +15,8 @@ class PageMessageError(ValueError):
 
 @dataclass(frozen=True)
 class TrackMessage:
+    video: str
+    """The ID of the video the track is for: YouTube's, as in its address (watch?v=...)."""
     language: str
     """The track's language code, e.g. "en"."""
     generated: bool
@@ -26,8 +28,12 @@ class TrackMessage:
 
 @dataclass(frozen=True)
 class TimeMessage:
+    video: str | None
+    """The ID of the video the page shows, if any; while an ad plays, still the video's."""
     seconds: float
     paused: bool
+    ad: bool
+    """Whether an ad plays, in place of the video: seconds and paused are then the ad's."""
 
 
 def read_message(text: str) -> TrackMessage | TimeMessage:
@@ -54,10 +60,11 @@ def _track(message: dict[str, object]) -> TrackMessage:
     if not isinstance(url, str) or not isinstance(body, str):
         raise PageMessageError("A track needs its url and body as strings.")
     query = parse_qs(urlsplit(url).query)
-    language = query.get("lang", [""])[0]
-    if not language:
-        raise PageMessageError("A track's address names no language.")
+    video, language = query.get("v", [""])[0], query.get("lang", [""])[0]
+    if not video or not language:
+        raise PageMessageError("A track's address names no video or no language.")
     return TrackMessage(
+        video=video,
         language=language,
         generated=query.get("kind", [""])[0] == "asr",
         translated_to=query.get("tlang", [None])[0],
@@ -66,10 +73,15 @@ def _track(message: dict[str, object]) -> TrackMessage:
 
 
 def _time(message: dict[str, object]) -> TimeMessage:
-    seconds, paused = message.get("seconds"), message.get("paused")
+    video, seconds = message.get("video"), message.get("seconds")
+    paused, ad = message.get("paused"), message.get("ad")
     # bool is an int in Python, so it is ruled out first.
-    if isinstance(seconds, bool) or not isinstance(seconds, int | float) or not isinstance(paused, bool):
-        raise PageMessageError("A time needs its seconds as a number and paused as true or false.")
+    if isinstance(seconds, bool) or not isinstance(seconds, int | float):
+        raise PageMessageError("A time needs its seconds as a number.")
+    if not isinstance(paused, bool) or not isinstance(ad, bool):
+        raise PageMessageError("A time needs paused and ad as true or false.")
+    if video is not None and (not isinstance(video, str) or not video):
+        raise PageMessageError("A time's video is an ID or null.")
     if not 0 <= seconds < float("inf"):
         raise PageMessageError(f"A time of {seconds} seconds is not a video's.")
-    return TimeMessage(seconds=float(seconds), paused=paused)
+    return TimeMessage(video=video, seconds=float(seconds), paused=paused, ad=ad)

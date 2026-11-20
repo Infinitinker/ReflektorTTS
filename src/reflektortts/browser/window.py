@@ -34,7 +34,7 @@ logger = logging.getLogger(__name__)
 
 
 class Window(wx.Frame):
-    def __init__(self, app_name: str) -> None:
+    def __init__(self, app_name: str, captions: Captions) -> None:
         self._name = f"{app_name} browser"
         super().__init__(None, title=self._name)
         self.SetIcons(app_icons())
@@ -56,7 +56,7 @@ class Window(wx.Frame):
 
         # Without a border of its own: the window's frame and the line above it are enough.
         self._view = wx.html2.WebView.New(self, style=wx.BORDER_NONE)
-        self._captions = Captions()
+        self._captions = captions
         # Before the first page, so the page script runs in it too.
         if not (self._view.AddScriptMessageHandler(HANDLER) and self._view.AddUserScript(page_script())):
             logger.warning("The web view does not run the page script: captions cannot be read")

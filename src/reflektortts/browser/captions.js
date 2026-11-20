@@ -52,16 +52,24 @@
     return answer;
   };
 
-  // The video's time, whenever it or the pause changes; YouTube keeps one video element while
-  // the user moves from video to video, but it may come after this script.
+  // The video's time, whenever it, the pause, the video or an ad changes. YouTube keeps one video
+  // element while the user moves from video to video and while ads play in it, but it may come
+  // after this script; its player names the video and marks an ad (ad-showing).
   let last = null;
   setInterval(() => {
-    const video = document.querySelector("video");
-    if (!video) {
+    const element = document.querySelector("video");
+    const player = document.getElementById("movie_player");
+    if (!element) {
       return;
     }
-    const time = { type: "time", seconds: video.currentTime, paused: video.paused };
-    if (!last || last.seconds !== time.seconds || last.paused !== time.paused) {
+    const time = {
+      type: "time",
+      video: player?.getVideoData?.()?.video_id || null,
+      seconds: element.currentTime,
+      paused: element.paused,
+      ad: Boolean(player?.classList.contains("ad-showing")),
+    };
+    if (!last || ["video", "seconds", "paused", "ad"].some((key) => last[key] !== time[key])) {
       last = time;
       send(time);
     }

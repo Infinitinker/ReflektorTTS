@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from reflektortts.browser.timed_text import CaptionLine, TimedTextError, Word, line_at, read_track
+from reflektortts.browser.timed_text import CaptionLine, TimedTextError, Word, read_track
 
 WRITTEN = {
     "events": [
@@ -46,16 +46,8 @@ def test_a_generated_line_has_each_word_with_its_time() -> None:
     lines = read_track(json.dumps(GENERATED))
 
     assert [line.text for line in lines] == ["Imagine being able", "to build"]
-    assert lines[0].words == (Word(0, "Imagine"), Word(600, "being"), Word(840, "able"))
-    assert lines[1].words == (Word(1840, "to"), Word(2000, "build"))
-
-
-def test_the_line_shown_is_the_last_started_of_those_showing() -> None:
-    lines = read_track(json.dumps(GENERATED))
-
-    assert line_at(lines, 1000) == lines[0]
-    assert line_at(lines, 2000) == lines[1]
-    assert line_at(lines, 9000) is None
+    assert lines[0].words == (Word(0, "Imagine"), Word(600, " being"), Word(840, " able"))
+    assert lines[1].words == (Word(1840, "to"), Word(2000, " build"))
 
 
 @pytest.mark.parametrize("body", ["<timedtext/>", "[]", '{"wireMagic": "pb3"}'])

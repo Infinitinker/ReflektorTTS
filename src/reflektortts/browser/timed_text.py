@@ -2,7 +2,6 @@
 speech recognition generated, each word with its own."""
 
 import json
-from collections.abc import Sequence
 from dataclasses import dataclass
 
 
@@ -14,6 +13,8 @@ class TimedTextError(ValueError):
 class Word:
     start_ms: int
     text: str
+    """As the track gives it, with the space before it that a generated track puts in each word but
+    a line's first."""
 
 
 @dataclass(frozen=True)
@@ -51,7 +52,7 @@ def _line(event: object) -> CaptionLine | None:
     start = _number(event.get("tStartMs"))
     pieces = [piece for piece in event["segs"] if isinstance(piece, dict) and isinstance(piece.get("utf8"), str)]
     words = tuple(
-        Word(start + _number(piece.get("tOffsetMs")), text) for piece in pieces if (text := piece["utf8"].strip())
+        Word(start + _number(piece.get("tOffsetMs")), piece["utf8"]) for piece in pieces if piece["utf8"].strip()
     )
     if not words:
         return None
@@ -62,9 +63,3 @@ def _line(event: object) -> CaptionLine | None:
 
 def _number(value: object) -> int:
     return value if isinstance(value, int) and not isinstance(value, bool) else 0
-
-
-def line_at(lines: Sequence[CaptionLine], ms: int) -> CaptionLine | None:
-    """The line shown at ms into the video: of those showing then, the one that started last."""
-    showing = [line for line in lines if line.start_ms <= ms < line.end_ms]
-    return max(showing, key=lambda line: line.start_ms, default=None)

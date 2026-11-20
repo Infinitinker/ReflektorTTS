@@ -3,9 +3,13 @@
 import logging
 import os
 import sys
+from pathlib import Path
 
 import wx
 
+from reflektortts.browser.captions import Captions
+from reflektortts.browser.link import Endpoint, LinkError, endpoint_path, read_endpoint, write_endpoint
+from reflektortts.browser.server import CaptionServer
 from reflektortts.browser.window import Window
 from reflektortts.identity import app_name
 from reflektortts.logs import log_to_file
@@ -25,12 +29,31 @@ def main() -> int:
         # WebView2 would otherwise keep its data next to python.exe. wxPython does not offer
         # wxWebViewConfiguration's data path, so this tells WebView2 itself.
         os.environ["WEBVIEW2_USER_DATA_FOLDER"] = str(data_dir() / BROWSER_DATA)
-    app = wx.App(redirect=False)  # type: ignore[no-untyped-call]  # Untyped in wxPython's stubs.
-    window = Window(app_name())
-    window.Show()
-    logger.info("Started with %s", wx.version())  # type: ignore[no-untyped-call]  # Untyped in wxPython's stubs.
-    app.MainLoop()  # type: ignore[no-untyped-call]  # Untyped in wxPython's stubs.
+    captions = Captions()
+    server = CaptionServer(captions)
+    endpoint = server.start()
+    path = endpoint_path()
+    write_endpoint(endpoint, path)
+    logger.info("Serving captions on port %d", endpoint.port)
+    try:
+        app = wx.App(redirect=False)  # type: ignore[no-untyped-call]  # Untyped in wxPython's stubs.
+        window = Window(app_name(), captions)
+        window.Show()
+        logger.info("Started with %s", wx.version())  # type: ignore[no-untyped-call]  # Untyped in wxPython's stubs.
+        app.MainLoop()  # type: ignore[no-untyped-call]  # Untyped in wxPython's stubs.
+    finally:
+        server.stop()
+        _remove_endpoint(endpoint, path)
     return 0
+
+
+def _remove_endpoint(endpoint: Endpoint, path: Path) -> None:
+    """Removes the endpoint file if it is still this browser's: a browser started later has its own."""
+    try:
+        if read_endpoint(path) == endpoint:
+            path.unlink()
+    except (OSError, LinkError) as error:
+        logger.warning("Could not remove %s: %s", path, error)
 
 
 if __name__ == "__main__":
