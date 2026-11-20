@@ -1,6 +1,6 @@
-"""The window's Status tab: what ReflektorTTS is doing, with buttons to pause reading, open the
-settings of the app being read and open the ReflektorTTS browser, and about ReflektorTTS: its version,
-and links to the project and its support pages."""
+"""The window's Status tab: what ReflektorTTS is doing, with buttons to pause reading and open the
+settings of the app being read; its tools, such as the ReflektorTTS browser; and about ReflektorTTS:
+its version, and links to the project and its support pages."""
 
 from collections.abc import Callable, Sequence
 from tkinter import ttk
@@ -29,7 +29,7 @@ DETAILS = ("Voice", "Languages", "App sound")
 NOW_PADDING = 12
 HINT_LINES = 2
 OPEN_BROWSER = "Open ReflektorTTS browser"
-BROWSER_HINT = "Open ReflektorTTS’s own browser, which reads the captions of YouTube’s videos aloud."
+BROWSER_TEXT = "Read the captions of YouTube’s videos aloud in ReflektorTTS’s own browser."
 """The line under the status always takes this many lines, so a long message never moves the details."""
 
 
@@ -94,12 +94,13 @@ class StatusTab:
         self._header_icon = icon_photo(HEADER_ICON_SIZE)
         self.frame = ttk.Frame(notebook, padding=PADDING)
         self.frame.columnconfigure(0, weight=1)
-        self.frame.rowconfigure(2, weight=1)
+        self.frame.rowconfigure(3, weight=1)
 
         self._add_header(status_bar, about, on_quit, has_tray=has_tray)
-        self._add_now(status_bar, on_pause_toggle, on_read_profile_settings, on_open_browser)
+        self._add_now(status_bar, on_pause_toggle, on_read_profile_settings)
+        _add_tools(self.frame, status_bar, on_open_browser)
         _add_links(self.frame, status_bar, about, on_open_link)
-        ttk.Label(self.frame, text=LICENSE, foreground=DIM).grid(row=4, column=0, sticky="w", pady=(10, 0))
+        ttk.Label(self.frame, text=LICENSE, foreground=DIM).grid(row=5, column=0, sticky="w", pady=(10, 0))
 
     def _add_header(self, status_bar: StatusBar, about: About, on_quit: Callable[[], None], *, has_tray: bool) -> None:
         """The icon, the name, the version and the Quit button."""
@@ -125,7 +126,6 @@ class StatusTab:
         status_bar: StatusBar,
         on_pause_toggle: Callable[[], None],
         on_read_profile_settings: Callable[[str, str], None],
-        on_open_browser: Callable[[], None],
     ) -> None:
         """The Now group box: what ReflektorTTS is doing, its details and the buttons for it."""
         now = ttk.LabelFrame(self.frame, text="Now", padding=NOW_PADDING)
@@ -165,9 +165,6 @@ class StatusTab:
         status_bar.hint(
             self._profile_settings, lambda: profile_settings_hint(self._shown, self._profile_settings_missing)
         )
-        browser = ttk.Button(buttons, text=OPEN_BROWSER, command=on_open_browser)
-        browser.grid(row=0, column=2, padx=(6, 0))
-        status_bar.hint(browser, lambda: BROWSER_HINT)
 
     def show(self, status: CoreStatus | None) -> None:
         self._shown = status
@@ -209,10 +206,21 @@ class StatusTab:
         return "Read lines aloud again." if self._paused else "Stop reading lines aloud until you resume."
 
 
+def _add_tools(frame: ttk.Frame, status_bar: StatusBar, on_open_browser: Callable[[], None]) -> None:
+    """The Tools group box: each tool's button, with a line on what it does."""
+    tools = ttk.LabelFrame(frame, text="Tools", padding=NOW_PADDING)
+    tools.grid(row=2, column=0, sticky="ew", pady=(12, 0))
+    tools.columnconfigure(1, weight=1)
+    browser = ttk.Button(tools, text=OPEN_BROWSER, command=on_open_browser)
+    browser.grid(row=0, column=0, sticky="w")
+    ttk.Label(tools, text=BROWSER_TEXT, foreground=DIM).grid(row=0, column=1, sticky="w", padx=(12, 0))
+    status_bar.hint(browser, lambda: BROWSER_TEXT)
+
+
 def _add_links(frame: ttk.Frame, status_bar: StatusBar, about: About, on_open_link: Callable[[str], None]) -> None:
     """The Project and Support group boxes' links."""
     links = ttk.Frame(frame)
-    links.grid(row=3, column=0, sticky="ew")
+    links.grid(row=4, column=0, sticky="ew")
     links.columnconfigure((0, 1), weight=1, uniform="links")
     project = ttk.LabelFrame(links, text="Project", padding=10)
     project.grid(row=0, column=0, sticky="nsew", padx=(0, 12))

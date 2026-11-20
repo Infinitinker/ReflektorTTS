@@ -81,7 +81,7 @@ A new concept gets its name here first. Where the interface words a concept for 
 | status | What the core is doing now: the app being read, its settings, the voice and a failing source's error. The desktop app shows it in its **Status** tab. | |
 | desktop app | How ReflektorTTS is run: a window and a tray icon that follow the core through the local API, in the process that runs the core. | tray app, frontend |
 | ReflektorTTS window | The desktop app's window, with its Status, Profiles, Voices, Translations and Settings tabs, which the tray icon opens. | main window |
-| group box | A titled frame around related settings, such as Input, Processing and Output in the settings panel, Now and Details in the ReflektorTTS window, and each integration's frame in the Integration window. An indented part inside one is a section. | box, group |
+| group box | A titled frame around related settings, such as Input, Processing and Output in the settings panel, Now, Tools and Details in the ReflektorTTS window, and each integration's frame in the Integration window. An indented part inside one is a section. | box, group |
 | overlay | The C++ DLL loaded into an app's process, which draws the settings panel and the subtitles on the app's frames. | hook DLL, mod |
 | injector | The program that loads the overlay into a running app. | launcher (the launcher starts the sidebar) |
 | settings panel | The ImGui panel with an app's settings, in Input, Processing and Output group boxes, which the overlay draws over the app and the sidebar draws in a window of its own. Always the full name, also in the overlay's code. | panel (alone), ReflektorTTS panel, in-game panel, overlay panel |
