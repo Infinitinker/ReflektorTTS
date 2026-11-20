@@ -50,7 +50,14 @@ class X11Icon(FakeIcon):
 
 def tray(monkeypatch: pytest.MonkeyPatch, icon: type[FakeIcon] = FakeIcon) -> Tray:
     monkeypatch.setattr(pystray, "Icon", icon)
-    return Tray(lambda: None, lambda: None, lambda: None, lambda: None, lambda: None)
+    return Tray(
+        on_open=lambda: None,
+        on_open_browser=lambda: None,
+        on_pause_toggle=lambda: None,
+        on_quit=lambda: None,
+        start_with_windows=lambda: None,
+        on_start_with_windows_toggle=lambda: None,
+    )
 
 
 def title(tray: Tray) -> str:

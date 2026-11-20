@@ -1,6 +1,6 @@
-"""The window's Status tab: what ReflektorTTS is doing, with buttons to pause reading and open the
-settings of the app being read, and about ReflektorTTS: its version, and links to the project and its
-support pages."""
+"""The window's Status tab: what ReflektorTTS is doing, with buttons to pause reading, open the
+settings of the app being read and open the ReflektorTTS browser, and about ReflektorTTS: its version,
+and links to the project and its support pages."""
 
 from collections.abc import Callable, Sequence
 from tkinter import ttk
@@ -28,6 +28,8 @@ DETAILS = ("Voice", "Languages", "App sound")
 """The lines under what ReflektorTTS is doing, in its Now group box."""
 NOW_PADDING = 12
 HINT_LINES = 2
+OPEN_BROWSER = "Open ReflektorTTS browser"
+BROWSER_HINT = "Open ReflektorTTS’s own browser, which reads the captions of YouTube’s videos aloud."
 """The line under the status always takes this many lines, so a long message never moves the details."""
 
 
@@ -73,6 +75,7 @@ class StatusTab:
         on_pause_toggle: Callable[[], None],
         on_read_profile_settings: Callable[[str, str], None],
         profile_settings_missing: str | None,
+        on_open_browser: Callable[[], None],
         on_quit: Callable[[], None],
         on_open_link: Callable[[str], None],
         about: About,
@@ -94,7 +97,7 @@ class StatusTab:
         self.frame.rowconfigure(2, weight=1)
 
         self._add_header(status_bar, about, on_quit, has_tray=has_tray)
-        self._add_now(status_bar, on_pause_toggle, on_read_profile_settings)
+        self._add_now(status_bar, on_pause_toggle, on_read_profile_settings, on_open_browser)
         _add_links(self.frame, status_bar, about, on_open_link)
         ttk.Label(self.frame, text=LICENSE, foreground=DIM).grid(row=4, column=0, sticky="w", pady=(10, 0))
 
@@ -122,6 +125,7 @@ class StatusTab:
         status_bar: StatusBar,
         on_pause_toggle: Callable[[], None],
         on_read_profile_settings: Callable[[str, str], None],
+        on_open_browser: Callable[[], None],
     ) -> None:
         """The Now group box: what ReflektorTTS is doing, its details and the buttons for it."""
         now = ttk.LabelFrame(self.frame, text="Now", padding=NOW_PADDING)
@@ -161,6 +165,9 @@ class StatusTab:
         status_bar.hint(
             self._profile_settings, lambda: profile_settings_hint(self._shown, self._profile_settings_missing)
         )
+        browser = ttk.Button(buttons, text=OPEN_BROWSER, command=on_open_browser)
+        browser.grid(row=0, column=2, padx=(6, 0))
+        status_bar.hint(browser, lambda: BROWSER_HINT)
 
     def show(self, status: CoreStatus | None) -> None:
         self._shown = status

@@ -36,6 +36,7 @@ from reflektortts.desktop.core_thread import CoreThread
 from reflektortts.desktop.sidebar.dock import dock_of
 from reflektortts.desktop.sidebar.launcher import SidebarWindows, find_program
 from reflektortts.desktop.system.autostart import autostart_supported, system_autostart
+from reflektortts.desktop.system.browser import BrowserMissingError, browser_program, open_browser
 from reflektortts.desktop.system.folders import open_folder, show_file, where_files_are
 from reflektortts.desktop.system.session import quit_on_sign_out
 from reflektortts.desktop.system.state import load_state, save_state
@@ -91,6 +92,7 @@ class Application:
         )
         self._tray = Tray(
             on_open=lambda: self._later(self._window_show),
+            on_open_browser=lambda: self._later(self._open_browser),
             on_pause_toggle=lambda: self._later(self._toggle_pause),
             on_quit=lambda: self._later(self._quit),
             start_with_windows=self._start_with_windows,
@@ -115,6 +117,7 @@ class Application:
             on_profile_settings=lambda item: self._open_profile_settings(item.id, name_text(item)),
             on_read_profile_settings=self._open_profile_settings,
             profile_settings_missing=self._sidebars.missing,
+            on_open_browser=self._open_browser,
             on_copy_profile=self._copy_profile,
             on_remove_profile=self._remove_profile,
             on_import_profile=self._import_profile,
@@ -287,6 +290,18 @@ class Application:
             self._show_error(
                 f"The sidebar for {title} could not be opened: try again, and if it still does not "
                 "open, install or unpack ReflektorTTS again."
+            )
+
+    def _open_browser(self) -> None:
+        try:
+            open_browser(browser_program())
+        except BrowserMissingError as error:
+            self._show_error(str(error))
+        except OSError as error:
+            logger.warning("Cannot start the browser: %s", error)
+            self._show_error(
+                f"The ReflektorTTS browser could not be opened ({error.strerror or error}): "
+                "install ReflektorTTS again, then try again."
             )
 
     def _copy_profile(self, item: ProfileItem) -> None:

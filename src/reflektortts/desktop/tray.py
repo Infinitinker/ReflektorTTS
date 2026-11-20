@@ -20,7 +20,9 @@ class Tray:
 
     def __init__(
         self,
+        *,
         on_open: Callable[[], None],
+        on_open_browser: Callable[[], None],
         on_pause_toggle: Callable[[], None],
         on_quit: Callable[[], None],
         start_with_windows: Callable[[], bool | None],
@@ -30,6 +32,7 @@ class Tray:
         self._connected = False
         menu = pystray.Menu(
             pystray.MenuItem("Open", _menu_action(on_open), default=True),
+            pystray.MenuItem("Open ReflektorTTS browser", _menu_action(on_open_browser)),
             pystray.MenuItem(
                 lambda _item: "Resume reading" if self._paused else "Pause reading",
                 _menu_action(on_pause_toggle),
