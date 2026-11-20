@@ -1,4 +1,4 @@
-"""The browser's caption server: it answers the core, with the token, and no web page."""
+"""The browser's caption server: it answers the core and a browser started again, with the token, and no web page."""
 
 import json
 import urllib.error
@@ -25,7 +25,7 @@ _local = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 @pytest.fixture
 def served() -> Iterator[tuple[Captions, Endpoint]]:
     captions = Captions()
-    server = CaptionServer(captions)
+    server = CaptionServer(captions, on_show=lambda: None)
     endpoint = server.start()
     yield captions, endpoint
     server.stop()
@@ -80,3 +80,25 @@ def test_a_request_without_the_token_or_from_a_page_is_refused(
         headers = {**headers, "Authorization": f"Bearer {endpoint.token}"}
 
     assert get(endpoint, "/v1/playback", headers)[0] == 403
+
+
+def test_a_browser_started_again_brings_the_window_to_the_front() -> None:
+    shown: list[bool] = []
+    server = CaptionServer(Captions(), on_show=lambda: shown.append(True))
+    endpoint = server.start()
+    try:
+        assert post(endpoint, "/v1/show", {"Authorization": f"Bearer {endpoint.token}"}) == 200
+        assert post(endpoint, "/v1/show", {"Authorization": "Bearer wrong"}) == 403
+    finally:
+        server.stop()
+
+    assert shown == [True]
+
+
+def post(endpoint: Endpoint, path: str, headers: dict[str, str]) -> int:
+    request = urllib.request.Request(f"http://127.0.0.1:{endpoint.port}{path}", method="POST", headers=headers)
+    try:
+        with _local.open(request, timeout=5) as response:
+            return int(response.status)
+    except urllib.error.HTTPError as error:
+        return error.code

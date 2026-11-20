@@ -3,7 +3,9 @@ plays: the browser serves them on 127.0.0.1, at a port and with a token it write
 data folder, and both sides read and write the answers here. It imports no wx, so the core can use it.
 
 GET /v1/playback answers where the video is (Playback), often; GET /v1/track?key=... the caption
-track it names, once for each new track. Each request carries "Authorization: Bearer <token>"."""
+track it names, once for each new track. POST /v1/show brings the browser's window to the front: a
+browser started while another runs asks it to, and quits. Each request carries "Authorization:
+Bearer <token>"."""
 
 import json
 from dataclasses import dataclass
@@ -15,6 +17,7 @@ from reflektortts.user_dirs import data_dir
 ENDPOINT_FILE = "browser-endpoint.json"
 PLAYBACK_PATH = "/v1/playback"
 TRACK_PATH = "/v1/track"
+SHOW_PATH = "/v1/show"
 
 
 class LinkError(ValueError):

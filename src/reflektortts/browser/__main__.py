@@ -9,6 +9,7 @@ import wx
 
 from reflektortts.browser.captions import Captions
 from reflektortts.browser.link import Endpoint, LinkError, endpoint_path, read_endpoint, write_endpoint
+from reflektortts.browser.running import show_running
 from reflektortts.browser.server import CaptionServer
 from reflektortts.browser.window import Window
 from reflektortts.identity import app_name
@@ -29,15 +30,18 @@ def main() -> int:
         # WebView2 would otherwise keep its data next to python.exe. wxPython does not offer
         # wxWebViewConfiguration's data path, so this tells WebView2 itself.
         os.environ["WEBVIEW2_USER_DATA_FOLDER"] = str(data_dir() / BROWSER_DATA)
-    captions = Captions()
-    server = CaptionServer(captions)
-    endpoint = server.start()
     path = endpoint_path()
+    if show_running(path):
+        logger.info("Brought the browser that runs already to the front")
+        return 0
+    app = wx.App(redirect=False)  # type: ignore[no-untyped-call]  # Untyped in wxPython's stubs.
+    captions = Captions()
+    window = Window(app_name(), captions)
+    server = CaptionServer(captions, on_show=lambda: wx.CallAfter(window.come_forward))
+    endpoint = server.start()
     write_endpoint(endpoint, path)
     logger.info("Serving captions on port %d", endpoint.port)
     try:
-        app = wx.App(redirect=False)  # type: ignore[no-untyped-call]  # Untyped in wxPython's stubs.
-        window = Window(app_name(), captions)
         window.Show()
         logger.info("Started with %s", wx.version())  # type: ignore[no-untyped-call]  # Untyped in wxPython's stubs.
         app.MainLoop()  # type: ignore[no-untyped-call]  # Untyped in wxPython's stubs.

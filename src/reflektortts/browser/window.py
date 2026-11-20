@@ -82,6 +82,13 @@ class Window(wx.Frame):
         self._following.Start(FOLLOW_MS)
         self._follow_page()
 
+    def come_forward(self) -> None:
+        """Shows the window in front, restored if it was minimized, as asked by a browser started again."""
+        if self.IsIconized():
+            self.Iconize(iconize=False)
+        self.Show()
+        self.Raise()
+
     def _size_to_screen(self) -> None:
         """Gives the window its default size, or the screen's usable area if that is smaller, and
         centers it."""
