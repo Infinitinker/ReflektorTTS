@@ -175,7 +175,7 @@ def parse_profile(data: object, profile_id: str, schemas: PluginSchemas | None =
     _check_builds(sources, executables, schemas, name)
     return Profile(
         id=profile_id,
-        app=App(title=data["app"]["title"], year=data["app"]["year"]),
+        app=App(title=data["app"]["title"], year=data["app"].get("year")),
         match=Match(executables),
         sources=sources,
         overlay=overlay,

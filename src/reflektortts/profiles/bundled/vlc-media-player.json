@@ -1,8 +1,7 @@
 {
   "version": 2,
   "app": {
-    "title": "VLC media player",
-    "year": 2001
+    "title": "VLC media player"
   },
   "rating": "platinum",
   "tested_languages": "any",

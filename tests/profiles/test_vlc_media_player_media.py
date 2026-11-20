@@ -30,7 +30,7 @@ MEDIA = Path(__file__).parents[1] / "media" / "vlc"
 VIDEO = MEDIA / "test-video.mp4"
 LENGTH = 24
 """The video's length in seconds, as VLC reports it."""
-PROFILE = load_profile(BUNDLED_DIR / "vlc-media-player-2001.json")
+PROFILE = load_profile(BUNDLED_DIR / "vlc-media-player.json")
 ENGLISH = Languages("en", "en")
 """Input and output language, as in the check in VLC: nothing is translated."""
 MOMENTS = (2.0, 5.0, 8.0, 11.0, 15.0, 20.0)

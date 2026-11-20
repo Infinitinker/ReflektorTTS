@@ -20,7 +20,7 @@ A profile is one JSON file that tells ReflektorTTS how to recognize an app and w
 4. Give it a `rating` medal for how far you tested it, from `bronze` (tried briefly) to `platinum` (every text read, tested to the end), and list the languages you tested it with as `tested_languages`: the app's own and those you had it translated into, such as `["en", "pl"]`; [docs/profiles.md](docs/profiles.md) says what each one takes.
 5. Share it: open a pull request that adds it to `src/reflektortts/profiles/bundled/`, with its row and section in [SUPPORTED-APPS.md](SUPPORTED-APPS.md), or attach it to an app support issue.
 
-Name the file after the app and its release year, in lowercase with dashes, like `grand-theft-auto-2-1999.json`.
+Name the file after the app and, for a game, its release year, in lowercase with dashes, like `grand-theft-auto-2-1999.json`; a program that keeps its title from version to version has no year, like `vlc-media-player.json`.
 
 ## Code
 

@@ -22,8 +22,7 @@
     "app": {
       "type": "object",
       "required": [
-        "title",
-        "year"
+        "title"
       ],
       "additionalProperties": false,
       "properties": {
@@ -33,7 +32,7 @@
           "minLength": 1
         },
         "year": {
-          "description": "Year of the original release.",
+          "description": "Year of the original release, for an app another release could share the title with, such as a game and its remake. Left out for a program that keeps its title from version to version.",
           "type": "integer",
           "minimum": 1970,
           "maximum": 2100

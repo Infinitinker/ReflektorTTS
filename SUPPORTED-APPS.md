@@ -10,7 +10,7 @@ ReflektorTTS reads these apps as soon as they start, with the profile it comes w
 | [Grand Theft Auto: San Andreas](#grand-theft-auto-san-andreas) (2004) | Steam | 💎 Platinum | English, Polish | Subtitles and the help box | Yes |
 | [Mad Max](#mad-max) (2015) | Steam | 💎 Platinum | English, Polish | Subtitles, in the game language you choose | Yes |
 | [VLC media player](#vlc-media-player) (VLC 3) | videolan.org, installed | 💎 Platinum | Any language | The subtitles of the video playing, from its subtitle file, once the VLC integration is enabled | No |
-| [ReflektorTTS browser](#reflektortts-browser) (2026) | ReflektorTTS, run from source | 🥉 Bronze | English, Polish | The captions of YouTube's videos, a sentence at a time | No |
+| [ReflektorTTS browser](#reflektortts-browser) | ReflektorTTS, run from source | 🥉 Bronze | English, Polish | The captions of YouTube's videos, a sentence at a time | No |
 
 ## Ratings
 

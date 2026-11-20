@@ -80,7 +80,8 @@ def test_the_overlay_needs_the_builds_it_was_tested_with(tmp_path: Path) -> None
 @pytest.mark.parametrize(
     ("change", "message"),
     [
-        ({"app": {"title": "Test App"}}, "'year' is a required property"),
+        ({"app": {"year": 1999}}, "'title' is a required property"),
+        ({"app": {"title": "Test App", "year": 1960}}, "$.app.year"),
         ({"match": {"executables": []}}, "$.match.executables"),
         ({"match": {"executables": [{"name": "C:\\Apps\\test.exe"}]}}, "$.match.executables[0].name"),
         ({"match": {"executables": [{"name": "test.exe", "sha256": ["ABC"]}]}}, "$.match.executables[0].sha256[0]"),
@@ -313,6 +314,12 @@ def test_a_glossary_entry_that_cannot_be_used_is_refused(tmp_path: Path, entries
         load_profile(write(tmp_path, "app.json", VALID | {"glossary": {"en": entries}}))
 
     assert message in str(raised.value)
+
+
+def test_a_profile_may_leave_out_the_year(tmp_path: Path) -> None:
+    profile = load_profile(write(tmp_path, "test-app.json", VALID | {"app": {"title": "Test App"}}))
+
+    assert profile.app == App(title="Test App", year=None)
 
 
 def test_a_profile_saved_with_a_byte_order_mark_loads(tmp_path: Path) -> None:

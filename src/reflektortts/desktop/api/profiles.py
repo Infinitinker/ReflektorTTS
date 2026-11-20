@@ -111,8 +111,11 @@ def file_name(item: ProfileItem) -> str:
 
 
 def name_text(item: ProfileItem) -> str:
-    """The profile's name, e.g. "Grand Theft Auto 2 (1999)", or a broken one's file name."""
-    return f"{item.title} ({item.year})" if item.title is not None else file_name(item)
+    """The profile's name, e.g. "Grand Theft Auto 2 (1999)" or "VLC media player", or a broken one's
+    file name."""
+    if item.title is None:
+        return file_name(item)
+    return item.title if item.year is None else f"{item.title} ({item.year})"
 
 
 def overlay_text(item: ProfileItem) -> str:

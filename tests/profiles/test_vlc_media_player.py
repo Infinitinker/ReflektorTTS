@@ -7,7 +7,7 @@ from reflektortts.profiles.catalog import BUNDLED_DIR
 from reflektortts.profiles.loader import load_profile
 from reflektortts.stages.replace import create
 
-PROFILE = load_profile(BUNDLED_DIR / "vlc-media-player-2001.json")
+PROFILE = load_profile(BUNDLED_DIR / "vlc-media-player.json")
 
 
 def cleaned(text: str) -> str:

@@ -33,7 +33,7 @@ pytestmark = pytest.mark.e2e
 
 PORT = API_PORTS[NAMES["e2e"]]
 API = f"http://{HOST}:{PORT}/v1"
-PROFILE = "vlc-media-player-2001"
+PROFILE = "vlc-media-player"
 SUBTITLE = "[Music] Hello from the end-to-end test."
 LINE = "Hello from the end-to-end test."
 """The subtitle once the profile's stages have read it: the replace stage takes out "[Music]"."""

@@ -1,8 +1,7 @@
 {
   "version": 2,
   "app": {
-    "title": "ReflektorTTS browser",
-    "year": 2026
+    "title": "ReflektorTTS browser"
   },
   "rating": "bronze",
   "tested_languages": ["en", "pl"],
