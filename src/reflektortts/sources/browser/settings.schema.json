@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Browser source settings",
+  "description": "Reads the captions of the video the ReflektorTTS browser plays, a sentence at a time, in time with the video. For now, YouTube's videos. The video's captions must be turned on, in the language the profile reads. It has no settings.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {}
+}
