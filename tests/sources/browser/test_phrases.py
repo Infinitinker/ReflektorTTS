@@ -48,6 +48,12 @@ def test_a_pause_ends_a_phrase_in_a_track_without_punctuation() -> None:
     assert texts(group_phrases(lines, generated=False)) == ["so I went to the shop", "it was closed"]
 
 
+def test_a_sentence_ending_inside_a_line_ends_the_phrase_there() -> None:
+    lines = written((0, 2000, "Yes, I did. Then I went"), (2000, 4000, "home."))
+
+    assert texts(group_phrases(lines, generated=False)) == ["Yes, I did.", "Then I went home."]
+
+
 def test_sounds_are_left_out_and_end_a_phrase() -> None:
     lines = written((0, 2000, "and then"), (2000, 3000, "(Laughter)"), (3000, 5000, "we left."))
 
@@ -98,6 +104,24 @@ def test_a_stray_full_stop_does_not_make_a_track_punctuated() -> None:
     )
 
     assert texts(group_phrases(lines, generated=True))[-1] == "it rained"
+
+
+def test_a_generated_stretch_of_speech_is_split_into_its_sentences_and_speakers() -> None:
+    lines = (
+        CaptionLine(
+            0, 4000, "", (Word(0, "these are pine trees, right?\n>> Yeah, those are pine. There's something"),)
+        ),
+        CaptionLine(3000, 6000, "", (Word(3000, "that's just a little bit there."),)),
+    )
+
+    phrases = group_phrases(lines, generated=True)
+
+    assert texts(phrases) == [
+        "these are pine trees, right?",
+        "Yeah, those are pine.",
+        "There's something that's just a little bit there.",
+    ]
+    assert 0 < phrases[1].start_ms < phrases[2].start_ms < 3000
 
 
 def test_a_new_speaker_starts_a_phrase_and_the_mark_is_not_read() -> None:

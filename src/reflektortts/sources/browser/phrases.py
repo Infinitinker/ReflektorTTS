@@ -4,8 +4,10 @@ pauses. Either way a phrase is never longer than a listener can follow.
 
 Captions are written in lines that end where the screen runs out of room, and speakers pause in the
 middle of sentences, so read by lines or pauses, a sentence would be cut in two and its end translated
-as if it were the next speaker's answer. A track someone wrote is grouped by its lines; a generated
-one, whose lines overlap, by its words and their times."""
+as if it were the next speaker's answer. A line may also hold the end of one sentence and the start
+of the next, or a new speaker's (>>). So a track is grouped by its words, which it gives times for
+only in part: a track someone wrote, each line's; a generated one, each segment's, a word in most
+tracks and a stretch of speech in some. The words of a line or segment are spread evenly over it."""
 
 import bisect
 import re
@@ -14,8 +16,9 @@ from dataclasses import dataclass
 from reflektortts.browser.timed_text import CaptionLine
 
 WORD_MS = 300
-"""How long a generated word is taken to last: its track gives only when each word starts, about
-this far apart."""
+"""How long a word of a generated track is taken to last, unless the next segment starts sooner: its
+track gives only when each segment starts, and a segment of one word starts about this long after
+the one before it."""
 PUNCTUATED_WORDS = 40
 """A track with at least one sentence end in this many words has punctuation, and its phrases are its
 sentences; generated tracks have one in about 10 words, or none at all."""
@@ -36,6 +39,8 @@ SENTENCE_END = re.compile(r"[.!?…][\"'”»)\]]*$")
 CLAUSE_END = re.compile(r"[,;:]$")
 SOUND = re.compile(r"\[[^\]]*\]|\([^)]*\)|[♪♫][^♪♫]*[♪♫]?")
 """A note on what is heard, such as [Music] or (Laughter): a piece of only these is not read."""
+TOKEN = re.compile(rf"{SOUND.pattern}|\S+")
+"""A word, or a note on a sound with the words in it."""
 SPACE_BEFORE_PUNCTUATION = re.compile(r"\s+([.,!?;:…])")
 
 
@@ -53,6 +58,8 @@ class _Piece:
     text: str
     joined: bool
     """Whether it follows the piece before it without a space, as the end of a word does."""
+    line_start: bool
+    """Whether it starts a caption line, where a phrase too long may best be split."""
 
 
 def group_phrases(lines: tuple[CaptionLine, ...], generated: bool) -> list[Phrase]:  # noqa: FBT001 - as the track says
@@ -78,7 +85,9 @@ def group_phrases(lines: tuple[CaptionLine, ...], generated: bool) -> list[Phras
             continue
         while current and _words(current) + len(text.split()) > max_words:
             flush(_split_at(current))
-        current.append(_Piece(piece.start_ms, piece.end_ms, text, piece.joined and text == piece.text))
+        current.append(
+            _Piece(piece.start_ms, piece.end_ms, text, piece.joined and text == piece.text, piece.line_start)
+        )
         if SENTENCE_END.search(text):
             flush(len(current))
     flush(len(current))
@@ -94,17 +103,43 @@ def phrase_at(phrases: list[Phrase], ms: int) -> Phrase | None:
 
 
 def _pieces(lines: tuple[CaptionLine, ...], generated: bool) -> list[_Piece]:  # noqa: FBT001 - as the track says
-    """A written track's lines, or a generated track's words, in order of time."""
-    if not generated:
-        return [_Piece(line.start_ms, line.end_ms, line.text, joined=False) for line in lines]
+    """The track's words, and its notes on sounds, in order of time: those of each line or segment
+    spread evenly over its time, until the next one starts."""
+    segments = _segments(lines, generated)
     pieces = []
+    for index, segment in enumerate(segments):
+        words = TOKEN.findall(segment.text)
+        end = min(segment.end_ms, segments[index + 1].start_ms) if index + 1 < len(segments) else segment.end_ms
+        step = max(end - segment.start_ms, 0) / max(len(words), 1)
+        for number, word in enumerate(words):
+            start = segment.start_ms + round(number * step)
+            first = number == 0
+            pieces.append(
+                _Piece(
+                    start,
+                    segment.start_ms + round((number + 1) * step),
+                    word,
+                    segment.joined and first,
+                    segment.line_start and first,
+                )
+            )
+    return pieces
+
+
+def _segments(lines: tuple[CaptionLine, ...], generated: bool) -> list[_Piece]:  # noqa: FBT001 - as the track says
+    """What the track gives times for, in order of time: a written track's lines, a generated
+    track's segments."""
+    if not generated:
+        return [_Piece(line.start_ms, line.end_ms, line.text, joined=False, line_start=True) for line in lines]
+    segments = []
     for line in lines:
         for index, word in enumerate(line.words):
             # Most tracks put the space before a word, some (YouTube's translations) after it.
             joined = index > 0 and not word.text[:1].isspace() and not line.words[index - 1].text[-1:].isspace()
-            pieces.append(_Piece(word.start_ms, word.start_ms + WORD_MS, word.text.strip(), joined))
-    pieces.sort(key=lambda piece: piece.start_ms)
-    return pieces
+            end = word.start_ms + WORD_MS * max(len(word.text.split()), 1)
+            segments.append(_Piece(word.start_ms, end, word.text, joined, line_start=index == 0))
+    segments.sort(key=lambda segment: segment.start_ms)
+    return segments
 
 
 def _punctuated(pieces: list[_Piece]) -> bool:
@@ -115,9 +150,12 @@ def _punctuated(pieces: list[_Piece]) -> bool:
 
 def _split_at(pieces: list[_Piece]) -> int:
     """How many of the pieces to read as one phrase when the next would make it too long: up to
-    the last that ends a clause, or all of them."""
+    the last that ends a clause, else up to the last caption line's start, else all of them."""
     for index in range(len(pieces) - 1, 0, -1):
         if CLAUSE_END.search(pieces[index - 1].text):
+            return index
+    for index in range(len(pieces) - 1, 0, -1):
+        if pieces[index].line_start:
             return index
     return len(pieces)
 
