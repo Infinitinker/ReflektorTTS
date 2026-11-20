@@ -4,7 +4,7 @@ ReflektorTTS reads text through **sources**, processes it with **stages**, and s
 
 | Kind | Entry-point group | Contract | Built-in examples |
 |---|---|---|---|
-| Source | `reflektortts.sources` | `Source` in `pipeline/protocols.py` | `memory`, `avalanche`, `vlc` (`sources/`) |
+| Source | `reflektortts.sources` | `Source` in `pipeline/protocols.py` | `memory`, `avalanche`, `vlc`, `browser` (`sources/`) |
 | Stage | `reflektortts.stages` | `Stage` in `pipeline/protocols.py` | `tracker`, `replace`, `translate`, `pronounce`, `normalize` (`stages/`) |
 | TTS engine | `reflektortts.tts_engines` | `TtsEngine` in `tts/engine.py` | `piper`, `windows` (`tts/engines/`) |
 | Download source | `reflektortts.download_sources` | `DownloadSource` in `downloads/source.py` | `piper`, `argos` (`downloads/`) |
