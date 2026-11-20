@@ -14,6 +14,7 @@ import wx.html2
 
 from reflektortts.browser.address import address_for
 from reflektortts.browser.address_bar import AddressBar
+from reflektortts.browser.captions import HANDLER, Captions, page_script
 from reflektortts.browser.icons import app_icons, icon
 
 HOME = "https://www.youtube.com/"
@@ -54,7 +55,12 @@ class Window(wx.Frame):
         self._toolbar.SetSizer(padding)
 
         # Without a border of its own: the window's frame and the line above it are enough.
-        self._view = wx.html2.WebView.New(self, url=HOME, style=wx.BORDER_NONE)
+        self._view = wx.html2.WebView.New(self, style=wx.BORDER_NONE)
+        self._captions = Captions()
+        # Before the first page, so the page script runs in it too.
+        if not (self._view.AddScriptMessageHandler(HANDLER) and self._view.AddUserScript(page_script())):
+            logger.warning("The web view does not run the page script: captions cannot be read")
+        self._view.LoadURL(HOME)
         self._line = wx.Panel(self, size=wx.Size(-1, self.FromDIP(1)))
         self._line.SetBackgroundColour(wx.SystemSettings.GetColour(wx.SYS_COLOUR_3DLIGHT))
         column = wx.BoxSizer(wx.VERTICAL)
@@ -67,6 +73,9 @@ class Window(wx.Frame):
         self._view.Bind(wx.html2.EVT_WEBVIEW_NEWWINDOW, self._on_new_window)
         self._view.Bind(wx.html2.EVT_WEBVIEW_FULLSCREEN_CHANGED, self._on_full_screen)
         self._view.Bind(wx.html2.EVT_WEBVIEW_ERROR, self._on_error)
+        self._view.Bind(
+            wx.html2.EVT_WEBVIEW_SCRIPT_MESSAGE_RECEIVED, lambda event: self._captions.receive(event.GetString())
+        )
         self._bind_keys()
         self._following = wx.Timer(self)
         self.Bind(wx.EVT_TIMER, lambda _event: self._follow_page(), self._following)
