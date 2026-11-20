@@ -272,6 +272,12 @@ In the Ubuntu shell, install the system packages the Linux jobs install: PortAud
 sudo apt-get update && sudo apt-get install -y libportaudio2 xvfb stalonetray libgtk-3-0t64 libwebkit2gtk-4.1-0 libnotify4 libsdl2-2.0-0 libsm6 libxtst6 libxxf86vm1 libcurl4t64 libtiff6 libpcre2-32-0 libwebpdemux2
 ```
 
+To try the ReflektorTTS browser on videos, also install GStreamer's codecs, which WebKitGTK plays video with. The Linux jobs leave them out, since their tests play no video; without them, YouTube says the browser cannot play its videos:
+
+```bash
+sudo apt-get install -y gstreamer1.0-libav gstreamer1.0-plugins-bad
+```
+
 Ubuntu 26.04's own Python is newer than the 3.13 ReflektorTTS uses, so install 3.13 from the [deadsnakes PPA](https://launchpad.net/~deadsnakes/+archive/ubuntu/ppa), with venv and Tk, next to the system's Python:
 
 ```bash
