@@ -1,0 +1,35 @@
+{
+  "version": 2,
+  "app": {
+    "title": "ReflektorTTS browser",
+    "year": 2026
+  },
+  "rating": "bronze",
+  "tested_languages": ["en", "pl"],
+  "match": {
+    "executables": [{ "name": "reflektortts-browser.exe" }, { "name": "reflektortts-browser" }]
+  },
+  "sources": [
+    {
+      "type": "browser",
+      "name": "captions",
+      "poll_interval_ms": 200,
+      "stages": [
+        { "type": "tracker", "stable_ms": 0, "min_letters": 2 },
+        {
+          "type": "replace",
+          "rules": [
+            { "pattern": "\\[[^\\]]*\\]", "replace": "" },
+            { "pattern": "\\([^)]*\\)", "replace": "" },
+            { "pattern": "[♪♫][^♪♫]*[♪♫]?", "replace": "" },
+            { "pattern": "\\s-+\\s+", "replace": " " },
+            { "pattern": "^\\s*-+\\s*", "replace": "" },
+            { "pattern": "\\s{2,}", "replace": " " }
+          ]
+        },
+        { "type": "translate" },
+        { "type": "normalize", "text": false }
+      ]
+    }
+  ]
+}

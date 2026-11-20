@@ -49,6 +49,7 @@ def test_the_bundled_profiles_are_valid_and_do_not_clash() -> None:
         "grand-theft-auto-san-andreas-2004",
         "grand-theft-auto-vice-city-2002",
         "mad-max-2015",
+        "reflektortts-browser-2026",
         "vlc-media-player-2001",
     ]
 
