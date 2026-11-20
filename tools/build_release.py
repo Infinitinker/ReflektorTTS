@@ -5,13 +5,15 @@
   with one ReflektorTTS folder inside;
 - ReflektorTTS-<version>-sources.zip, the source code the release offers (see tools/sources.py).
 
-The folder holds reflektortts.exe (the desktop app with its own Python, built by PyInstaller), the
-sidebar in its sidebar folder (reflektortts-sidebar.exe, from the 64-bit native build), the 32-
-and 64-bit overlay builds, LICENSE.txt, COPYRIGHT.txt, THIRD-PARTY-NOTICES.txt and README.txt.
+The folder holds reflektortts.exe (the desktop app) and reflektortts-browser.exe (the ReflektorTTS
+browser), built by PyInstaller with the Python and the libraries they share, the sidebar in its
+sidebar folder (reflektortts-sidebar.exe, from the 64-bit native build), the 32- and 64-bit overlay
+builds, LICENSE.txt, COPYRIGHT.txt, THIRD-PARTY-NOTICES.txt and README.txt.
 
 PyInstaller does not see what ReflektorTTS finds only while it runs, so it is told: plugins are
-found through entry points (the package's metadata) and imported by name, the profiles, schemas
-and icon are data files, and some libraries bring native parts or data of their own.
+found through entry points (the package's metadata) and imported by name, the profiles, schemas,
+icon and the browser's page script are data files, and some libraries bring native parts or data of
+their own.
 
 A release is built from a commit, which its README.txt names, so every change must be committed,
 THIRD-PARTY-NOTICES.md included: it must be what tools/notices.py writes for the packages installed.
@@ -30,7 +32,9 @@ import argparse
 import os
 import shutil
 import subprocess
+from dataclasses import dataclass
 from importlib.metadata import metadata, version
+from importlib.util import find_spec
 from pathlib import Path
 
 import PyInstaller.__main__
@@ -46,35 +50,96 @@ from notices import NOTICES, SHIPPED_AS, is_current, notices, shipped_distributi
 from packaging.version import Version
 from sources import check_sources, write_sources
 
-ENTRY = Path("src/reflektortts/desktop/__main__.py")
 ICON = Path("src/reflektortts/icon.ico")
 BUILD = Path("build/release")
 NAME = "ReflektorTTS"
-"""The release's name: its files' names, its folder's and the product name in the exe."""
-EXE = "reflektortts"
-"""The program's file name, without .exe: lowercase, as the package's name."""
+"""The release's name: its files' names, its folder's and the product name in the exes."""
 OVERLAY_BUILDS = {"x86": Path("native/build/bin"), "x64": Path("native/build64/bin")}
 OVERLAY_FILES = ("reflektortts-overlay.dll", "reflektortts-inject.exe")
 SIDEBAR = Path("native/build64/bin/reflektortts-sidebar.exe")
 SIDEBAR_FOLDER = "sidebar"
 """The sidebar goes into this folder next to reflektortts.exe, where the desktop app finds it
-(RELEASE_FOLDER in desktop/sidebar/launcher.py), so the one program next to reflektortts.exe is not
-mistaken for one to start."""
-COLLECT = {
-    "--copy-metadata": ["reflektortts"],
-    "--collect-submodules": ["reflektortts", "num2words", "winrt"],
-    "--collect-data": ["reflektortts", "piper"],
-    "--collect-binaries": ["ctranslate2"],
-    "--collect-all": ["_sounddevice_data"],
-}
-"""What PyInstaller is told to take, by option:
+(RELEASE_FOLDER in desktop/sidebar/launcher.py), so it is not mistaken for a program to start."""
+
+
+@dataclass(frozen=True)
+class Program:
+    """A program PyInstaller builds: its entry script, its file name without .exe (lowercase, as the
+    package's name), the description Windows names it by, and what PyInstaller is told to take for
+    it, by the hook function that collects it (SPEC_PROGRAM), and the native libraries its packages
+    load by name, which PyInstaller cannot see, as package/file."""
+
+    entry: Path
+    exe: str
+    description: str
+    collect: dict[str, list[str]]
+    loaded: tuple[str, ...] = ()
+
+
+DESKTOP = Program(
+    Path("src/reflektortts/desktop/__main__.py"),
+    "reflektortts",
+    NAME,
+    {
+        "copy_metadata": ["reflektortts"],
+        "collect_submodules": ["reflektortts", "num2words", "winrt"],
+        "collect_data_files": ["reflektortts", "piper"],
+        "collect_dynamic_libs": ["ctranslate2"],
+        "collect_all": ["_sounddevice_data"],
+    },
+)
+"""The desktop app takes:
 - reflektortts: its entry points (metadata), every plugin module, and its data files;
 - num2words: one module per language, imported by name;
 - winrt: the Windows speech voices' modules, in a namespace package;
 - piper: the espeak-ng data it phonemizes with;
 - ctranslate2: its native libraries;
-- _sounddevice_data: the PortAudio library sound is played with.
+- _sounddevice_data: the PortAudio library sound is played with."""
+BROWSER = Program(
+    Path("src/reflektortts/browser/__main__.py"),
+    "reflektortts-browser",
+    f"{NAME} browser",
+    {"copy_metadata": ["reflektortts"], "collect_data_files": ["reflektortts"]},
+    ("wx/WebView2Loader.dll",),
+)
+"""The browser takes ReflektorTTS's data files, among them its page script and icon, and the loader
+of Microsoft Edge WebView2, which shows its pages, from wxPython. It is a program of its own, next
+to reflektortts.exe, because ReflektorTTS recognizes it by its executable's name
+(desktop/system/browser.py)."""
+PROGRAMS = (DESKTOP, BROWSER)
+SPEC_PROGRAM = """\
+def program(entry, name, version, collect, loaded, hooks, icon):
+    datas, binaries, hiddenimports = [], list(loaded), []
+    for package in collect.get("copy_metadata", []):
+        datas += copy_metadata(package)
+    for package in collect.get("collect_data_files", []):
+        datas += collect_data_files(package)
+    for package in collect.get("collect_dynamic_libs", []):
+        binaries += collect_dynamic_libs(package)
+    for package in collect.get("collect_submodules", []):
+        hiddenimports += collect_submodules(package)
+    for package in collect.get("collect_all", []):
+        more = collect_all(package)
+        datas += more[0]
+        binaries += more[1]
+        hiddenimports += more[2]
+    analysis = Analysis([entry], binaries=binaries, datas=datas, hiddenimports=hiddenimports, hookspath=[hooks])
+    exe = EXE(
+        PYZ(analysis.pure),
+        analysis.scripts,
+        [],
+        exclude_binaries=True,
+        name=name,
+        upx=False,
+        console=False,
+        version=version,
+        icon=[icon],
+    )
+    return [exe, analysis.binaries, analysis.datas]
 """
+"""The spec's function for one program. A spec is Python that PyInstaller runs with Analysis, PYZ, EXE
+and COLLECT defined; its one COLLECT puts the programs into one folder, where they share the files
+both need."""
 AS_SOURCE = ("num2words", "pystray")
 """LGPL packages, shipped as their .py files instead of inside the exe, so users can change or
 replace them, as the LGPL asks."""
@@ -107,12 +172,16 @@ Your apps, read aloud.
 
 Starting
   Run reflektortts.exe. Its icon appears next to the clock: right-click it to open the
-  window, pause reading or quit. Closing the window leaves ReflektorTTS running.
+  window, open the ReflektorTTS browser, pause reading or quit. Closing the window leaves
+  ReflektorTTS running.
 
   Start an app ReflektorTTS has a profile for (the window’s Profiles tab lists them): its
   text is read aloud. In apps with the overlay, Ctrl+Shift+R opens the settings panel.
   The Profiles tab’s Profile settings… button opens the same settings in the sidebar, for any
   app, also while it isn’t running.
+
+  To read YouTube’s videos aloud, open the ReflektorTTS browser (reflektortts-browser.exe)
+  from the window’s Status tab or the icon’s menu, and turn on a video’s captions.
 
 Voices and translation
   Windows voices work right away. More voices and translation models are downloaded only
@@ -148,15 +217,15 @@ Source code
 """
 
 
-def version_info(release: str, notice: str) -> str:
+def version_info(program: Program, release: str, notice: str) -> str:
     """The exe's Windows version resource. Windows names the app by its file description, e.g. in
-    notifications; without one it shows the file name, reflektortts.exe."""
+    notifications; without one it shows the file name, such as reflektortts.exe."""
     numbers = version_numbers(release)
     strings = {
-        "FileDescription": NAME,
+        "FileDescription": program.description,
         "ProductName": NAME,
-        "InternalName": EXE,
-        "OriginalFilename": f"{EXE}.exe",
+        "InternalName": program.exe,
+        "OriginalFilename": f"{program.exe}.exe",
         "FileVersion": release,
         "ProductVersion": release,
         "LegalCopyright": notice,
@@ -228,30 +297,59 @@ def write_hooks(folder: Path) -> Path:
     return folder
 
 
+def write_spec(release: str, notice: str) -> Path:
+    """Writes the spec PyInstaller builds the programs from, and each one's version resource."""
+    BUILD.mkdir(parents=True, exist_ok=True)
+    hooks = write_hooks(BUILD / "hooks")
+    calls = []
+    for program in PROGRAMS:
+        version_file = BUILD / f"{program.exe}-version.txt"
+        version_file.write_text(version_info(program, release, notice), "utf-8")
+        arguments = [
+            str(program.entry.resolve()),
+            program.exe,
+            str(version_file.resolve()),
+            program.collect,
+            [loaded_binary(library) for library in program.loaded],
+            str(hooks.resolve()),
+            str(ICON.resolve()),
+        ]
+        calls.append(f"    *program({', '.join(repr(argument) for argument in arguments)}),\n")
+    spec = (
+        "# Written by tools/build_release.py.\n"
+        "from PyInstaller.utils.hooks import (\n"
+        "    collect_all,\n    collect_data_files,\n    collect_dynamic_libs,\n    collect_submodules,\n"
+        "    copy_metadata,\n)\n\n\n"
+        f"{SPEC_PROGRAM}\n\n"
+        f"COLLECT(\n{''.join(calls)}    upx=False,\n    name={DESKTOP.exe!r},\n)\n"
+    )
+    path = BUILD / f"{DESKTOP.exe}.spec"
+    path.write_text(spec, "utf-8")
+    return path
+
+
+def loaded_binary(library: str) -> tuple[str, str]:
+    """A library of Program.loaded, as PyInstaller takes it: where it is, and the folder it goes to."""
+    package, _, file = library.partition("/")
+    spec = find_spec(package)
+    if spec is None or not spec.submodule_search_locations:
+        raise SystemExit(f"{package} is not installed: install the release extra.")
+    path = Path(spec.submodule_search_locations[0], file)
+    if not path.is_file():
+        raise SystemExit(f"{package} has no {file}: update loaded in tools/build_release.py.")
+    return str(path), package
+
+
 def build_exe(release: str, notice: str) -> Path:
     """Runs PyInstaller; returns the folder it built, named as the release (PyInstaller names it as
-    the exe)."""
-    BUILD.mkdir(parents=True, exist_ok=True)
-    version_file = BUILD / "version.txt"
-    version_file.write_text(version_info(release, notice), "utf-8")
-    hooks = write_hooks(BUILD / "hooks")
+    the desktop app's exe)."""
     arguments = [
-        str(ENTRY),
-        f"--name={EXE}",
-        "--windowed",
-        "--onedir",
+        str(write_spec(release, notice)),
         "--noconfirm",
         "--clean",
-        "--noupx",
-        f"--icon={ICON.resolve()}",
-        f"--version-file={version_file.resolve()}",
         f"--distpath={BUILD / 'dist'}",
         f"--workpath={BUILD / 'work'}",
-        f"--specpath={BUILD}",
-        f"--additional-hooks-dir={hooks.resolve()}",
     ]
-    for option, packages in COLLECT.items():
-        arguments += [f"{option}={package}" for package in packages]
     # PyInstaller looks for the DLLs binaries import on PATH too: only the Windows folders, so nothing
     # else installed on the build machine is taken (tools/msvc_runtime.py).
     path = os.environ["PATH"]
@@ -260,7 +358,7 @@ def build_exe(release: str, notice: str) -> Path:
         PyInstaller.__main__.run(arguments)
     finally:
         os.environ["PATH"] = path
-    return (BUILD / "dist" / EXE).rename(BUILD / "dist" / NAME)
+    return (BUILD / "dist" / DESKTOP.exe).rename(BUILD / "dist" / NAME)
 
 
 def remove_unused(folder: Path) -> None:
