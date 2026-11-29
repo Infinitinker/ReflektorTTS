@@ -79,17 +79,10 @@ def test_nothing_is_read_before_the_page_says_where_the_video_is(source: Browser
     assert source.read(ENGLISH) is None
 
 
-def test_captions_in_another_language_are_an_error(browser: FakeBrowser, source: BrowserSource) -> None:
-    browser.play(TrackInfo(key="abc/1", language="de", generated=False, translated_to=None), LINES, seconds=1.5)
-
-    with pytest.raises(BrowserError, match="captions are in German, not English: choose English captions"):
-        source.read(ENGLISH)
-
-
-def test_captions_youtube_translated_are_in_the_language_it_translated_to(
+def test_captions_are_read_in_the_input_language_whatever_the_track_says(
     browser: FakeBrowser, source: BrowserSource
 ) -> None:
-    browser.play(TrackInfo(key="abc/1", language="de", generated=True, translated_to="en"), LINES, seconds=1.5)
+    browser.play(TrackInfo(key="abc/1", language="de", generated=False, translated_to=None), LINES, seconds=1.5)
 
     assert source.read(ENGLISH) is not None
 

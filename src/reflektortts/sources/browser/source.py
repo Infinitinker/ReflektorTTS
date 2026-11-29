@@ -1,13 +1,14 @@
 """BrowserSource: the phrase of the captions being spoken in the video the ReflektorTTS browser plays,
 at the video's time. The browser keeps each video's caption track whole, so a phrase is read from its
-start, before its last line is on screen."""
+start, before its last line is on screen. As in every app, the captions are taken to be in the input
+language the user set: the user chooses them in the video's player."""
 
 import logging
 import time
 from collections.abc import Callable
 
 from reflektortts.browser.link import Playback, TrackInfo
-from reflektortts.languages import Languages, language_name, primary_language
+from reflektortts.languages import Languages
 from reflektortts.sources.browser.client import BrowserClient
 from reflektortts.sources.browser.errors import BrowserError, NotAnsweringError
 from reflektortts.sources.browser.phrases import Phrase, group_phrases, phrase_at
@@ -45,7 +46,7 @@ class BrowserSource:
         self._phrases: tuple[str, list[Phrase]] | None = None
         """The phrases of the latest track read, by its key."""
 
-    def read(self, languages: Languages) -> str | None:
+    def read(self, languages: Languages) -> str | None:  # noqa: ARG002 - Source.read(languages)
         playback = self._playback()
         if playback is None or playback.video is None or playback.ad:
             return None
@@ -53,7 +54,6 @@ class BrowserSource:
             self._check_track_comes(playback.video)
             return None
         self._video = None
-        _check_language(playback.track, languages)
         phrases = self._phrases_of(playback.track)
         if phrases is None:
             return None
@@ -103,12 +103,3 @@ class BrowserSource:
                 "Reading %d phrases from %d caption lines in %s", len(self._phrases[1]), len(lines), track.language
             )
         return self._phrases[1]
-
-
-def _check_language(track: TrackInfo, languages: Languages) -> None:
-    language = primary_language(track.translated_to or track.language)
-    if language != languages.input:
-        raise BrowserError(
-            f"The video's captions are in {language_name(language)}, not {language_name(languages.input)}: "
-            f"choose {language_name(languages.input)} captions in the video's player, under Settings."
-        )
