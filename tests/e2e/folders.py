@@ -1,5 +1,6 @@
 """The folders of the end-to-end test: its output folder, cleared before each run, and inside it
-the per-user folders ReflektorTTS and VLC are given instead of the real ones.
+the per-user folders ReflektorTTS and VLC are given instead of the real ones, and the programs
+that stand in for VLC and the ReflektorTTS browser.
 
 The per-user folders move through environment variables that platformdirs reads, so ReflektorTTS
 runs unchanged: on Windows WIN_PD_OVERRIDE_LOCAL_APPDATA (settings, profiles, logs, downloads) and
@@ -12,6 +13,7 @@ import sys
 import time
 from pathlib import Path
 
+from reflektortts.browser.link import ENDPOINT_FILE
 from reflektortts.identity import NAMES
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -25,6 +27,8 @@ MEDIA = OUTPUT / "media"
 """The video the fake VLC plays, and its subtitles."""
 FAKE_VLC = OUTPUT / "vlc"
 """The program the fake VLC runs as."""
+FAKE_BROWSER = OUTPUT / "browser"
+"""The program the fake ReflektorTTS browser runs as."""
 
 
 def user_folders() -> dict[str, str]:
@@ -39,6 +43,14 @@ def log_folder() -> Path:
     if sys.platform == "win32":
         return HOME / "Local" / NAMES["e2e"] / "logs"
     return HOME / "state" / NAMES["e2e"] / "log"
+
+
+def browser_endpoint() -> Path:
+    """Where ReflektorTTS looks for the browser's port and token in a run (endpoint_path in
+    browser/link.py)."""
+    if sys.platform == "win32":
+        return HOME / "Local" / NAMES["e2e"] / ENDPOINT_FILE
+    return HOME / "data" / NAMES["e2e"] / ENDPOINT_FILE
 
 
 def vlcrc() -> Path:

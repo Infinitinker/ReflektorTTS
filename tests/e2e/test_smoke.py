@@ -1,6 +1,8 @@
 """The end-to-end smoke test: the desktop app, run from source with per-user folders of its own,
 starts, enables the VLC integration, reads the subtitle of a video a fake VLC plays through the
-bundled VLC profile's stages, and notices when VLC closes; its log has no errors.
+bundled VLC profile's stages, and notices when VLC closes; then reads a sentence of the captions
+of a video a fake ReflektorTTS browser plays, through the browser profile, and notices when the
+browser closes; its log has no errors.
 
 It watches ReflektorTTS only through the local API and its logs, as any client could. It writes
 report.json into the output folder (folders.OUTPUT): the steps that passed and how long each
@@ -27,7 +29,16 @@ from reflektortts.api.server import HOST
 from reflektortts.desktop.system.tray_host import tray_available
 from reflektortts.identity import API_PORTS, NAMES
 from tests.e2e import folders
-from tests.e2e.programs import free_port, port_taken, start_fake_vlc, start_reflektortts, stop, vlc_running
+from tests.e2e.programs import (
+    browser_running,
+    free_port,
+    port_taken,
+    start_fake_browser,
+    start_fake_vlc,
+    start_reflektortts,
+    stop,
+    vlc_running,
+)
 
 pytestmark = pytest.mark.e2e
 
@@ -37,6 +48,9 @@ PROFILE = "vlc-media-player"
 SUBTITLE = "[Music] Hello from the end-to-end test."
 LINE = "Hello from the end-to-end test."
 """The subtitle once the profile's stages have read it: the replace stage takes out "[Music]"."""
+BROWSER_PROFILE = "reflektortts-browser"
+CAPTION = "Hello from the end-to-end test of the browser."
+"""The sentence the fake browser's two caption lines make, read as one line."""
 START_SECONDS = 120.0
 """How long ReflektorTTS gets to answer: a first start on a CI runner compiles every module."""
 EVENT_SECONDS = 60.0
@@ -113,6 +127,8 @@ async def _run(report: Report) -> None:
             )
         if vlc_running():
             raise AssertionError("VLC is running: close it, then run the test again.")
+        if browser_running():
+            raise AssertionError("The ReflektorTTS browser is running: close it, then run the test again.")
         report.seen["tray"] = tray_available()
         _write_video()
         vlc_port = free_port()
@@ -130,6 +146,7 @@ async def _run(report: Report) -> None:
                     await events.wait_for("the status sent on connecting", _is_status)
                     await _enable_integration(session, events)
                 await _read_subtitles(events, vlc_port, report)
+                await _read_captions(events, report)
     finally:
         _screenshot(report)
         stop(app)
@@ -160,6 +177,8 @@ async def _check_lists(session: aiohttp.ClientSession, report: Report) -> None:
     broken = [profile_id for profile_id, profile in profiles.items() if profile["state"] == "broken"]
     assert not broken, f"Broken bundled profiles: {', '.join(broken)}"
     assert profiles.get(PROFILE, {}).get("state") == "not_set_up", f"{PROFILE} is not waiting for its integration"
+    state = profiles.get(BROWSER_PROFILE, {}).get("state")
+    assert state == "not_running", f"{BROWSER_PROFILE} is {state}, not waiting for the browser"
     assert any(language["code"] == "en" for language in languages), "English is not among the languages"
 
 
@@ -191,6 +210,23 @@ async def _read_subtitles(events: Events, vlc_port: int, report: Report) -> None
         stop(vlc)
     with report.step("notices VLC closing"):
         await events.wait_for("VLC was gone", _reading(None))
+
+
+async def _read_captions(events: Events, report: Report) -> None:
+    with report.step("starts the browser"):
+        browser = start_fake_browser(folders.browser_endpoint(), folders.OUTPUT / "fake-browser.log")
+    try:
+        with report.step("finds the browser"):
+            await events.wait_for("the browser was found", _reading(BROWSER_PROFILE))
+        with report.step("reads the captions"):
+            line = await events.wait_for("a caption was read", lambda event: event["type"] == "line")
+            report.seen["caption"] = line
+            assert line["text"] == CAPTION, f"Read {line['text']!r}, not {CAPTION!r}"
+            assert line["source"] == "captions"
+    finally:
+        stop(browser)
+    with report.step("notices the browser closing"):
+        await events.wait_for("the browser was gone", _reading(None))
 
 
 def _is_status(event: dict[str, Any]) -> bool:
