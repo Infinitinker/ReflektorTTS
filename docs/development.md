@@ -234,6 +234,14 @@ What a language has besides, such as a voice preview sentence (`SAMPLES` in `src
 
 `THIRD-PARTY-NOTICES.md` is generated too, by `tools/notices.py`; [releasing.md](releasing.md#dependencies-and-notices) says when.
 
+## Pinned versions
+
+What CI installs comes at versions committed files fix, so a new release of a tool or a package reaches CI, and a release built on GitHub, only through a commit of the project's own. Each file below says how it is refreshed, and how to check a development machine against it.
+
+**The build backend**, hatchling, is pinned in `pyproject.toml`'s `[build-system]`. It is refreshed with the other pins, to hatchling's newest release (`pip index versions hatchling` lists them).
+
+**Every refresh** is one `build:` commit, before each release, and whenever a pinned version can no longer be installed. It holds the new versions and only the changes they need, such as fixes for a linter's new findings.
+
 ## End-to-end tests
 
 One smoke test, in `tests/e2e/`, runs the desktop app from source as a user does, and follows it through the local API as any client could. The app starts and lists the bundled profiles and the languages; it enables the VLC integration and finds a fake VLC (`tests/e2e/fake_vlc.py`, a small web server that answers as VLC's web interface does, run as a program named `vlc.exe` or `vlc`); it reads the subtitle of the video that VLC plays through the VLC profile's stages and notices VLC closing; it then starts a fake ReflektorTTS browser (`tests/e2e/fake_browser.py`, which serves one video's captions as the browser does, run as a program named `reflektortts-browser.exe` or `reflektortts-browser`), reads a sentence its two caption lines make as one line, notices the browser closing, and logs no errors. The usual test run leaves it out, so run it on its own:
