@@ -239,7 +239,7 @@ What CI installs comes at versions committed files fix, so a new release of a to
 
 **`tools/msys2-packages.txt`** pins MSYS2's MINGW64 and MINGW32 packages, those [native/README.md](../native/README.md#on-windows-with-msys2) installs: its roots, GCC, CMake and Ninja for both builds and Clang's tools in MINGW64, and everything they depend on, all from one date of MSYS2's package databases. CI installs exactly these files (`.github/actions/msys2`).
 
-- Refresh: bring MSYS2 up to date (`pacman -Syu`, again if pacman updated itself), then run `.venv\Scripts\python tools\msys2_packages.py write`, which reads MSYS2's package databases. Install the list's files, rebuild both builds, and run every C++ check. A new root joins with `write --add <full name>`, such as `mingw-w64-x86_64-gdb`.
+- Refresh: bring MSYS2 up to date (`pacman -Syu`, again if pacman updated itself), then run `.venv\Scripts\python tools\msys2_packages.py write`, which reads MSYS2's package databases. Install the list's files, rebuild both builds, and run every C++ check. A new root joins with `write --add <full name>`.
 - Check: `.venv\Scripts\python tools\msys2_packages.py check`. It compares only the listed packages, so other packages on the machine don't count.
 - MSYS2 keeps old files for a long time, but with no promise, so a list left far longer than a release cycle can stop installing. The refresh fixes it.
 
