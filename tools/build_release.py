@@ -6,8 +6,8 @@
 - ReflektorTTS-<version>-sources.zip, the source code the release offers (see tools/sources.py).
 
 The folder holds reflektortts.exe (the desktop app) and reflektortts-browser.exe (the ReflektorTTS
-browser), built by PyInstaller with the Python and the libraries they share, the sidebar in its
-sidebar folder (reflektortts-sidebar.exe, from the 64-bit native build), the 32- and 64-bit overlay
+browser), built by PyInstaller with the Python and the libraries they share, the sidebar
+(reflektortts-sidebar.exe, from the 64-bit native build) next to them, the 32- and 64-bit overlay
 builds, LICENSE.txt, COPYRIGHT.txt, THIRD-PARTY-NOTICES.txt and README.txt.
 
 PyInstaller does not see what ReflektorTTS finds only while it runs, so it is told: plugins are
@@ -57,9 +57,7 @@ NAME = "ReflektorTTS"
 OVERLAY_BUILDS = {"x86": Path("native/build/bin"), "x64": Path("native/build64/bin")}
 OVERLAY_FILES = ("reflektortts-overlay.dll", "reflektortts-inject.exe")
 SIDEBAR = Path("native/build64/bin/reflektortts-sidebar.exe")
-SIDEBAR_FOLDER = "sidebar"
-"""The sidebar goes into this folder next to reflektortts.exe, where the desktop app finds it
-(RELEASE_FOLDER in desktop/sidebar/launcher.py), so it is not mistaken for a program to start."""
+"""Goes next to reflektortts.exe, where the desktop app finds it (desktop/sidebar/launcher.py)."""
 
 
 @dataclass(frozen=True)
@@ -403,9 +401,7 @@ def copy_overlay(folder: Path) -> None:
 def copy_sidebar(folder: Path) -> None:
     if not SIDEBAR.is_file():
         raise SystemExit(f"Build the sidebar first (see native/README.md): {SIDEBAR} is missing.")
-    target = folder / SIDEBAR_FOLDER
-    target.mkdir(exist_ok=True)
-    shutil.copy2(SIDEBAR, target / SIDEBAR.name)
+    shutil.copy2(SIDEBAR, folder / SIDEBAR.name)
 
 
 def main() -> None:
