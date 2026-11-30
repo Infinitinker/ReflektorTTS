@@ -18,6 +18,7 @@ from tkinter import filedialog, messagebox
 
 from reflektortts.api.server import ApiError
 from reflektortts.arguments import Arguments
+from reflektortts.browser.link import endpoint_path
 from reflektortts.desktop.about import about
 from reflektortts.desktop.api.catalog import DownloadItem, DownloadList, DownloadProgress, other_voices, parse_list
 from reflektortts.desktop.api.client import (
@@ -294,7 +295,7 @@ class Application:
 
     def _open_browser(self) -> None:
         try:
-            open_browser(browser_program())
+            open_browser(browser_program(), endpoint_path())
         except BrowserMissingError as error:
             self._show_error(str(error))
         except OSError as error:

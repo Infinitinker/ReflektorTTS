@@ -1,6 +1,7 @@
 """How the browser source in the core asks the ReflektorTTS browser for the captions of the video it
-plays: the browser serves them on 127.0.0.1, at a port and with a token it writes to a file in the
-data folder, and both sides read and write the answers here. It imports no wx, so the core can use it.
+plays: the browser serves them on 127.0.0.1, at a port and with a token it writes to the file
+ReflektorTTS passes it, endpoint_path() in the data folder, and both sides read and write the answers
+here. It imports no wx, so the core can use it.
 
 GET /v1/playback answers where the video is (Playback), often; GET /v1/track?key=... the caption
 track it names, once for each new track. POST /v1/show brings the browser's window to the front: a
@@ -53,6 +54,8 @@ class Playback:
 
 
 def endpoint_path() -> Path:
+    """Where the core reads the browser's port and token, and the desktop app tells the browser to write
+    them."""
     return data_dir() / ENDPOINT_FILE
 
 
