@@ -106,12 +106,9 @@ jobs:
           cache: "false"
       - name: Include directions
         run: python tools/check_includes.py
-      # The 32-bit toolchain configures the 32-bit build, whose headers clang-tidy reads for it.
+      # With the 32-bit toolchain, which configures the 32-bit build, whose headers clang-tidy reads
+      # for it, and Clang's clang-format and clang-tidy.
       - uses: ./.github/actions/msys2
-        with:
-          packages: >-
-            mingw-w64-x86_64-clang mingw-w64-x86_64-clang-tools-extra
-            mingw-w64-i686-toolchain mingw-w64-i686-cmake mingw-w64-i686-ninja
       - name: Format
         shell: msys2 {0}
         run: git ls-files 'native/*.cpp' 'native/*.h' | xargs clang-format --dry-run --Werror

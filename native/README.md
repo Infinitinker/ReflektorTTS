@@ -79,7 +79,7 @@ native/build/bin/reflektortts-inject.exe gta2.exe
 
 or `--pid <id>` instead of the process name, with the injector from the build matching the app. `--port <port>`, after them, connects the overlay to a core on another port than the installed ReflektorTTS's 47821, such as a run from source's 47822; the core passes its own. The injector loads the DLL, then starts it through its one export, `reflektortts_start_overlay`, on a thread in the app, with the port as the thread's parameter. It exits with 3 if the app and the build differ in bitness (32-bit vs 64-bit), which the core uses to try another build.
 
-If the overlay does not appear, it writes what went wrong to the debugger output, each line starting with `[ReflektorTTS]`. Read it with [DebugView++](https://github.com/CobaltFusion/DebugViewPP) (open source), which shows the debugger output of 32- and 64-bit apps alike, or attach MSYS2's gdb to the app (`gdb -p <process ID>`, from MINGW32 for a 32-bit app), which prints each line as a warning.
+If the overlay does not appear, it writes what went wrong to the debugger output, each line starting with `[ReflektorTTS]`. Read it with [DebugView++](https://github.com/CobaltFusion/DebugViewPP) (open source), which shows the debugger output of 32- and 64-bit apps alike, or attach gdb to the app (`gdb -p <process ID>`), which prints each line as a warning. gdb is not one of the pinned packages: a 64-bit gdb from MSYS2's MINGW64 (`mingw-w64-x86_64-gdb`) can be added on top, for a 64-bit app (`tools/msys2_packages.py check`, without `--exact`, ignores packages the list doesn't name, but reports a listed one that installing gdb moves). MSYS2 has no 32-bit gdb any more, so for a 32-bit app DebugView++ is the way.
 
 ## The sidebar
 
@@ -152,12 +152,13 @@ It is built for Windows only, by the 64-bit build: other systems need a transpor
 
 The overlay must match the app's bitness: older games, including GTA2 and GTA San Andreas, are 32-bit, and most modern ones are 64-bit. Build both, each with its own MSYS2 toolchain, and give the core both folders: it uses the one that fits each app.
 
-Install the toolchains once from an MSYS2 shell:
+Install the packages CI builds with, both toolchains, CMake, Ninja, clang-format and clang-tidy, at the exact versions `tools/msys2-packages.txt` pins, from an MSYS2 shell that inherits Windows' `PATH`, so it finds the venv's Python and Git for Windows: open it with `msys2_shell.cmd -mingw64 -use-full-path`, from the MSYS2 folder. Then, in the repository root:
 
 ```bash
-pacman -S --needed git mingw-w64-i686-toolchain mingw-w64-i686-cmake mingw-w64-i686-ninja
-pacman -S --needed git mingw-w64-x86_64-toolchain mingw-w64-x86_64-cmake mingw-w64-x86_64-ninja
+pacman -U --needed $(.venv/Scripts/python tools/msys2_packages.py urls | tr -d '\r')
 ```
+
+MSYS2's own `git` works too, if you have it: the list leaves it out, and `tools/msys2_packages.py check` doesn't count it. "Pinned versions" in [docs/development.md](../docs/development.md#pinned-versions) says how to check a machine against the list and how the list is refreshed.
 
 The builds are named in `CMakePresets.json`, each a Ninja build with the toolchain of the shell it is run from:
 
@@ -190,4 +191,4 @@ The results are in `native/build/bin/` and `native/build64/bin/`: `reflektortts-
 
 ### Checks
 
-The `C++ checks` job of the `Checks` workflow checks this code: the include directions with `tools/check_includes.py`, the formatting with clang-format (`.clang-format` in the repository root) the code with clang-tidy (`.clang-tidy`), which reports the compiler's warnings as Clang sees them, for each build: the 64-bit code through the `ci` preset's compile commands and the 32-bit code through the `release-x86` preset's; GCC's warnings, by building the `ci` preset, which makes them errors; and the tests in `tests/`, with ctest. Every finding fails it. [C++ checks](../docs/development.md#c-checks) in docs/development.md says how to install clang-format and clang-tidy in MSYS2 and run them; run them, and both builds, before committing a change here.
+The `C++ checks` job of the `Checks` workflow checks this code: the include directions with `tools/check_includes.py`, the formatting with clang-format (`.clang-format` in the repository root) the code with clang-tidy (`.clang-tidy`), which reports the compiler's warnings as Clang sees them, for each build: the 64-bit code through the `ci` preset's compile commands and the 32-bit code through the `release-x86` preset's; GCC's warnings, by building the `ci` preset, which makes them errors; and the tests in `tests/`, with ctest. Every finding fails it. [C++ checks](../docs/development.md#c-checks) in docs/development.md says how to run clang-format and clang-tidy, which come with the packages [On Windows with MSYS2](#on-windows-with-msys2) installs; run them, and both builds, before committing a change here.

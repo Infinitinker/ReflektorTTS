@@ -17,7 +17,7 @@ ReflektorTTS is released for Windows. Linux is the second platform, planned: it 
 
 - [Python](https://www.python.org/downloads/) 3.13, with the `py` launcher and Tk (both come with python.org's installer).
 - [Git](https://git-scm.com/).
-- For the native code (the overlay and the sidebar): [MSYS2](https://www.msys2.org/), with its 32-bit and 64-bit MinGW toolchains, CMake and Ninja; [native/README.md](../native/README.md#on-windows-with-msys2) lists the packages. For the C++ checks, also clang-format and clang-tidy (see [C++ checks](#c-checks)).
+- For the native code (the overlay and the sidebar): [MSYS2](https://www.msys2.org/), with the packages `tools/msys2-packages.txt` lists: its 32-bit and 64-bit MinGW toolchains, CMake and Ninja, and clang-format and clang-tidy for the C++ checks; [native/README.md](../native/README.md#on-windows-with-msys2) says how to install them.
 - For building a release: Inno Setup 7 (see [releasing.md](releasing.md)).
 
 ## Setting up from source
@@ -175,13 +175,7 @@ The C++ code in `native/` is checked from the repository root. First, that each 
 
 A new folder in `native/overlay/src/` goes into `OVERLAY_FOLDERS` in `tools/check_includes.py`, at its place in the order, and into native/README.md.
 
-The formatting, with clang-format (configured in `.clang-format`), and the static analysis, with clang-tidy (configured in `.clang-tidy`, where each check turned off says why), run in the **MSYS2 MINGW64** shell. Install them once:
-
-```bash
-pacman -S --needed mingw-w64-x86_64-clang mingw-w64-x86_64-clang-tools-extra
-```
-
-Then, in the repository root:
+The formatting, with clang-format (configured in `.clang-format`), and the static analysis, with clang-tidy (configured in `.clang-tidy`, where each check turned off says why), run in the **MSYS2 MINGW64** shell. They come with the pinned packages ([native/README.md](../native/README.md#on-windows-with-msys2) says how to install them). In the repository root:
 
 ```bash
 git ls-files 'native/*.cpp' 'native/*.h' | xargs clang-format --dry-run --Werror
@@ -242,6 +236,12 @@ What CI installs comes at versions committed files fix, so a new release of a to
 
 - Refresh: make a venv afresh and install `.[dev,release]` and `pip-audit` into it without `-c`. Test the app, run every check, and put what `pip freeze --exclude-editable` prints below the file's header. Then add the lines only Linux installs, such as `python-xlib`: in WSL ([Linux checks on Windows](#linux-checks-on-windows-wsl)), in a fresh venv, install the wxPython wheel, then `.[dev]` and `pip-audit`, each with `-c` and the new file, and add each line of its `pip freeze --exclude-editable` that the file lacks, except wxPython's own, which names the wheel's URL. Then follow "Dependencies and notices" in [releasing.md](releasing.md#dependencies-and-notices): the notices, `tools/sources.py`, and the release's Python patch release in `.github/workflows/build-windows.yml`.
 - Check: `.venv\Scripts\pip install -e .[dev,release] -c tools\constraints.txt --dry-run` would install nothing but ReflektorTTS itself. Without `--dry-run`, it brings the venv to the pins.
+
+**`tools/msys2-packages.txt`** pins MSYS2's MINGW64 and MINGW32 packages, those [native/README.md](../native/README.md#on-windows-with-msys2) installs: its roots, GCC, CMake and Ninja for both builds and Clang's tools in MINGW64, and everything they depend on, all from one date of MSYS2's package databases. CI installs exactly these files (`.github/actions/msys2`).
+
+- Refresh: bring MSYS2 up to date (`pacman -Syu`, again if pacman updated itself), then run `.venv\Scripts\python tools\msys2_packages.py write`, which reads MSYS2's package databases. Install the list's files, rebuild both builds, and run every C++ check. A new root joins with `write --add <full name>`, such as `mingw-w64-x86_64-gdb`.
+- Check: `.venv\Scripts\python tools\msys2_packages.py check`. It compares only the listed packages, so other packages on the machine don't count.
+- MSYS2 keeps old files for a long time, but with no promise, so a list left far longer than a release cycle can stop installing. The refresh fixes it.
 
 **The build backend**, hatchling, is pinned in `pyproject.toml`'s `[build-system]`. It is refreshed with the other pins, to hatchling's newest release (`pip index versions hatchling` lists them).
 

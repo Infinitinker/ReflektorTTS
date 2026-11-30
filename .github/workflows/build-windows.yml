@@ -40,11 +40,16 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # Both toolchains, as in native/README.md: the 32-bit overlay is for 32-bit apps. MSYS2 calls
-      # MINGW32 deprecated, with no replacement for 32-bit builds, and only warns about it.
-      - uses: ./.github/actions/msys2
+      # The exact Python a release ships, as THIRD-PARTY-NOTICES.md holds its license; changed together
+      # with tools/constraints.txt and the notices. First, as the MSYS2 action runs its tool with it.
+      - uses: ./.github/actions/python
         with:
-          packages: mingw-w64-i686-toolchain mingw-w64-i686-cmake mingw-w64-i686-ninja
+          python-version: "3.13.16"
+
+      # The pinned packages, with both toolchains, as in native/README.md: the 32-bit overlay is for
+      # 32-bit apps. MSYS2 calls MINGW32 deprecated, with no replacement for 32-bit builds, and only
+      # warns about it.
+      - uses: ./.github/actions/msys2
       # The presets in native/CMakePresets.json, into native/build and native/build64, where
       # tools/build_release.py looks for the files.
       - name: Build the 32-bit overlay
@@ -60,11 +65,6 @@ jobs:
           cmake -S native --preset release
           cmake --build native/build64
 
-      # The exact Python a release ships, as THIRD-PARTY-NOTICES.md holds its license; changed together
-      # with tools/constraints.txt and the notices.
-      - uses: ./.github/actions/python
-        with:
-          python-version: "3.13.16"
       - name: Install
         run: python -m pip install -e .[release] -c tools/constraints.txt
 
