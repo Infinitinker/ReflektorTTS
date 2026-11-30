@@ -245,7 +245,11 @@ What CI installs comes at versions committed files fix, so a new release of a to
 
 **The build backend**, hatchling, is pinned in `pyproject.toml`'s `[build-system]`. It is refreshed with the other pins, to hatchling's newest release (`pip index versions hatchling` lists them).
 
+**The other pinned downloads** are named where they are: the release's Python (`python-version` in `.github/workflows/build-windows.yml`), the wxPython wheel (`.github/actions/wxpython`) and Inno Setup's installer with its SHA-256 (`INNO_SETUP_URL` and `INNO_SETUP_SHA256` in `.github/workflows/build-windows.yml`). Each moves by hand, with the files that name it.
+
 **Every refresh** is one `build:` commit, before each release, and whenever a pinned version can no longer be installed. It holds the new versions and only the changes they need, such as fixes for a linter's new findings.
+
+**Before the release, check the security notices of what the pins hold.** The Python packages are pip-audit's, in the `Advisories` workflow. No advisory database covers the MSYS2 packages and the libraries `native/CMakeLists.txt` fetches, so check by hand MSYS2's notices, their upstreams' (GCC, binutils, MinGW-w64, CMake, Clang) and those libraries' (Dear ImGui, nlohmann/json, MinHook, SDL, Catch2).
 
 ## End-to-end tests
 
