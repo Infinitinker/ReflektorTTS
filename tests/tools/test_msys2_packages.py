@@ -171,6 +171,20 @@ def test_write_refuses_a_root_that_is_not_a_mingw_package(tmp_path: Path) -> Non
         msys2_packages.write(tmp_path / "msys2-packages.txt", root, add=["gcc"], decompress=plain)
 
 
+def test_write_refuses_a_root_that_another_package_provides(tmp_path: Path) -> None:
+    root = sync(tmp_path / "msys64", [Package(f"{X64}gcc-libs", "16.2.0-6", provides=(f"{X64}cc-libs=16.2.0-6",))])
+
+    with pytest.raises(PackageError, match=rf"package databases: {X64}cc-libs\."):
+        msys2_packages.write(tmp_path / "msys2-packages.txt", root, add=[f"{X64}cc-libs"], decompress=plain)
+
+
+def test_write_refuses_a_root_with_a_version_constraint(tmp_path: Path) -> None:
+    root = sync(tmp_path / "msys64", [Package(f"{X64}gcc", "16.2.0-6")])
+
+    with pytest.raises(PackageError, match=rf"package databases: {X64}gcc>=16\."):
+        msys2_packages.write(tmp_path / "msys2-packages.txt", root, add=[f"{X64}gcc>=16"], decompress=plain)
+
+
 def test_write_refuses_to_remove_what_is_not_a_root(tmp_path: Path) -> None:
     root = sync(tmp_path / "msys64", [Package(f"{X64}gcc", "16.2.0-6")])
     path = tmp_path / "msys2-packages.txt"

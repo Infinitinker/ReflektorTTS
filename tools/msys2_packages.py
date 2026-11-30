@@ -18,10 +18,11 @@ Run it from the repository root:
     python tools/msys2_packages.py check [--exact]
 
 write recomputes the list from the package databases, with roots added or removed by their full
-names, and fails on a root or a dependency the databases lack or a version that does not meet a
-dependency's constraint. urls prints the repository's URL of each package file. check prints every
-listed package that is not installed at its version, and exits with 1 if there is one; with
---exact, CI's check, the installed MINGW64 and MINGW32 packages must also be exactly the listed ones.
+names, and fails on a root that is not a package's own name in the databases, a dependency they
+lack or a version that does not meet a dependency's constraint. urls prints the repository's URL
+of each package file. check prints every listed package that is not installed at its version, and
+exits with 1 if there is one; with --exact, CI's check, the installed MINGW64 and MINGW32 packages
+must also be exactly the listed ones.
 """
 
 import argparse
@@ -349,7 +350,15 @@ def write(
     if not roots:
         message = "The list has no roots: name one with --add."
         raise PackageError(message)
-    packages = closure(synced(msys2_root, decompress or zstd(msys2_root)), sorted(roots))
+    databases = synced(msys2_root, decompress or zstd(msys2_root))
+    unknown = sorted(root for root in add if root not in databases)
+    if unknown:
+        message = (
+            f"Not the name of a package in MSYS2's package databases: {', '.join(unknown)}. "
+            "Name a root by its package's own full name, without a version."
+        )
+        raise PackageError(message)
+    packages = closure(databases, sorted(roots))
     path.write_text(list_text(packages, roots, database_date(msys2_root)), encoding="utf-8", newline="\n")
     return packages
 
