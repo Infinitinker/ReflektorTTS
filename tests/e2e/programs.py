@@ -93,7 +93,7 @@ def start_fake_browser(endpoint_file: Path, log: Path) -> subprocess.Popen[bytes
     program = python_named(FAKE_BROWSER, BROWSER_PROGRAM.removesuffix(".exe"))
     with log.open("wb") as output:
         return subprocess.Popen(  # noqa: S603 - the test's own fake browser
-            [str(program), "-I", fake_browser.__file__, str(endpoint_file)],
+            [str(program), "-I", fake_browser.__file__, "--endpoint", str(endpoint_file)],
             stdout=output,
             stderr=subprocess.STDOUT,
         )

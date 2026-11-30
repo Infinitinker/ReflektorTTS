@@ -1,7 +1,9 @@
 """Starts the ReflektorTTS browser, a program of its own next to the desktop app's: in a release, next
 to reflektortts.exe; run from source, the launcher pip installs next to the venv's Python. It is
 started by that program, never as python -m reflektortts.browser, since ReflektorTTS recognizes it
-by its executable's name. A browser that runs already comes to the front instead."""
+by its executable's name. It is told where to write its port and token, --endpoint, where the core
+reads them; started without it, it only says how to start it. A browser that runs
+already comes to the front instead."""
 
 import subprocess
 import sys
@@ -19,9 +21,9 @@ def browser_program() -> Path:
     return Path(sys.executable).parent / PROGRAM
 
 
-def open_browser(program: Path) -> None:
-    """Starts the browser. Raises BrowserMissingError if the program is missing, OSError if it cannot
-    be started."""
+def open_browser(program: Path, endpoint_file: Path) -> None:
+    """Starts the browser, which writes its port and token to endpoint_file. Raises
+    BrowserMissingError if the program is missing, OSError if it cannot be started."""
     if not program.is_file():
         if getattr(sys, "frozen", False):
             raise BrowserMissingError(
@@ -32,4 +34,4 @@ def open_browser(program: Path) -> None:
             f"The ReflektorTTS browser cannot be opened: {PROGRAM} is missing next to Python. "
             "Install ReflektorTTS again with pip install -e ."
         )
-    subprocess.Popen([str(program)])  # noqa: S603 - ReflektorTTS's own browser
+    subprocess.Popen([str(program), "--endpoint", str(endpoint_file)])  # noqa: S603 - ReflektorTTS's own browser

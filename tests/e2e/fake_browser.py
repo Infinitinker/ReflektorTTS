@@ -5,7 +5,7 @@ browser profile.
 
 The test runs it as a program named like the browser's (programs.start_fake_browser), since
 ReflektorTTS finds the browser by that name. It uses only the standard library: it may run without
-the project's packages. Argument: the endpoint file's path.
+the project's packages. Arguments: --endpoint FILE, as ReflektorTTS starts the browser.
 """
 
 import json
@@ -65,4 +65,4 @@ def serve(endpoint_file: Path) -> None:
 
 
 if __name__ == "__main__":
-    serve(Path(sys.argv[1]))
+    serve(Path(sys.argv[sys.argv.index("--endpoint") + 1]))

@@ -1,4 +1,5 @@
-"""Entry point of the browser: reflektortts-browser, or python -m reflektortts.browser."""
+"""Entry point of the browser: reflektortts-browser --endpoint FILE, which ReflektorTTS starts it
+with (arguments.py)."""
 
 import logging
 import os
@@ -7,8 +8,9 @@ from pathlib import Path
 
 import wx
 
+from reflektortts.browser.arguments import ArgumentError, parse_arguments
 from reflektortts.browser.captions import Captions
-from reflektortts.browser.link import Endpoint, LinkError, endpoint_path, read_endpoint, write_endpoint
+from reflektortts.browser.link import Endpoint, LinkError, read_endpoint, write_endpoint
 from reflektortts.browser.running import show_running
 from reflektortts.browser.server import CaptionServer
 from reflektortts.browser.window import Window
@@ -24,13 +26,22 @@ any other browser's."""
 logger = logging.getLogger(__name__)
 
 
+USAGE_EXIT_CODE = 2
+
+
 def main() -> int:
     log_to_file(log_dir() / LOG_FILE)
+    try:
+        arguments = parse_arguments(sys.argv[1:])
+    except ArgumentError as error:
+        logger.warning("%s", error)
+        _report(str(error))
+        return USAGE_EXIT_CODE
     if sys.platform == "win32":
         # WebView2 would otherwise keep its data next to python.exe. wxPython does not offer
         # wxWebViewConfiguration's data path, so this tells WebView2 itself.
         os.environ["WEBVIEW2_USER_DATA_FOLDER"] = str(data_dir() / BROWSER_DATA)
-    path = endpoint_path()
+    path = arguments.endpoint
     if show_running(path):
         logger.info("Brought the browser that runs already to the front")
         return 0
@@ -49,6 +60,13 @@ def main() -> int:
         server.stop()
         _remove_endpoint(endpoint, path)
     return 0
+
+
+def _report(message: str) -> None:
+    """Shows why the browser cannot start in a message box, as it has no window yet."""
+    app = wx.App(redirect=False)  # type: ignore[no-untyped-call]  # Untyped in wxPython's stubs.
+    wx.MessageBox(message, f"{app_name()} browser", wx.OK | wx.ICON_ERROR)
+    app.Destroy()
 
 
 def _remove_endpoint(endpoint: Endpoint, path: Path) -> None:
