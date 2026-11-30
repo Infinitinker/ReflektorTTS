@@ -2,7 +2,7 @@
 to reflektortts.exe; run from source, the launcher pip installs next to the venv's Python. It is
 started by that program, never as python -m reflektortts.browser, since ReflektorTTS recognizes it
 by its executable's name. It is told where to write its port and token, --endpoint, where the core
-reads them; started without it, it only says to open it from ReflektorTTS. A browser that runs
+reads them; started without it, it only says how to start it. A browser that runs
 already comes to the front instead."""
 
 import subprocess

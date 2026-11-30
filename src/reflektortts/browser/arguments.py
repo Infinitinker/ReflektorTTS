@@ -1,22 +1,21 @@
-"""Reads the browser's command line: --endpoint FILE, where to write the port and token the core
-reads the captions with (link.py). ReflektorTTS passes it when it opens the browser, so a browser
-started by hand, without it, says how to open it instead of browsing without being read."""
+"""Reads the browser's command line: --endpoint <file>, where to write the port and token the core
+reads the captions with (link.py). ReflektorTTS passes it when it opens the browser. A missing,
+unknown or repeated argument raises ArgumentError, worded as the sidebar's (native/sidebar), ending
+with how to start the browser."""
 
-import argparse
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import NoReturn
 
-OPEN_FROM_APP = (
-    "Open the ReflektorTTS browser from ReflektorTTS: start ReflektorTTS, then choose Open ReflektorTTS "
-    "browser in its Status tab or in the menu of its icon next to the clock."
-)
-"""What a browser started without ReflektorTTS's arguments tells the user."""
+ENDPOINT = "--endpoint"
+USAGE = f"Start it as: reflektortts-browser {ENDPOINT} <file>"
 
 
 class ArgumentError(Exception):
-    """The command line is not one ReflektorTTS starts the browser with; str() says what is wrong."""
+    """The command line is not one the browser can start with; str() says why and how to start it."""
+
+    def __init__(self, what: str) -> None:
+        super().__init__(f"{what} {USAGE}")
 
 
 @dataclass(frozen=True)
@@ -24,13 +23,17 @@ class BrowserArguments:
     endpoint: Path
 
 
-class _Parser(argparse.ArgumentParser):
-    def error(self, message: str) -> NoReturn:
-        raise ArgumentError(message)
-
-
 def parse_arguments(arguments: Sequence[str]) -> BrowserArguments:
-    """Raises ArgumentError if --endpoint is missing or an argument is unknown."""
-    parser = _Parser(prog="reflektortts-browser", add_help=False)
-    parser.add_argument("--endpoint", type=Path, required=True)
-    return BrowserArguments(parser.parse_args(arguments).endpoint)
+    endpoint: str | None = None
+    remaining = iter(arguments)
+    for name in remaining:
+        if name != ENDPOINT:
+            raise ArgumentError(f'Unknown argument "{name}".')
+        if endpoint is not None:
+            raise ArgumentError(f"{name} is given twice.")
+        endpoint = next(remaining, None)
+        if endpoint is None:
+            raise ArgumentError(f"Nothing given after {name}.")
+    if endpoint is None:
+        raise ArgumentError("No endpoint file given, so ReflektorTTS could not read the captions.")
+    return BrowserArguments(Path(endpoint))

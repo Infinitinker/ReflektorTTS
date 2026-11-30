@@ -8,7 +8,7 @@ from pathlib import Path
 
 import wx
 
-from reflektortts.browser.arguments import OPEN_FROM_APP, ArgumentError, parse_arguments
+from reflektortts.browser.arguments import ArgumentError, parse_arguments
 from reflektortts.browser.captions import Captions
 from reflektortts.browser.link import Endpoint, LinkError, read_endpoint, write_endpoint
 from reflektortts.browser.running import show_running
@@ -34,8 +34,8 @@ def main() -> int:
     try:
         arguments = parse_arguments(sys.argv[1:])
     except ArgumentError as error:
-        logger.warning("Not started by ReflektorTTS: %s", error)
-        _tell(OPEN_FROM_APP)
+        logger.warning("%s", error)
+        _report(str(error))
         return USAGE_EXIT_CODE
     if sys.platform == "win32":
         # WebView2 would otherwise keep its data next to python.exe. wxPython does not offer
@@ -62,10 +62,10 @@ def main() -> int:
     return 0
 
 
-def _tell(message: str) -> None:
-    """Shows the message in a message box, as the browser has no window yet."""
+def _report(message: str) -> None:
+    """Shows why the browser cannot start in a message box, as it has no window yet."""
     app = wx.App(redirect=False)  # type: ignore[no-untyped-call]  # Untyped in wxPython's stubs.
-    wx.MessageBox(message, f"{app_name()} browser", wx.OK | wx.ICON_INFORMATION)
+    wx.MessageBox(message, f"{app_name()} browser", wx.OK | wx.ICON_ERROR)
     app.Destroy()
 
 
