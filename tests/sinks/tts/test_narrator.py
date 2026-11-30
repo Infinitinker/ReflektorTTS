@@ -2,15 +2,13 @@
 
 from collections.abc import Callable
 
-from reflektortts.sinks.tts.client import TtsServiceError
+from reflektortts.sinks.tts.client import TtsProcessError
 from reflektortts.sinks.tts.narrator import Narrator
-from reflektortts.tts.service import NewLine
+from reflektortts.tts.process import NewLine, SpeakingListener
 
 
 class FakeClient:
-    def __init__(
-        self, voice: str, on_speaking: Callable[[bool], None], on_exit: Callable[[], None] = lambda: None
-    ) -> None:
+    def __init__(self, voice: str, on_speaking: SpeakingListener, on_exit: Callable[[], None] = lambda: None) -> None:
         self.voice = voice
         self.on_speaking = on_speaking
         self.on_exit = on_exit
@@ -25,7 +23,7 @@ class FakeClient:
         self.said.append(text)
         self.how.append((rate, new_line))
 
-    def stop(self, drop_waiting: bool) -> None:
+    def stop(self, *, drop_waiting: bool) -> None:
         self.stopped += 1
         self.dropped_waiting.append(drop_waiting)
 
@@ -41,13 +39,13 @@ class Clients:
         self.started: list[FakeClient] = []
 
     def start(
-        self, voice: str, on_speaking: Callable[[bool], None], on_exit: Callable[[], None] = lambda: None
+        self, voice: str, on_speaking: SpeakingListener, on_exit: Callable[[], None] = lambda: None
     ) -> FakeClient:
         self.started.append(FakeClient(voice, on_speaking, on_exit))
         return self.started[-1]
 
 
-def started(clients: Clients, on_speaking: Callable[[bool], None] = lambda active: None) -> Narrator:
+def started(clients: Clients, on_speaking: SpeakingListener = lambda **_: None) -> Narrator:
     """A narrator with its voice loaded, as while an app is read."""
     narrator = Narrator("piper:a", clients.start, on_speaking)
     narrator.start()
@@ -79,7 +77,8 @@ def test_the_voice_is_loaded_only_once_started_and_unloaded_when_closed() -> Non
     narrator.start()
 
     assert [client.voice for client in clients.started] == ["windows:Microsoft Adam"] * 2
-    assert clients.started[0].closed and not clients.started[1].closed
+    assert clients.started[0].closed
+    assert not clients.started[1].closed
 
 
 def test_pause_stops_the_current_line_and_drops_new_ones_until_resumed() -> None:
@@ -96,7 +95,7 @@ def test_pause_stops_the_current_line_and_drops_new_ones_until_resumed() -> None
     assert not narrator.paused
 
 
-def test_switching_voice_starts_a_new_service_and_closes_the_old_one() -> None:
+def test_switching_voice_starts_a_new_process_and_closes_the_old_one() -> None:
     clients = Clients()
     narrator = started(clients)
 
@@ -113,18 +112,18 @@ def test_switching_voice_starts_a_new_service_and_closes_the_old_one() -> None:
 def test_speaking_is_reported_across_a_voice_switch() -> None:
     clients = Clients()
     reported: list[bool] = []
-    narrator = started(clients, on_speaking=reported.append)
+    narrator = started(clients, on_speaking=lambda *, active: reported.append(active))
 
-    clients.started[0].on_speaking(True)
+    clients.started[0].on_speaking(active=True)
     narrator.use_voice("windows:Microsoft Adam")
-    clients.started[1].on_speaking(True)
-    clients.started[0].on_speaking(False)
-    clients.started[1].on_speaking(False)
+    clients.started[1].on_speaking(active=True)
+    clients.started[0].on_speaking(active=False)
+    clients.started[1].on_speaking(active=False)
 
     assert reported == [True, False]
 
 
-def test_lines_wait_their_turn_at_normal_speed_until_configured() -> None:
+def test_lines_wait_their_turn_at_the_usual_speech_rate_until_configured() -> None:
     clients = Clients()
     narrator = started(clients)
 
@@ -145,7 +144,7 @@ def test_stopping_a_line_keeps_the_waiting_ones_and_pausing_drops_them() -> None
     assert clients.started[0].dropped_waiting == [False, True]
 
 
-def test_close_closes_the_service() -> None:
+def test_close_closes_the_process() -> None:
     clients = Clients()
     narrator = started(clients)
 
@@ -158,10 +157,10 @@ def test_pause_and_stop_work_after_the_tts_process_died() -> None:
     clients = Clients()
     narrator = started(clients)
 
-    def dead(drop_waiting: bool) -> None:
-        raise TtsServiceError("Speech stopped working (exit code 1): see the log.")
+    def dead(*, drop_waiting: bool) -> None:
+        raise TtsProcessError("Speech stopped working (exit code 1): see the log.")
 
-    clients.started[0].stop = dead  # type: ignore[method-assign]
+    clients.started[0].stop = dead  # type: ignore[method-assign]  # Its TTS process died.
 
     narrator.stop_line()
     narrator.pause()

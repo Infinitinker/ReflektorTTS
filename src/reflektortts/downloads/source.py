@@ -11,7 +11,7 @@ from reflektortts.entry_points import load_plugins
 
 logger = logging.getLogger(__name__)
 
-GROUP = "reflektortts.downloads"
+GROUP = "reflektortts.download_sources"
 
 type Progress = Callable[[int, int | None], None]
 """Called with the bytes downloaded so far and the total, if known."""
@@ -27,20 +27,20 @@ class Entry:
     """Something the user can download."""
 
     id: str
-    """Unique across sources: the source's name, a colon, and the source's own ID."""
+    """Unique across download sources: the download source's name, a colon, and its own ID."""
     kind: Kind
     name: str
     languages: tuple[str, ...]
     """ISO 639-1: a voice's language, or a translation's from and to."""
     size: int | None
-    """In bytes, if the source knows it."""
+    """In bytes, if the download source knows it."""
     license: str | None
-    """As the source publishes it (e.g. a voice's model card), or None if it does not."""
+    """As the download source publishes it (e.g. a voice's model card), or None if it does not."""
     page: str
     """Where the user can read more about it."""
     installed: bool
-    source_title: str
-    """The source's name as shown to users, e.g. "Argos Translate"."""
+    download_source_title: str
+    """The download source's name as shown to users, e.g. "Argos Translate"."""
 
 
 class DownloadError(Exception):
@@ -61,7 +61,7 @@ class DownloadStateError(DownloadError):
 
 
 class DownloadSource(Protocol):
-    def entries(self, refresh: bool) -> list[Entry]:
+    def entries(self, *, refresh: bool) -> list[Entry]:
         """Its entries, in the languages ReflektorTTS supports. refresh fetches the list from the
         internet, falling back to the cached one; otherwise the cached list is used if there is one."""
 
@@ -72,20 +72,20 @@ class DownloadSource(Protocol):
 
 
 @dataclass(frozen=True)
-class DownloadPlugin:
-    """What a download source plugin registers under the reflektortts.downloads entry-point group."""
+class DownloadSourcePlugin:
+    """What a download source plugin registers under the reflektortts.download_sources entry-point group."""
 
     name: str
     """Starts its entries' IDs, e.g. "piper"."""
     create: Callable[[Path], DownloadSource]
-    """Creates the source, given a folder of its own for cached lists."""
+    """Creates the download source, given a folder of its own for cached lists."""
 
 
-def download_plugins() -> dict[str, DownloadPlugin]:
+def download_source_plugins() -> dict[str, DownloadSourcePlugin]:
     """The download sources by name; of two with the same name, the first is kept and the other
     logged and skipped."""
-    plugins: dict[str, DownloadPlugin] = {}
-    for plugin in load_plugins(GROUP, DownloadPlugin):
+    plugins: dict[str, DownloadSourcePlugin] = {}
+    for plugin in load_plugins(GROUP, DownloadSourcePlugin):
         if plugin.name in plugins:
             logger.warning("Two download sources are named %s; keeping the first, skipping the other", plugin.name)
             continue

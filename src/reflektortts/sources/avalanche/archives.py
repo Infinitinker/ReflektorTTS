@@ -8,6 +8,7 @@ hash, u32 offset in the .arc, u32 compressed size, u32 size}. A file is stored a
 sizes match, otherwise as raw deflate: one stream, or one per chunk.
 """
 
+import itertools
 import struct
 import zlib
 from dataclasses import dataclass
@@ -71,7 +72,7 @@ class Archive:
         bounds = [*entry.chunks, (entry.size, entry.compressed_size)]
         data = bytearray()
         first = None
-        for (begin, compressed_begin), (next_begin, compressed_end) in zip(bounds, bounds[1:], strict=False):
+        for (begin, compressed_begin), (next_begin, compressed_end) in itertools.pairwise(bounds):
             if next_begin <= start or begin >= end:
                 continue
             if first is None:
@@ -116,8 +117,8 @@ def read_tab(tab: Path) -> dict[int, ArchiveEntry]:
         (alignment, chunked) = struct.unpack_from("<II", data, 0)
         if alignment != ALIGNMENT:
             raise ArchiveError(
-                f"{tab.name} is not an archive table of the game version the profile was written for: "
-                "look for a profile for this version."
+                f"{tab.name} is not an archive table of the game build the profile was written for: "
+                "look for a profile for this build."
             ) from ArchiveError(f"{tab} starts with alignment {alignment:X}, not {ALIGNMENT:X}")
         position = 8
         chunks: dict[int, tuple[tuple[int, int], ...]] = {}
@@ -131,6 +132,6 @@ def read_tab(tab: Path) -> dict[int, ArchiveEntry]:
             "<IIII", data[position : len(data) - (len(data) - position) % 16]
         ):
             entries[name_hash] = ArchiveEntry(offset, compressed_size, size, chunks.get(name_hash, ()))
-        return entries
     except (OSError, struct.error) as error:
         raise ArchiveError(damaged(tab.name)) from error
+    return entries

@@ -1,13 +1,13 @@
 # Writing plugins
 
-ReflektorTTS reads text through **sources**, processes it with **stages**, and speaks it with **speech engines**; **download sources** offer the voices and translation models the user can download. Each is a plugin that registers itself through a Python entry point, so adding one never needs changes in the core or the UI. The built-in plugins register the same way; read them as examples.
+ReflektorTTS reads text through **sources**, processes it with **stages**, and speaks it with **TTS engines**; **download sources** offer the voices and translation models the user can download. Each is a plugin that registers itself through a Python entry point, so adding one never needs changes in the core or the UI. The built-in plugins register the same way; read them as examples.
 
 | Kind | Entry-point group | Contract | Built-in examples |
 |---|---|---|---|
-| Source | `reflektortts.sources` | `Source` in `pipeline/protocols.py` | `memory`, `avalanche`, `vlc` (`sources/`) |
+| Source | `reflektortts.sources` | `Source` in `pipeline/protocols.py` | `memory`, `avalanche`, `vlc`, `browser` (`sources/`) |
 | Stage | `reflektortts.stages` | `Stage` in `pipeline/protocols.py` | `tracker`, `replace`, `translate`, `pronounce`, `normalize` (`stages/`) |
-| Speech engine | `reflektortts.tts_engines` | `TtsEngine` in `tts/engine.py` | `piper`, `windows` (`tts/engines/`) |
-| Download source | `reflektortts.downloads` | `DownloadSource` in `downloads/source.py` | `piper`, `argos` (`downloads/`) |
+| TTS engine | `reflektortts.tts_engines` | `TtsEngine` in `tts/engine.py` | `piper`, `windows` (`tts/engines/`) |
+| Download source | `reflektortts.download_sources` | `DownloadSource` in `downloads/source.py` | `piper`, `argos` (`downloads/`) |
 
 Sinks (where finished lines go) follow the `Sink` contract but have no plugin group yet: the core uses its built-in `tts`, `subtitles` and `events` sinks, which the user sets up in the settings panel rather than per app. A group will be added with the first sink a profile needs to choose.
 
@@ -20,7 +20,7 @@ A plugin package declares an entry point whose value is a plugin object, for exa
 ocr = "my_package.ocr_plugin:PLUGIN"
 ```
 
-The entry point's object must be a `SourcePlugin`, `StagePlugin`, `EnginePlugin` or `DownloadPlugin`. A plugin that cannot be imported, or is something else, is logged and skipped, so it never stops ReflektorTTS or the other plugins; so is a source or stage plugin whose settings schema is not a valid JSON Schema, and of two plugins of one kind with the same type (or download sources with the same name), the second. Likewise, a source or stage that fails while an app is read is reported (`source.error`, `stage.error`) and skipped, and a stage whose `inactive_reason` fails counts as inactive.
+The entry point's object must be a `SourcePlugin`, `StagePlugin`, `TtsEnginePlugin` or `DownloadSourcePlugin`. A plugin that cannot be imported, or is something else, is logged and skipped, so it never stops ReflektorTTS or the other plugins; so is a source or stage plugin whose settings schema is not a valid JSON Schema, and of two plugins of one kind with the same type (or download sources with the same name), the second. Likewise, a source or stage that fails while an app is read is reported (`source.error`, `stage.error`) and skipped, and a stage whose `inactive_reason` fails counts as inactive.
 
 ## Settings and profiles
 
@@ -70,7 +70,7 @@ def builds(settings: Mapping[str, Any]) -> Iterable[str]: ...  # optional
 - `read` returns the **current** text on every call, even if it has not changed; the tracker stage turns that into one line per change. Return `None` (or an empty string) when there is no text.
 - `languages` are the user's input and output languages. Most sources read whatever the app shows and ignore them; a source that can read a line in several languages, like `avalanche`, reads it in the input language.
 - `read` runs on the thread that polls every source, so keep it quick: do slow work (reading an app's files, say) in a thread of your own and return `None` until it is done, as `avalanche` does.
-- Raise an exception with a message the user understands when reading fails, saying what happened, then what to do ("The text could not be read from the app: if this lasts, the profile may not fit this version of it."). Keep details only a programmer needs, such as an address or a library's own error, out of the message: raise it from an exception that holds them (`raise ... from ...`), and the runner logs that cause, once, with the source's name. Keep it short: the Status tab gives it two lines and cuts a longer one, showing it whole only while the mouse is over it. The runner reports it once as a `source.error` event and keeps polling; the status shows the error (the ReflektorTTS window's Status tab, the settings panel) until the source works again, which is logged. If it fails with another message meanwhile (the next video has no subtitles either, say), the status shows the new message instead, without another event and only in the debug log; so a message may name what it is about, such as a file. A source that cannot start at all should raise from `create`, e.g. "This version of the app is not supported by its profile yet"; it is not tried again until the app starts again, so a problem the user can fix while the app runs (a setting of the app, say) belongs in `read`.
+- Raise an exception with a message the user understands when reading fails, saying what happened, then what to do ("The text could not be read from the app: if this lasts, the profile may not fit this build of it."). Keep details only a programmer needs, such as an address or a library's own error, out of the message: raise it from an exception that holds them (`raise ... from ...`), and the runner logs that cause, once, with the source's name. Keep it short: the Status tab gives it two lines and cuts a longer one, showing it whole only while the mouse is over it. The runner reports it once as a `source.error` event and keeps polling; the status shows the error (the ReflektorTTS window's Status tab, the settings panel) until the source works again, which is logged. If it fails with another message meanwhile (the next video has no subtitles either, say), the status shows the new message instead, without another event and only in the debug log; so a message may name what it is about, such as a file. A source that cannot start at all should raise from `create`, e.g. "This build of the app is not supported by its profile yet"; it is not tried again until the app starts again, so a problem the user can fix while the app runs (a setting of the app, say) belongs in `read`.
 - `close` releases what the source holds (handles, files). It is called when the app exits.
 - Platform-specific code stays inside the plugin, behind a small interface with one implementation per OS. Code that several sources need goes into a shared module instead: sources that read the app's memory use `process_memory/` for the process and pointer chains (`parse_pointer_chains`, `chain_for`, `resolve`), and `apps/executable.py` for the app's executable (`executable_path`, `executable_sha256`).
 
@@ -95,7 +95,7 @@ class Integration(Protocol):  # In reflektortts/integrations.py.
 ```
 
 - `integration` is a factory: given the path of a JSON file the integration may keep its state in (`integrations/<type>.json` in the state folder; neither may exist yet, so create the folder when you first write), it returns the integration. The core calls it once, at start, and only `state`, `enable` and `disable` may then touch files or the app, so creating it never fails and tests can create the core without the app. A factory that raises anyway is logged and skipped. The integration's ID is the plugin's type.
-- A profile whose sources **all** need an integration that is not enabled is not read at all: its app is not even watched for, and the Profiles tab shows it as "Not set up"; its Integration… button opens a window with a group for the integration (its `name` as the title, its `description`, its state and an Enable or Disable button). A profile with another source still reads that one.
+- A profile whose sources **all** need an integration that is not enabled is not read at all: its app is not even watched for, and the Profiles tab shows it as "Not set up"; its Integration… button opens a window with a group box for the integration (its `name` as the title, its `description`, its state and an Enable or Disable button). A profile with another source still reads that one.
 - `state` checks the app's settings on every call (the user can change them outside ReflektorTTS); the core calls it whenever profiles are listed or chosen, every few seconds, so keep it to reading a file. Count a setup the user made by hand as `ENABLED`, if the source can read with it. Say why it is `UNAVAILABLE` in the user's terms, in a way that also fits users who do not have the app ("VLC's settings file was not found: if VLC is installed, start it once, close it, and try again"). A `state` that raises counts as unavailable with the error as its reason, and is logged once.
 - `enable` changes only what the source needs; `disable` puts back what `enable` changed, line for line, and leaves alone what the user changed since (record the original and the value written, in the state file, not in the app's own settings). Never store a secret the app keeps itself: the source reads it from the app's settings. Write atomically, and refuse with an `IntegrationError` what cannot be done safely, e.g. while the app runs and would overwrite its settings: its message is shown to the user as it is ("Close VLC first, then try again."). The core refuses to enable an unavailable integration with its reason, so `enable` need not check that again.
 - Calls are made under the core's lock, one at a time; keep them quick.
@@ -105,7 +105,7 @@ class Integration(Protocol):  # In reflektortts/integrations.py.
 
 ```python
 class Stage(Protocol):
-    def process(self, event: TextEvent) -> TextEvent | None: ...
+    def process(self, event: LineEvent) -> LineEvent | None: ...
 ```
 
 ```python
@@ -137,7 +137,7 @@ def inactive_reason(languages: Languages) -> str | None: ...
 - Import heavy dependencies only when the stage first needs them, so the core starts fast. Models live in the user data folder and are never downloaded by the stage: it uses an installed one, or doesn't apply (`inactive_reason`), as `translate` does (`stages/translate/`).
 - Exceptions are reported once as `stage.error`; the event is dropped.
 
-## Speech engines
+## TTS engines
 
 ```python
 class TtsEngine(Protocol):
@@ -145,7 +145,7 @@ class TtsEngine(Protocol):
 ```
 
 ```python
-EnginePlugin(name="piper", create=create, list_voices=list_voices)
+TtsEnginePlugin(name="piper", create=create, list_voices=list_voices)
 
 
 def create(voice_name: str) -> TtsEngine: ...
@@ -164,19 +164,19 @@ def list_voices() -> list[VoiceInfo]: ...
 
 ```python
 class DownloadSource(Protocol):
-    def entries(self, refresh: bool) -> list[Entry]: ...
+    def entries(self, *, refresh: bool) -> list[Entry]: ...
     def download(self, entry: Entry, progress: Progress) -> None: ...
     def remove(self, entry: Entry) -> None: ...
 ```
 
 ```python
-DownloadPlugin(name="piper", create=PiperVoices)  # create gets a cache folder of the source's own
+DownloadSourcePlugin(name="piper", create=PiperVoices)  # create gets a cache folder of the download source's own
 ```
 
-- Every source behaves the same, so the desktop app shows them all alike. An `Entry` has an ID starting with the source's name (`piper:pl_PL-gosia-medium`; for a voice, the ID its speech engine gives the voice once installed, so it can be previewed and voices installed by other means are told apart), the source's name as shown to users (`source_title`, e.g. `Argos Translate`), a kind (`voice` or `translation`), its languages, size (or `None`), license as the source publishes it (or `None` if it does not), a page to read more, and whether it is installed.
+- Every download source behaves the same, so the desktop app shows them all alike. An `Entry` has an ID starting with the download source's name (`piper:pl_PL-gosia-medium`; for a voice, the ID its TTS engine gives the voice once installed, so it can be previewed and voices installed by other means are told apart), the download source's name as shown to users (`download_source_title`, e.g. `Argos Translate`), a kind (`voice` or `translation`), its languages, size (or `None`), license as the download source publishes it (or `None` if it does not), a page to read more, and whether it is installed.
 - `entries` lists only languages in `reflektortts.languages.LANGUAGES` (every ISO 639-1 language), by the codes there: `primary_language` turns a catalog's tags into them (`no_NO` is `nb`). Leave out what ReflektorTTS cannot run, such as voices that need parts it does not ship. With `refresh`, fetch the list from the internet and save it in the cache folder; without a connection, use the saved list; raise `DownloadError` with a message for the user only if there is neither.
-- `download` checks the download (against the source's checksums, if it gives any), installs it where its engine or stage finds it, and reports progress as it goes; it runs on a thread of its own. Use a staging folder (`reflektortts.staging`, in the folder you install into, so one cut off by quitting is removed at the next start), so a failed download never leaves a broken install, and treat names from the list or an archive as untrusted: check that every file lands inside its folder (a name like `../x` or, on Windows, `D:x` leads out) and cap what an archive may unpack to.
-- Fetch with `downloads/http.py` and keep lists with `downloads/cache.py`, so every source talks to the internet the same way.
+- `download` checks the download (against the download source's checksums, if it gives any), installs it where its engine or stage finds it, and reports progress as it goes; it runs on a thread of its own. Use a staging folder (`reflektortts.staging`, in the folder you install into, so one cut off by quitting is removed at the next start), so a failed download never leaves a broken install, and treat names from the list or an archive as untrusted: check that every file lands inside its folder (a name like `../x` or, on Windows, `D:x` leads out) and cap what an archive may unpack to.
+- Fetch with `downloads/http.py` and keep lists with `downloads/cache.py`, so every download source talks to the internet the same way.
 
 ## Testing
 

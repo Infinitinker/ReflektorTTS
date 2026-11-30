@@ -26,7 +26,7 @@ def inject(pid: int, overlay_dirs: Sequence[Path], api_port: int) -> bool:
             continue
         found = True
         try:
-            result = subprocess.run(
+            result = subprocess.run(  # noqa: S603 - the injector shipped with ReflektorTTS
                 [str(injector), "--pid", str(pid), "--port", str(api_port)],
                 capture_output=True,
                 encoding="utf-8",

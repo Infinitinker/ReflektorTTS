@@ -26,8 +26,9 @@ class DownloadItem:
     """"available", "downloading" or "installed"."""
     done: int
     total: int | None
-    source: str
-    """Where it comes from, as shown to users, e.g. "Piper" or "Windows"."""
+    comes_from: str
+    """Where it comes from, its download source or its TTS engine, as the From column shows it, e.g.
+    "Piper" or "Windows"."""
     removable: bool = True
     """False for a voice installed by other means, e.g. one that comes with Windows."""
 
@@ -63,7 +64,7 @@ def parse_list(data: Mapping[str, Any]) -> DownloadList:
             state=entry["state"],
             done=entry["done"],
             total=entry["total"],
-            source=entry["source_title"],
+            comes_from=entry["download_source_title"],
         )
         for entry in data["entries"]
     )
@@ -88,7 +89,7 @@ def other_voices(
             state="installed",
             done=0,
             total=None,
-            source=voice["engine_title"],
+            comes_from=voice["engine_title"],
             removable=False,
         )
         for voice in voices["voices"]

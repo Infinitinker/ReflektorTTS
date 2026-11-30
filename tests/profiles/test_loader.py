@@ -1,6 +1,7 @@
 """Loading profile files: parsing, migrating to the current version, and checking sources, stages and glossaries."""
 
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -72,14 +73,15 @@ def test_a_tested_language_not_known_by_that_code_is_refused(tmp_path: Path) -> 
 
 
 def test_the_overlay_needs_the_builds_it_was_tested_with(tmp_path: Path) -> None:
-    with pytest.raises(ProfileError, match='app.json: "overlay" needs the "sha256" of every executable'):
+    with pytest.raises(ProfileError, match=re.escape('app.json: "overlay" needs the "sha256" of every executable')):
         load_profile(write(tmp_path, "app.json", VALID | {"overlay": True}))
 
 
 @pytest.mark.parametrize(
     ("change", "message"),
     [
-        ({"app": {"title": "Test App"}}, "'year' is a required property"),
+        ({"app": {"year": 1999}}, "'title' is a required property"),
+        ({"app": {"title": "Test App", "year": 1960}}, "$.app.year"),
         ({"match": {"executables": []}}, "$.match.executables"),
         ({"match": {"executables": [{"name": "C:\\Apps\\test.exe"}]}}, "$.match.executables[0].name"),
         ({"match": {"executables": [{"name": "test.exe", "sha256": ["ABC"]}]}}, "$.match.executables[0].sha256[0]"),
@@ -137,7 +139,7 @@ def test_an_older_profile_is_migrated_to_the_current_version(tmp_path: Path, mon
         "MIGRATIONS",
         loader.MIGRATIONS | {2: lambda data: data | {"version": 3, "app": data["app"] | {"title": "Renamed"}}},
     )
-    monkeypatch.setattr(loader, "_validator", lambda: Draft202012Validator({}))
+    monkeypatch.setattr(loader, "profile_validator", lambda: Draft202012Validator({}))
 
     profile = load_profile(write(tmp_path, "old.json", VALID | {"version": 1}), SCHEMAS)
 
@@ -181,7 +183,9 @@ def test_two_sources_with_one_name_are_refused(tmp_path: Path) -> None:
         {"type": "fixed", "name": "subtitles", "text": "a"}, {"type": "fixed", "name": "subtitles", "text": "b"}
     )
 
-    with pytest.raises(ProfileError, match='app.json: two sources are named "subtitles"; give each its own name.'):
+    with pytest.raises(
+        ProfileError, match=re.escape('app.json: two sources are named "subtitles"; give each its own name.')
+    ):
         load_profile(write(tmp_path, "app.json", data), SCHEMAS)
 
 
@@ -312,6 +316,12 @@ def test_a_glossary_entry_that_cannot_be_used_is_refused(tmp_path: Path, entries
     assert message in str(raised.value)
 
 
+def test_a_profile_may_leave_out_the_year(tmp_path: Path) -> None:
+    profile = load_profile(write(tmp_path, "test-app.json", VALID | {"app": {"title": "Test App"}}))
+
+    assert profile.app == App(title="Test App", year=None)
+
+
 def test_a_profile_saved_with_a_byte_order_mark_loads(tmp_path: Path) -> None:
     path = tmp_path / "test-app-1999.json"
     path.write_text(json.dumps(VALID), encoding="utf-8-sig")
@@ -323,18 +333,18 @@ def test_a_profile_not_saved_as_utf8_is_refused_in_user_terms(tmp_path: Path) ->
     path = tmp_path / "app.json"
     path.write_text(json.dumps(VALID | {"app": {"title": "Paweł", "year": 1999}}, ensure_ascii=False), "cp1250")
 
-    with pytest.raises(ProfileError, match="app.json: not saved as UTF-8"):
+    with pytest.raises(ProfileError, match=re.escape("app.json: not saved as UTF-8")):
         load_profile(path)
 
 
 def test_a_profile_nested_too_deeply_is_refused(tmp_path: Path) -> None:
-    with pytest.raises(ProfileError, match="app.json: nested too deeply"):
+    with pytest.raises(ProfileError, match=re.escape("app.json: nested too deeply")):
         load_profile(write(tmp_path, "app.json", "[" * 100_000 + "]" * 100_000))
 
 
 @pytest.mark.parametrize("version", [0, -1])
 def test_a_version_below_1_is_refused(tmp_path: Path, version: int) -> None:
-    with pytest.raises(ProfileError, match='app.json: "version" must be from 1 to 2'):
+    with pytest.raises(ProfileError, match=re.escape('app.json: "version" must be from 1 to 2')):
         load_profile(write(tmp_path, "app.json", VALID | {"version": version}))
 
 
@@ -392,3 +402,7 @@ def test_a_glossary_in_a_language_not_known_by_that_code_is_refused(tmp_path: Pa
 
     with pytest.raises(ProfileError, match=r'\$\.glossary\.no: Use "nb"'):
         load_profile(write(tmp_path, "app.json", VALID | {"glossary": glossary}))
+
+
+def test_profiles_are_validated_with_the_schema_formats_checked() -> None:
+    assert loader.profile_validator().format_checker is Draft202012Validator.FORMAT_CHECKER

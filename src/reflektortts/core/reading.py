@@ -22,7 +22,7 @@ def stage_key(source: str, position: int, stage_type: str) -> str:
     return f"{source}/{position}:{stage_type}"
 
 
-def stage_on(stage: StageSettings, output: Output, switch: bool | None) -> bool:
+def stage_on(stage: StageSettings, output: Output, *, switch: bool | None) -> bool:
     """Whether a stage is on for an output: as the user switched it, else as its profile starts it."""
     if switch is not None:
         return switch
@@ -41,7 +41,9 @@ def _enabled_check(
     stages = source.stages
     return lambda position: (
         stage_on(
-            stages[position], output, stage_switch(stage_key(source.name, position, stages[position].type), output)
+            stages[position],
+            output,
+            switch=stage_switch(stage_key(source.name, position, stages[position].type), output),
         )
         and inactive_reason(plugins[stages[position].type], languages()) is None
     )
@@ -52,12 +54,13 @@ def _source_check(source: str, is_source_enabled: Callable[[str], bool]) -> Call
 
 
 def build_routes(
+    *,
     app: RunningApp,
     sources: Mapping[str, SourcePlugin],
     stages: Mapping[str, StagePlugin],
     on_error: Callable[[ErrorEvent], None],
-    stage_switch: Callable[[str, Output], bool | None] = lambda key, output: None,
-    is_source_enabled: Callable[[str], bool] = lambda name: True,
+    stage_switch: Callable[[str, Output], bool | None] = lambda _key, _output: None,
+    is_source_enabled: Callable[[str], bool] = lambda _name: True,
     languages: Callable[[], Languages] = lambda: Languages(DEFAULT_INPUT_LANGUAGE, DEFAULT_OUTPUT_LANGUAGE),
 ) -> list[Route]:
     """Creates the app's sources and, for each output, their stages; a source that cannot start,
@@ -71,7 +74,7 @@ def build_routes(
     for settings in app.profile.sources:
         try:
             source = sources[settings.type].create(settings, app)
-        except Exception as error:
+        except Exception as error:  # noqa: BLE001 - a failing source is reported as source.error
             on_error(ErrorEvent("source.error", settings.name, str(error)))
             continue
         try:
@@ -82,7 +85,7 @@ def build_routes(
                 )
                 for output in Output
             }
-        except Exception as error:
+        except Exception as error:  # noqa: BLE001 - a stage that cannot start is reported as its source's source.error
             source.close()
             on_error(ErrorEvent("source.error", settings.name, f"A processing stage cannot start ({error})."))
             continue
@@ -91,6 +94,7 @@ def build_routes(
 
 
 def read_app(
+    *,
     app: RunningApp,
     routes: Sequence[Route],
     sinks: Mapping[Output, Sequence[Sink]],
@@ -99,16 +103,16 @@ def read_app(
     is_running: Callable[[int], bool] = psutil.pid_exists,
     check_seconds: float = APP_CHECK_SECONDS,
     languages: Callable[[], Languages] = lambda: Languages(DEFAULT_INPUT_LANGUAGE, DEFAULT_OUTPUT_LANGUAGE),
-    on_works_again: Callable[[str, str], None] = lambda kind, origin: None,
-    on_still_failing: Callable[[ErrorEvent], None] = lambda error: None,
+    on_works_again: Callable[[str, str], None] = lambda _kind, _origin: None,
+    on_still_failing: Callable[[ErrorEvent], None] = lambda _error: None,
 ) -> None:
     """Runs the pipeline until the app exits or stop is set, then closes the sources; see Runner
     for on_error, on_works_again and on_still_failing."""
     runner_stop = threading.Event()
     runner = Runner(
-        routes,
-        sinks,
-        on_error,
+        routes=routes,
+        sinks=sinks,
+        on_error=on_error,
         languages=languages,
         on_works_again=on_works_again,
         on_still_failing=on_still_failing,

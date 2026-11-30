@@ -12,7 +12,7 @@ namespace reflektortts {
 
 namespace {
 
-// Ends text cut where it does not fit; Segoe UI, the font the overlay and the settings window use, has it.
+// Ends text cut where it does not fit; Segoe UI, the font the overlay and the sidebar use, has it.
 constexpr const char* kEllipsis = "…";
 
 // Drops the text's last UTF-8 character: its continuation bytes, then its first byte, so no first

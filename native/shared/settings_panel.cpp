@@ -1,5 +1,5 @@
-// The settings panel's contents: the header, the Input, Output and Last line boxes, and the last
-// error; in the panel's window, without what only makes sense over the app (pausing, stopping the
+// The settings panel's contents: the header, the Input, Output and Last line group boxes, and the last
+// error; in the sidebar, without what only makes sense over the app (pausing, stopping the
 // line, the last line).
 
 #include "settings_panel.h"
@@ -13,7 +13,7 @@
 #include <string>
 
 #include "api_client.h"
-#include "processing_section.h"
+#include "processing_group_box.h"
 #include "text_fit.h"
 #include "widgets.h"
 
@@ -73,9 +73,9 @@ void draw_header(const CoreState& state) {
 
 // The app, and in the overlay whether reading is active or paused; in a window, whether the app is
 // being read, since its settings can be changed either way.
-void draw_status(const CoreState& state, PanelPlace place) {
+void draw_status(const CoreState& state, SettingsPanelPlace place) {
     ImGui::TextUnformatted(state.app.c_str());
-    if (place == PanelPlace::Overlay) {
+    if (place == SettingsPanelPlace::Overlay) {
         const char* reading = state.paused ? "Paused" : "Active";
         align_right(dot_label_width(reading));
         dot_label(state.paused ? kAmber : kGreen, reading);
@@ -112,7 +112,7 @@ void draw_voice_combo(const CoreState& state) {
         any = any || primary_language(voice.language) == language;
     }
     if (!any) {
-        // The message takes the voice's place, so the panel keeps its height.
+        // The message takes the voice's place, so the settings panel keeps its height.
         ImGui::BeginDisabled();
         if (ImGui::BeginCombo("Voice", state.voices.empty() ? "No voices installed" : "No voice for this language")) {
             ImGui::EndCombo();
@@ -146,7 +146,7 @@ void draw_speech_pace(const ProfileSettings& settings) {
     // While dragging, the slider shows its own value; the core gets it, in steps of 0.1, on release.
     static float dragged_rate = 0.0f;
     float rate = dragged_rate > 0.0f ? dragged_rate : settings.speech_rate;
-    if (ImGui::SliderFloat("Reading speed", &rate, 0.5f, 2.0f, "%.1f×", ImGuiSliderFlags_AlwaysClamp)) {
+    if (ImGui::SliderFloat("Speech rate", &rate, 0.5f, 2.0f, "%.1f×", ImGuiSliderFlags_AlwaysClamp)) {
         dragged_rate = rate;
     }
     if (ImGui::IsItemDeactivatedAfterEdit()) {
@@ -165,15 +165,16 @@ void draw_ducking(const ProfileSettings& settings) {
     }
     // While dragging, the slider shows its own value; the core gets it on release.
     static int dragged_percent = -1;
-    int percent = dragged_percent >= 0 ? dragged_percent : static_cast<int>(std::lround(settings.duck_volume * 100.0f));
+    int percent =
+        dragged_percent >= 0 ? dragged_percent : static_cast<int>(std::lround(settings.lowered_volume * 100.0f));
     // Indented under the checkbox it depends on.
     ImGui::BeginDisabled(!settings.ducking);
     begin_indented();
-    if (ImGui::SliderInt("App volume", &percent, 0, 100, "%d%%", ImGuiSliderFlags_AlwaysClamp)) {
+    if (ImGui::SliderInt("Lowered volume", &percent, 0, 100, "%d%%", ImGuiSliderFlags_AlwaysClamp)) {
         dragged_percent = percent;
     }
     if (ImGui::IsItemDeactivatedAfterEdit()) {
-        request_duck_volume(static_cast<float>(percent) / 100.0f);
+        request_lowered_volume(static_cast<float>(percent) / 100.0f);
     }
     if (!ImGui::IsItemActive()) {
         dragged_percent = -1;
@@ -184,7 +185,7 @@ void draw_ducking(const ProfileSettings& settings) {
 
 // Where text comes from: the app's language and its sources, each of which can be switched off.
 void draw_input(const CoreState& state) {
-    begin_box("Input");
+    begin_group_box("Input");
     draw_language_combo("Language", state, state.settings.input_language, request_input_language);
     for (const SourceStages& source : state.settings.sources) {
         bool enabled = source.enabled;
@@ -194,7 +195,7 @@ void draw_input(const CoreState& state) {
         ImGui::SameLine();
         disabled_text(source.type);
     }
-    end_box();
+    end_group_box();
 }
 
 void draw_subtitle_settings(const ProfileSettings& settings) {
@@ -202,7 +203,7 @@ void draw_subtitle_settings(const ProfileSettings& settings) {
     if (ImGui::Checkbox("Show subtitles", &subtitles)) {
         request_subtitles(subtitles);
     }
-    // Indented under the checkbox they depend on, like the app volume.
+    // Indented under the checkbox they depend on, like the lowered volume.
     ImGui::BeginDisabled(!settings.subtitles);
     begin_indented();
     draw_choice_combo("Size", settings.subtitle_size, kSubtitleSizes, request_subtitle_size);
@@ -223,31 +224,31 @@ void draw_reading_buttons(const CoreState& state) {
 }
 
 // Where text goes: the language it is prepared in, how it is spoken and how it is shown.
-void draw_output(const CoreState& state, PanelPlace place) {
-    begin_box("Output");
+void draw_output(const CoreState& state, SettingsPanelPlace place) {
+    begin_group_box("Output");
     draw_language_combo("Language", state, state.settings.output_language, request_output_language);
     begin_section("Speech");
     draw_voice_combo(state);
     draw_speech_pace(state.settings);
     draw_ducking(state.settings);
-    if (place == PanelPlace::Overlay) {
+    if (place == SettingsPanelPlace::Overlay) {
         draw_reading_buttons(state);
     }
     end_section();
     begin_section("Subtitles");
     draw_subtitle_settings(state.settings);
     end_section();
-    end_box();
+    end_group_box();
 }
 
 void draw_last_line(const CoreState& state) {
-    begin_box("Last line");
+    begin_group_box("Last line");
     if (state.last_line.empty()) {
         disabled_text("-");
     } else {
         clamped_wrapped_text(state.last_line, kMaxLastLineRows);
     }
-    end_box();
+    end_group_box();
 }
 
 void draw_error(const CoreState& state) {
@@ -267,7 +268,7 @@ void draw_error(const CoreState& state) {
 
 }  // namespace
 
-void draw_settings_panel(const CoreState& state, PanelPlace place) {
+void draw_settings_panel(const CoreState& state, SettingsPanelPlace place) {
     draw_header(state);
     if (!state.connected) {
         wrapped_text("Not connected to ReflektorTTS: is it running?");
@@ -283,7 +284,7 @@ void draw_settings_panel(const CoreState& state, PanelPlace place) {
         draw_processing(state.settings);
         draw_flow_arrow();
         draw_output(state, place);
-        if (place == PanelPlace::Overlay) {
+        if (place == SettingsPanelPlace::Overlay) {
             draw_last_line(state);
         }
     }

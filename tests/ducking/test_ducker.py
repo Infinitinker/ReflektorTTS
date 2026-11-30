@@ -63,8 +63,8 @@ def records(tmp_path: Path) -> DuckRecords:
 def make_ducker(records: DuckRecords) -> Iterator[Callable[..., Ducker]]:
     duckers: list[Ducker] = []
 
-    def make(mixer: FakeMixer, timing: Timing = INSTANT, enabled: bool = True) -> Ducker:
-        duckers.append(Ducker(mixer.open, records, enabled, 0.3, timing))
+    def make(mixer: FakeMixer, timing: Timing = INSTANT, *, enabled: bool = True) -> Ducker:
+        duckers.append(Ducker(mixer.open, records, enabled=enabled, lowered_volume=0.3, timing=timing))
         return duckers[-1]
 
     yield make
@@ -79,10 +79,10 @@ def test_the_game_is_lowered_while_speaking_and_restored_after(
     ducker = make_ducker(FakeMixer(volume))
     ducker.watch(GTA2)
 
-    ducker.speaking(True)
+    ducker.speaking(active=True)
     wait_until(lambda: volume.level == pytest.approx(0.24))
     assert records.get("gta2.exe") == 0.8
-    ducker.speaking(False)
+    ducker.speaking(active=False)
     wait_until(lambda: volume.level == 0.8)
     wait_until(lambda: records.get("gta2.exe") is None)
 
@@ -92,9 +92,9 @@ def test_the_game_stays_lowered_between_close_lines_and_close_restores_it(make_d
     ducker = make_ducker(FakeMixer(volume), Timing(fade_down=0.0, hold=60.0, fade_up=0.0, step=0.0))
     ducker.watch(GTA2)
 
-    ducker.speaking(True)
+    ducker.speaking(active=True)
     wait_until(lambda: volume.level == pytest.approx(0.3))
-    ducker.speaking(False)
+    ducker.speaking(active=False)
     settle()
     assert volume.level == pytest.approx(0.3)
     ducker.close()
@@ -108,12 +108,12 @@ def test_nothing_is_lowered_when_switched_off_and_a_new_level_applies_at_once(
     ducker = make_ducker(FakeMixer(volume), enabled=False)
     ducker.watch(GTA2)
 
-    ducker.speaking(True)
+    ducker.speaking(active=True)
     settle()
     assert volume.level == 1.0
-    ducker.configure(True, 0.3)
+    ducker.configure(enabled=True, lowered_volume=0.3)
     wait_until(lambda: volume.level == pytest.approx(0.3))
-    ducker.configure(True, 0.5)
+    ducker.configure(enabled=True, lowered_volume=0.5)
     wait_until(lambda: volume.level == pytest.approx(0.5))
 
 
@@ -141,9 +141,9 @@ def test_a_leftover_record_is_used_when_the_game_has_no_sound_yet(
     wait_until(lambda: mixer.lookups == 1)
 
     volume = mixer.volume = FakeVolume(0.27)
-    ducker.speaking(True)
+    ducker.speaking(active=True)
     wait_until(lambda: mixer.lookups == 2)
-    ducker.speaking(False)
+    ducker.speaking(active=False)
     wait_until(lambda: volume.level == 0.9)
 
 
@@ -152,7 +152,7 @@ def test_a_game_without_sound_is_looked_up_once_per_stretch_of_speech(make_ducke
     ducker = make_ducker(mixer)
     ducker.watch(GTA2)
 
-    ducker.speaking(True)
+    ducker.speaking(active=True)
     settle()
 
     assert mixer.lookups == 1
@@ -165,7 +165,7 @@ def test_a_game_exiting_while_lowered_keeps_its_record(
     volume = FakeVolume(0.8)
     ducker = make_ducker(FakeMixer(volume), Timing(fade_down=0.0, hold=60.0, fade_up=0.0, step=0.0))
     ducker.watch(GTA2)
-    ducker.speaking(True)
+    ducker.speaking(active=True)
     wait_until(lambda: volume.level == pytest.approx(0.24))
 
     ducker.watch(None)
@@ -184,11 +184,11 @@ def test_a_failing_volume_is_logged_and_does_not_stop_the_ducker(
     ducker = make_ducker(FakeMixer(volume))
     ducker.watch(GTA2)
 
-    ducker.speaking(True)
+    ducker.speaking(active=True)
     wait_until(lambda: "Could not change the app's volume" in caplog.text)
     volume.fail = False
-    ducker.speaking(False)
-    ducker.speaking(True)
+    ducker.speaking(active=False)
+    ducker.speaking(active=True)
 
     wait_until(lambda: volume.level == pytest.approx(0.24))
 
@@ -199,7 +199,7 @@ def test_an_app_no_longer_read_but_still_running_gets_its_volume_back(
     volume = FakeVolume(0.8)
     ducker = make_ducker(FakeMixer(volume), Timing(fade_down=0.0, hold=60.0, fade_up=0.0, step=0.0))
     ducker.watch(GTA2)
-    ducker.speaking(True)
+    ducker.speaking(active=True)
     wait_until(lambda: volume.level == pytest.approx(0.24))
 
     ducker.watch(None, still_running=True)

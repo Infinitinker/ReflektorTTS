@@ -61,9 +61,11 @@ class ProfileError(Exception):
 
 
 @cache
-def _validator() -> jsonschema.Draft202012Validator:
+def profile_validator() -> jsonschema.Draft202012Validator:
     schema_text = resources.files("reflektortts.profiles").joinpath("profile.schema.json").read_text("utf-8")
-    return jsonschema.Draft202012Validator(json.loads(schema_text))
+    return jsonschema.Draft202012Validator(
+        json.loads(schema_text), format_checker=jsonschema.Draft202012Validator.FORMAT_CHECKER
+    )
 
 
 def installed_plugin_schemas() -> PluginSchemas:
@@ -89,7 +91,7 @@ def _migrate(data: dict[str, Any], name: str) -> dict[str, Any]:
     return data
 
 
-def _check(validator: Validator, data: Any, name: str, path: str = "$") -> None:
+def _check(validator: Validator, data: Mapping[str, Any], name: str, path: str = "$") -> None:
     problem = jsonschema.exceptions.best_match(validator.iter_errors(data))
     if problem is not None:
         raise ProfileError(f"{name}: {path}{problem.json_path[1:]}: {problem.message}")
@@ -149,7 +151,7 @@ def load_profile(path: Path, schemas: PluginSchemas | None = None) -> Profile:
     return parse_profile(data, path.stem, schemas)
 
 
-def parse_profile(data: Any, profile_id: str, schemas: PluginSchemas | None = None) -> Profile:
+def parse_profile(data: object, profile_id: str, schemas: PluginSchemas | None = None) -> Profile:
     """Checks and reads a profile's JSON data, as in the file <profile_id>.json; raises
     ProfileError naming that file and the problem."""
     name = f"{profile_id}.json"
@@ -157,7 +159,7 @@ def parse_profile(data: Any, profile_id: str, schemas: PluginSchemas | None = No
         raise ProfileError(f"{name}: must contain a JSON object.")
 
     data = _migrate(data, name)
-    _check(_validator(), data, name)
+    _check(profile_validator(), data, name)
     schemas = installed_plugin_schemas() if schemas is None else schemas
     sources = tuple(_source(entry, index, schemas, name) for index, entry in enumerate(data.get("sources", [])))
     _check_unique_names(sources, name)
@@ -173,7 +175,7 @@ def parse_profile(data: Any, profile_id: str, schemas: PluginSchemas | None = No
     _check_builds(sources, executables, schemas, name)
     return Profile(
         id=profile_id,
-        app=App(title=data["app"]["title"], year=data["app"]["year"]),
+        app=App(title=data["app"]["title"], year=data["app"].get("year")),
         match=Match(executables),
         sources=sources,
         overlay=overlay,
@@ -266,15 +268,22 @@ def _check_builds(
                 )
 
 
+def _strings(builds: Iterable[object]) -> tuple[str, ...]:
+    """The builds a plugin's builds hook returned, which must be strings."""
+    returned = tuple(builds)
+    strings = tuple(build for build in returned if isinstance(build, str))
+    if len(strings) != len(returned):
+        raise TypeError(f"builds must be strings, got {returned!r}")
+    return strings
+
+
 def _source_builds(
     hook: Callable[[Mapping[str, Any]], Iterable[str]], source: SourceSettings, where: str
 ) -> tuple[str, ...]:
     """The plugin's builds hook, which must not stop profile loading: if it fails or returns
     something other than strings, the profile is refused and the failure is logged."""
     try:
-        builds = tuple(hook(source.settings))
-        if not all(isinstance(build, str) for build in builds):
-            raise TypeError(f"builds must be strings, got {builds!r}")
+        builds = _strings(hook(source.settings))
     except Exception as error:
         logger.exception("The %s source plugin cannot tell which builds %s is for", source.type, where)
         raise ProfileError(

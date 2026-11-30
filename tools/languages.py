@@ -1,11 +1,11 @@
-"""Generates src/reflektortts/languages.json: every ISO 639-1 language, with its own name, its
+r"""Generates src/reflektortts/languages.json: every ISO 639-1 language, with its own name, its
 English name, its ISO 639-2 codes, the code page its text usually comes in when it is not UTF-8,
 and whether it separates words with spaces.
 
 Run it from the repository root after upgrading Babel, whose CLDR data gives the names, and review
 the diff:
 
-    .venv\\Scripts\\python tools\\languages.py
+    .venv\Scripts\python tools\languages.py
 
 Sources, downloaded at the versions below:
 - ISO 639-2 codes: the Library of Congress' code list (public domain).

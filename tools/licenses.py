@@ -30,6 +30,7 @@ ALLOWED = frozenset(
         "GPL-2.0-or-later",
         "GPL-3.0-only",
         "GPL-3.0-or-later",
+        "LGPL-2.0-or-later WITH WxWindows-exception-3.1",
         "LGPL-2.1-only",
         "LGPL-2.1-or-later",
         "LGPL-3.0-only",
@@ -43,7 +44,8 @@ ALLOWED = frozenset(
 )
 """The licenses everything ReflektorTTS ships may be under, as SPDX identifiers: the GPL-compatible
 ones CLAUDE.md's "Open source" names (MIT, BSD, Apache-2.0, LGPL, GPL, or the permissive PSF-2.0,
-Zlib and MIT-CMU), where PSF-2.0 is Python's and MIT-CMU Pillow's HPND."""
+Zlib and MIT-CMU), where PSF-2.0 is Python's and MIT-CMU Pillow's HPND. The LGPL with the wxWindows
+exception is wxPython's: the exception only adds the right to ship builds under other terms."""
 ALIASES = {
     "3-Clause BSD License": "BSD-3-Clause",
     "Apache 2.0": "Apache-2.0",
@@ -106,7 +108,7 @@ EXCEPTIONS = (
         "release contains are under Apache-2.0.",
     ),
     Allowance("pyinstaller-hooks-contrib", "Apache Software License", "Apache-2.0, as its LICENSE reads."),
-    *(Allowance("ctranslate2", license, INTEL_NVIDIA) for license in CONTAINED["ctranslate2"]),
+    *(Allowance("ctranslate2", license_id, INTEL_NVIDIA) for license_id in CONTAINED["ctranslate2"]),
     Allowance("unicode-cldr", "Unicode-3.0", "A permissive license, compatible with the GPL."),
     Allowance(
         "native-mingw-w64",
@@ -175,31 +177,31 @@ def judge(component: Component, exceptions: Iterable[Allowance] = EXCEPTIONS) ->
     """Which of the component's licenses are refused, and which allowed by an exception. Of the choices
     an expression with OR offers, the one with the fewest refused, then excepted, licenses counts."""
     excepted = {allowance.license for allowance in exceptions if allowance.component == component.key}
-    contained = [license for license in component.contains if license not in ALLOWED]
+    contained = [license_id for license_id in component.contains if license_id not in ALLOWED]
     options = []
     for choice in alternatives(component.license, excepted):
-        licenses = sorted({license for license in choice if license not in ALLOWED} | set(contained))
-        refused = tuple(license for license in licenses if license not in excepted)
-        allowed = tuple(license for license in licenses if license in excepted)
+        licenses = sorted({license_id for license_id in choice if license_id not in ALLOWED} | set(contained))
+        refused = tuple(license_id for license_id in licenses if license_id not in excepted)
+        allowed = tuple(license_id for license_id in licenses if license_id in excepted)
         options.append((refused, allowed))
     refused, allowed = min(options, key=lambda option: (len(option[0]), len(option[1])))
     return Verdict(component, refused, allowed)
 
 
-def alternatives(license: str, known: Iterable[str] = ()) -> list[frozenset[str]]:
+def alternatives(expression: str, known: Iterable[str] = ()) -> list[frozenset[str]]:
     """The choices a license expression offers, each the licenses that all apply. A name in ALIASES
     becomes its SPDX identifier; a name in known, a comma-separated list of names (as classifiers give
     them) or text that is no SPDX expression is taken as it is."""
-    license = ALIASES.get(license, license)
-    if license in ALLOWED or license in known:
-        return [frozenset({license})]
-    if ", " in license:
-        parts = [ALIASES.get(part, part) for part in license.split(", ")]
+    expression = ALIASES.get(expression, expression)
+    if expression in ALLOWED or expression in known:
+        return [frozenset({expression})]
+    if ", " in expression:
+        parts = [ALIASES.get(part, part) for part in expression.split(", ")]
         return [frozenset(parts)]
     try:
-        return _Expression(license).parse()
+        return _Expression(expression).parse()
     except ValueError:
-        return [frozenset({license})]
+        return [frozenset({expression})]
 
 
 class _Expression:
@@ -257,7 +259,7 @@ class _Expression:
 
 def unused(verdicts: Sequence[Verdict], exceptions: Iterable[Allowance] = EXCEPTIONS) -> list[Allowance]:
     """The exceptions no component needs: its component is not shipped, or no longer under that license."""
-    used = {(verdict.component.key, license) for verdict in verdicts for license in verdict.excepted}
+    used = {(verdict.component.key, license_id) for verdict in verdicts for license_id in verdict.excepted}
     return [allowance for allowance in exceptions if (allowance.component, allowance.license) not in used]
 
 
@@ -266,9 +268,9 @@ def report(verdicts: Sequence[Verdict], stale: Sequence[Allowance]) -> list[str]
     lines = []
     for verdict in verdicts:
         component = verdict.component
-        license = " + ".join((component.license, *component.contains))
+        shown = " + ".join((component.license, *component.contains))
         mark = "NOT ALLOWED" if verdict.refused else "excepted" if verdict.excepted else "ok"
-        lines.append(f"{mark:<12}{component.title}: {license}")
+        lines.append(f"{mark:<12}{component.title}: {shown}")
     refused = [verdict for verdict in verdicts if verdict.refused]
     if refused:
         lines.append("")

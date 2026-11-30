@@ -5,7 +5,7 @@ from collections.abc import Mapping
 from typing import Any
 
 from reflektortts.apps.detector import ProcessInfo, RunningApp
-from reflektortts.events import TextEvent
+from reflektortts.events import LineEvent
 from reflektortts.glossary import Glossaries
 from reflektortts.languages import Languages
 from reflektortts.pipeline.plugins import SourcePlugin, StagePlugin
@@ -30,8 +30,8 @@ class Suffix:
     def __init__(self, suffix: str) -> None:
         self.suffix = suffix
 
-    def process(self, event: TextEvent) -> TextEvent | None:
-        return TextEvent(event.source, event.text + self.suffix, event.time)
+    def process(self, event: LineEvent) -> LineEvent | None:
+        return LineEvent(event.source, event.text + self.suffix, event.time)
 
 
 class RecordingSink:
@@ -41,7 +41,7 @@ class RecordingSink:
         self.texts: list[str] = []
         self.received = threading.Event()
 
-    def deliver(self, event: TextEvent) -> None:
+    def deliver(self, event: LineEvent) -> None:
         self.texts.append(event.text)
         self.received.set()
 
@@ -51,7 +51,7 @@ class RecordingSink:
 
 def create_source(settings: SourceSettings, app: RunningApp) -> FixedSource:
     if settings.settings.get("broken"):
-        raise RuntimeError("This version of the app is not supported")
+        raise RuntimeError("This build of the app is not supported")
     return FixedSource(settings.name, settings.settings["text"])
 
 

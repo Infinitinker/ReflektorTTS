@@ -12,13 +12,13 @@ from tkinter import ttk
 from reflektortts.desktop.api.catalog import DownloadItem, DownloadProgress, size_text, state_text, summary_text
 from reflektortts.desktop.widgets.status_bar import StatusBar
 from reflektortts.desktop.widgets.tables import button_width, fit_columns
-from reflektortts.desktop.widgets.theme import BUSY, DIM, GOOD, group_background, heading_font
+from reflektortts.desktop.widgets.theme import BUSY, DIM, GOOD, group_box_background, heading_font
 
 LICENSE_LINES = 6
 NO_LICENSE = "The license is not published with this list. Open its page to read about it."
 COLUMNS = (
     ("name", "Name"),
-    ("source", "Source"),
+    ("comes_from", "From"),
     ("languages", "Languages"),
     ("size", "Size"),
     ("state", "State"),
@@ -30,6 +30,7 @@ PREVIEW_LABELS = ("Preview", "Playing…")
 class DownloadsTab:
     def __init__(
         self,
+        *,
         parent: ttk.Notebook,
         status_bar: StatusBar,
         on_download: Callable[[DownloadItem], None],
@@ -48,7 +49,7 @@ class DownloadsTab:
         self._languages_text = languages_text
         self._items: dict[str, DownloadItem] = {}
         self.frame.columnconfigure(0, weight=1)
-        # The list and the box under it share the height 60/40 as the window is resized.
+        # The list and the group box under it share the height 60/40 as the window is resized.
         self.frame.rowconfigure(0, weight=3, uniform="split")
         self.frame.rowconfigure(2, weight=2, uniform="split")
         self._build_table()
@@ -72,7 +73,7 @@ class DownloadsTab:
         self._tree.configure(yscrollcommand=scroll.set)
         self._tree.grid(row=0, column=0, sticky="nsew")
         scroll.grid(row=0, column=1, sticky="ns")
-        self._tree.bind("<<TreeviewSelect>>", lambda event: self._show_selected())
+        self._tree.bind("<<TreeviewSelect>>", lambda _event: self._show_selected())
 
     def _build_details(self) -> None:
         header = ttk.Frame(self.frame)
@@ -82,23 +83,23 @@ class DownloadsTab:
         self._subtitle = ttk.Label(header, text="", foreground=DIM)
         self._subtitle.grid(row=1, column=0, sticky="w")
 
-        group = ttk.LabelFrame(self.frame, text="License", padding=(8, 2, 2, 4))
-        group.grid(row=2, column=0, sticky="nsew")
-        group.columnconfigure(0, weight=1)
-        group.rowconfigure(0, weight=1)
+        group_box = ttk.LabelFrame(self.frame, text="License", padding=(8, 2, 2, 4))
+        group_box.grid(row=2, column=0, sticky="nsew")
+        group_box.columnconfigure(0, weight=1)
+        group_box.rowconfigure(0, weight=1)
         self._license = tk.Text(
-            group,
+            group_box,
             height=LICENSE_LINES,
             wrap="word",
             font="TkDefaultFont",
-            background=group_background(),
+            background=group_box_background(),
             relief="flat",
             borderwidth=0,
             highlightthickness=0,
             state="disabled",
         )
         self._license.grid(row=0, column=0, sticky="nsew")
-        license_scroll = ttk.Scrollbar(group, orient="vertical", command=self._license.yview)
+        license_scroll = ttk.Scrollbar(group_box, orient="vertical", command=self._license.yview)
         self._license.configure(yscrollcommand=license_scroll.set)
         license_scroll.grid(row=0, column=1, sticky="ns")
 
@@ -147,7 +148,7 @@ class DownloadsTab:
         self._status_bar.set_text(self.frame, summary_text(items))
         self._show_selected()
 
-    def show_preview(self, voice: str, playing: bool) -> None:
+    def show_preview(self, voice: str, *, playing: bool) -> None:
         """A voice's preview started (also while it loads) or ended; one plays at a time."""
         if playing:
             self._playing = voice
@@ -161,7 +162,7 @@ class DownloadsTab:
 
     def _row(self, item: DownloadItem) -> tuple[str, str, str, str, str]:
         state = state_text(item.state, item.done, item.total)
-        return item.name, item.source, self._languages(item), size_text(item.size), state
+        return item.name, item.comes_from, self._languages(item), size_text(item.size), state
 
     def _languages(self, item: DownloadItem) -> str:
         """Its languages, each named in full: a model's from and to as "English, Polish (Polski)",
@@ -231,7 +232,7 @@ class DownloadsTab:
     def _play_preview(self) -> None:
         item = self._selected()
         if item is not None and self._on_preview is not None:
-            self.show_preview(item.id, True)
+            self.show_preview(item.id, playing=True)
             self._on_preview(item)
 
     def _act(self) -> None:

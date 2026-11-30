@@ -113,9 +113,9 @@ bool install(void* target, void* detour, void** original) {
 // runs through ours, so that is left alone.
 void restore_cut_hooks() {
     std::scoped_lock lock(g_mutex);
-    // By index and by copy: install adds entries as it goes, which can move the vector's elements, so
-    // a range-based loop, as clang-tidy's modernize-loop-convert would have it, would read freed memory.
-    for (std::size_t i = 0; i < g_watched.size(); ++i) {  // NOLINT(modernize-loop-convert)
+    // By index and by copy: install adds entries as it goes, which can move the vector's elements.
+    // NOLINTNEXTLINE(modernize-loop-convert): a range-based loop would read freed memory
+    for (std::size_t i = 0; i < g_watched.size(); ++i) {
         WatchedHook& watched = g_watched.at(i);  // Used only until install below adds an entry.
         if (!watched.watched) {
             continue;

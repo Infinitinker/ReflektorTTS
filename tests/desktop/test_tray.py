@@ -1,7 +1,5 @@
 """The desktop app's tray icon: its title, cut short and in Latin-1 where needed, notifying and stopping."""
 
-from typing import Any
-
 import pystray
 import pytest
 
@@ -14,7 +12,7 @@ class FakeIcon:
     HAS_NOTIFICATION = True
     LATIN1 = False
 
-    def __init__(self, name: str, icon: Any, title: str, menu: Any) -> None:
+    def __init__(self, name: str, icon: object, title: str, menu: object) -> None:
         self._title = title
         self.notified: list[tuple[str, str]] = []
         self.stopped = False
@@ -52,11 +50,18 @@ class X11Icon(FakeIcon):
 
 def tray(monkeypatch: pytest.MonkeyPatch, icon: type[FakeIcon] = FakeIcon) -> Tray:
     monkeypatch.setattr(pystray, "Icon", icon)
-    return Tray(lambda: None, lambda: None, lambda: None, lambda: None, lambda: None)
+    return Tray(
+        on_open=lambda: None,
+        on_open_browser=lambda: None,
+        on_pause_toggle=lambda: None,
+        on_quit=lambda: None,
+        start_with_windows=lambda: None,
+        on_start_with_windows_toggle=lambda: None,
+    )
 
 
 def title(tray: Tray) -> str:
-    return str(tray._icon.title)
+    return str(tray._icon.title)  # noqa: SLF001 - the fake pystray icon
 
 
 def test_the_title_says_what_reflektortts_does(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -98,7 +103,7 @@ def test_an_icon_never_started_needs_no_stopping(monkeypatch: pytest.MonkeyPatch
 
     shown.stop()
 
-    assert not shown._icon.stopped
+    assert not shown._icon.stopped  # noqa: SLF001 - the fake pystray icon
 
 
 def test_latin1_keeps_what_latin_1_has() -> None:

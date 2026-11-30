@@ -38,36 +38,38 @@ def test_includes_that_follow_the_directions_pass(tmp_path: Path) -> None:
             "overlay/src/ui/overlay_ui.h": '#include "hooks/code_hook.h"\n#include <api_client.h>\n',
             "overlay/src/memory/addresses.h": "",
             "overlay/injector/inject.cpp": '#include <windows.h>\n#include "memory/addresses.h"\n',
-            "panel/src/main.cpp": '#include "arguments.h"\n#include "api_client.h"\n',
-            "panel/src/arguments.h": "#include <optional>\n",
+            "sidebar/src/main.cpp": '#include "arguments.h"\n#include "api_client.h"\n',
+            "sidebar/src/arguments.h": "#include <optional>\n",
         },
     )
     assert found(native) == []
 
 
-def test_the_shared_library_includes_nothing_from_the_overlay_or_the_panel(tmp_path: Path) -> None:
+def test_the_shared_library_includes_nothing_from_the_overlay_or_the_sidebar(tmp_path: Path) -> None:
     native = write(
         tmp_path,
         {
-            "shared/log.h": '#include "../overlay/src/hooks/code_hook.h"\n\n#include "../panel/src/arguments.h"\n',
+            "shared/log.h": '#include "../overlay/src/hooks/code_hook.h"\n\n#include "../sidebar/src/arguments.h"\n',
             "overlay/src/hooks/code_hook.h": "",
-            "panel/src/arguments.h": "",
+            "sidebar/src/arguments.h": "",
         },
     )
     assert found(native) == [
         'native/shared/log.h:1: "../overlay/src/hooks/code_hook.h" is in overlay/, which shared/ does not include from',
-        'native/shared/log.h:3: "../panel/src/arguments.h" is in panel/, which shared/ does not include from',
+        'native/shared/log.h:3: "../sidebar/src/arguments.h" is in sidebar/, which shared/ does not include from',
     ]
 
 
-def test_the_panel_includes_nothing_from_the_overlay(tmp_path: Path) -> None:
+def test_the_sidebar_includes_nothing_from_the_overlay(tmp_path: Path) -> None:
     native = write(
         tmp_path,
-        {"panel/src/main.cpp": '#include "../../overlay/src/ui/subtitles.h"\n', "overlay/src/ui/subtitles.h": ""},
+        {"sidebar/src/main.cpp": '#include "../../overlay/src/ui/subtitles.h"\n', "overlay/src/ui/subtitles.h": ""},
     )
     assert found(native) == [
-        'native/panel/src/main.cpp:1: "../../overlay/src/ui/subtitles.h" is in overlay/, '
-        "which panel/ does not include from"
+        (
+            'native/sidebar/src/main.cpp:1: "../../overlay/src/ui/subtitles.h" is in overlay/, '
+            "which sidebar/ does not include from"
+        )
     ]
 
 
@@ -81,10 +83,14 @@ def test_an_overlay_folder_includes_only_from_folders_listed_above_it(tmp_path: 
         },
     )
     assert found(native) == [
-        'native/overlay/src/hooks/d3d9_hook.cpp:1: "renderers/d3d9_renderer.h" is in renderers/, listed below hooks/, '
-        "which includes only from memory/, diagnostics/, hooks/",
-        'native/overlay/src/hooks/d3d9_hook.cpp:2: "input/blocking.h" is in input/, listed below hooks/, '
-        "which includes only from memory/, diagnostics/, hooks/",
+        (
+            'native/overlay/src/hooks/d3d9_hook.cpp:1: "renderers/d3d9_renderer.h" is in renderers/, '
+            "listed below hooks/, which includes only from memory/, diagnostics/, hooks/"
+        ),
+        (
+            'native/overlay/src/hooks/d3d9_hook.cpp:2: "input/blocking.h" is in input/, listed below hooks/, '
+            "which includes only from memory/, diagnostics/, hooks/"
+        ),
     ]
 
 
@@ -94,8 +100,10 @@ def test_the_overlays_headers_are_included_by_their_path_from_src(tmp_path: Path
         {"overlay/src/hooks/code_hook.cpp": '#include "code_hook.h"\n', "overlay/src/hooks/code_hook.h": ""},
     )
     assert found(native) == [
-        'native/overlay/src/hooks/code_hook.cpp:1: "code_hook.h" is the overlay\'s own header, '
-        'included by its path from overlay/src/: "hooks/code_hook.h"'
+        (
+            'native/overlay/src/hooks/code_hook.cpp:1: "code_hook.h" is the overlay\'s own header, '
+            'included by its path from overlay/src/: "hooks/code_hook.h"'
+        )
     ]
 
 
@@ -105,8 +113,10 @@ def test_only_dllmain_includes_what_is_directly_in_src(tmp_path: Path) -> None:
         {"overlay/src/ui/overlay_ui.cpp": '#include "frame.h"\n', "overlay/src/frame.h": ""},
     )
     assert found(native) == [
-        'native/overlay/src/ui/overlay_ui.cpp:1: "frame.h" is directly in overlay/src/, which only dllmain.cpp '
-        "there ties together; ui/ includes none"
+        (
+            'native/overlay/src/ui/overlay_ui.cpp:1: "frame.h" is directly in overlay/src/, which only dllmain.cpp '
+            "there ties together; ui/ includes none"
+        )
     ]
 
 
@@ -120,16 +130,20 @@ def test_the_injector_includes_only_the_memory_helpers(tmp_path: Path) -> None:
         },
     )
     assert found(native) == [
-        'native/overlay/injector/inject.cpp:2: "hooks/code_hook.h" is not in overlay/src/memory/, '
-        "the one folder the injector includes from"
+        (
+            'native/overlay/injector/inject.cpp:2: "hooks/code_hook.h" is not in overlay/src/memory/, '
+            "the one folder the injector includes from"
+        )
     ]
 
 
 def test_a_folder_missing_from_the_order_is_named(tmp_path: Path) -> None:
     native = write(tmp_path, {"overlay/src/capture/frames.cpp": ""})
     assert found(native) == [
-        "native/overlay/src/capture/frames.cpp: is in overlay/src/capture/, which is not in OVERLAY_FOLDERS: "
-        "add it there and to native/README.md"
+        (
+            "native/overlay/src/capture/frames.cpp: is in overlay/src/capture/, which is not in OVERLAY_FOLDERS: "
+            "add it there and to native/README.md"
+        )
     ]
 
 
@@ -153,8 +167,10 @@ def test_a_folder_missing_from_the_order_is_named_whatever_it_includes(tmp_path:
 def test_a_quoted_include_that_is_no_project_header_is_named(tmp_path: Path) -> None:
     native = write(tmp_path, {"shared/log.cpp": '#include "windows.h"\n#include <imgui.h>\n'})
     assert found(native) == [
-        'native/shared/log.cpp:1: "windows.h" is none of the project\'s headers: '
-        "include system and library headers with <>"
+        (
+            'native/shared/log.cpp:1: "windows.h" is none of the project\'s headers: '
+            "include system and library headers with <>"
+        )
     ]
 
 
@@ -164,7 +180,9 @@ def test_build_folders_are_left_out(tmp_path: Path) -> None:
 
 
 def test_files_named_like_a_build_folder_are_checked(tmp_path: Path) -> None:
-    native = write(tmp_path, {"panel/src/panel.h": "", "shared/builder.cpp": '#include "../panel/src/panel.h"\n'})
+    native = write(
+        tmp_path, {"sidebar/src/sidebar.h": "", "shared/builder.cpp": '#include "../sidebar/src/sidebar.h"\n'}
+    )
     assert found(native) == [
-        'native/shared/builder.cpp:1: "../panel/src/panel.h" is in panel/, which shared/ does not include from'
+        'native/shared/builder.cpp:1: "../sidebar/src/sidebar.h" is in sidebar/, which shared/ does not include from'
     ]

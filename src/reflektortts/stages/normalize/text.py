@@ -31,6 +31,10 @@ _PERCENT = re.compile(rf"{_NUMBER}\s?%")
 _PLAIN = re.compile(_NUMBER)
 _SPACE_BEFORE_PUNCTUATION = re.compile(r"\s+([,.!?;:])")
 
+DAYS_OF_MONTH = range(1, 32)
+MONTHS_OF_YEAR = range(1, 13)
+HOURS_OF_DAY = range(24)
+MINUTES_OF_HOUR = range(60)
 # Longer runs of digits without separators are codes or phone numbers, read digit by digit.
 MIN_DIGITS_READ_ONE_BY_ONE = 7
 
@@ -86,14 +90,14 @@ def _number(match: re.Match[str]) -> Number:
 
 def _date(match: re.Match[str], words: Words) -> str:
     day, month, year = int(match["day"]), int(match["month"]), int(match["year"])
-    if not (1 <= day <= 31 and 1 <= month <= 12):
+    if day not in DAYS_OF_MONTH or month not in MONTHS_OF_YEAR:
         return match[0]
     return f" {words.date(day, month, year)} "
 
 
 def _time(match: re.Match[str], words: Words) -> str:
     hour, minute = int(match["hour"]), int(match["minute"])
-    if hour > 23 or minute > 59:
+    if hour not in HOURS_OF_DAY or minute not in MINUTES_OF_HOUR:
         return match[0]
     return f" {words.time(hour, minute)} "
 

@@ -1,12 +1,14 @@
 """Pointer chains in Cheat Engine notation: parsing them, picking one by the executable's hash, and following it."""
 
+import re
+
 import pytest
 
 from reflektortts.process_memory.memory import MemoryReadError, ProcessMemoryError
 from reflektortts.process_memory.pointer import (
     Address,
     PointerChain,
-    UnsupportedAppVersion,
+    UnsupportedBuildError,
     chain_for,
     parse_address,
     parse_pointer_chains,
@@ -51,7 +53,7 @@ def test_chain_is_chosen_by_executable_hash_ignoring_case() -> None:
 
 
 def test_unknown_game_build_is_rejected() -> None:
-    with pytest.raises(UnsupportedAppVersion, match="not supported by its profile yet"):
+    with pytest.raises(UnsupportedBuildError, match="not supported by its profile yet"):
         chain_for((), "c" * 64)
 
 
@@ -76,13 +78,14 @@ def test_null_pointer_means_no_text_yet() -> None:
 
 def test_missing_module_is_an_error() -> None:
     with pytest.raises(
-        ProcessMemoryError, match="gta2.exe is not loaded in the app yet: if this lasts, the profile may not fit"
+        ProcessMemoryError,
+        match=re.escape("gta2.exe is not loaded in the app yet: if this lasts, the profile may not fit"),
     ):
         resolve(FakeMemory({}, {}), Address("gta2.exe", 0x10), [0xE4])
 
 
 def test_unreadable_pointer_is_an_error() -> None:
-    with pytest.raises(MemoryReadError, match="profile may not fit this version") as raised:
+    with pytest.raises(MemoryReadError, match="profile may not fit this build") as raised:
         resolve(FakeMemory({}, {"gta2.exe": 0x400000}), Address("gta2.exe", 0x10), [0xE4])
 
     assert "400010" not in str(raised.value)

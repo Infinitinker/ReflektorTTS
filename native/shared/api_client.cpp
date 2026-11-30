@@ -45,8 +45,7 @@ struct Client {
     std::deque<HttpRequest> requests;
 };
 
-// It allocates as the program loads, where running out of memory ends the program anyway.
-// NOLINTNEXTLINE(bugprone-throwing-static-initialization)
+// NOLINTNEXTLINE(bugprone-throwing-static-initialization): out of memory as the program loads ends it anyway
 Client& g_client = *new Client();
 
 // Changes the state under its lock, then tells the client's user. Called on the client's threads,
@@ -67,7 +66,7 @@ void update_state(Change change) {
     }
 }
 
-// Sets the error the panel shows, or hides it with an empty message; from_source marks a source's
+// Sets the error the settings panel shows, or hides it with an empty message; from_source marks a source's
 // error, which follow_source_error takes away once the source works again.
 void set_error(CoreState& state, std::string message, bool from_source = false) {
     state.last_error = std::move(message);
@@ -106,7 +105,7 @@ ProfileSettings read_settings(const json& view) {
     settings.input_language = view.at("input_language").get<std::string>();
     settings.output_language = view.at("output_language").get<std::string>();
     settings.ducking = view.at("ducking").get<bool>();
-    settings.duck_volume = view.at("duck_volume").get<float>();
+    settings.lowered_volume = view.at("lowered_volume").get<float>();
     settings.speech_rate = view.at("speech_rate").get<float>();
     settings.new_line = view.at("new_line").get<std::string>();
     settings.subtitles = view.at("subtitles").get<bool>();
@@ -211,7 +210,7 @@ bool follows_app_being_read() {
 }
 
 // A status carries the error of the source of the app being read that failed last and has not
-// worked since. A source's error the panel shows follows it, so it goes once the source works.
+// worked since. A source's error the settings panel shows follows it, so it goes once the source works.
 void follow_source_error(const json& status) {
     const auto source_error = status.find("source_error");
     if (source_error == status.end() || !follows_app_being_read()) {
@@ -266,7 +265,7 @@ void handle_event(const std::string& text) {
             bool from_source = event.at("kind").get<std::string>() == "source.error";
             update_state([&](CoreState& state) { set_error(state, std::move(message), from_source); });
         } else if (type == "download") {
-            // A voice installed or removed while the app runs changes what the panel can offer.
+            // A voice installed or removed while the app runs changes what the settings panel can offer.
             std::string state = event.at("state").get<std::string>();
             if (state == "installed" || state == "removed") {
                 load_options();
@@ -293,7 +292,7 @@ std::optional<json> fetch(const std::string& path) {
     return document;
 }
 
-// Loads the voices and languages the panel offers. Returns false if the core cannot be reached.
+// Loads the voices and languages the settings panel offers. Returns false if the core cannot be reached.
 bool load_options() {
     std::optional<json> voices = fetch("/v1/voices");
     std::optional<json> languages = fetch("/v1/languages");
@@ -482,8 +481,8 @@ void request_ducking(bool enabled) {
     request_setting(json{{"ducking", enabled}});
 }
 
-void request_duck_volume(float volume) {
-    request_setting(json{{"duck_volume", volume}});
+void request_lowered_volume(float volume) {
+    request_setting(json{{"lowered_volume", volume}});
 }
 
 void request_speech_rate(float rate) {

@@ -6,7 +6,6 @@ stopped would start quiet next time. The record lets its volume be put back.
 
 import json
 import logging
-import os
 from pathlib import Path
 
 from reflektortts.user_dirs import state_dir
@@ -58,4 +57,4 @@ class DuckRecords:
         self._path.parent.mkdir(parents=True, exist_ok=True)
         temporary = self._path.with_suffix(".tmp")
         temporary.write_text(json.dumps(records, indent=2) + "\n", "utf-8")
-        os.replace(temporary, self._path)
+        temporary.replace(self._path)

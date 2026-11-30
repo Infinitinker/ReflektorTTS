@@ -22,7 +22,7 @@ class CoreStatus:
     output_language: str = "en"
     ducking: bool = False
     """Whether the app's sound is lowered while a line is spoken."""
-    duck_volume: float = 1.0
+    lowered_volume: float = 1.0
     """How far: the app's volume then, as a fraction of its own."""
     source_error: str | None = None
     """Why a source of the app being read fails, for the user, until it works again."""
@@ -45,7 +45,7 @@ def parse_status(event: Mapping[str, Any]) -> CoreStatus | None:
         input_language=str(event.get("input_language", "en")),
         output_language=str(event.get("output_language", "en")),
         ducking=bool(event.get("ducking")),
-        duck_volume=float(event.get("duck_volume", 1.0)),
+        lowered_volume=float(event.get("lowered_volume", 1.0)),
         source_error=source_error["message"] if source_error else None,
     )
 
@@ -56,9 +56,9 @@ def hint(status: CoreStatus | None) -> str:
         return status.source_error
     if status is not None and status.unsupported and not status.app:
         if status.unsupported_sha256 is None:
-            return "Its executable could not be read to tell which version it is: see the log."
-        return f"To support it, its profile needs this version’s SHA-256: {status.unsupported_sha256}"
-    return "In an app with the overlay, open the panel with Ctrl+Shift+R."
+            return "Its executable could not be read to tell which build it is: see the log."
+        return f"To support it, its profile needs this build’s SHA-256: {status.unsupported_sha256}"
+    return "In an app with the overlay, open the settings panel with Ctrl+Shift+R."
 
 
 def describe(status: CoreStatus | None) -> str:
@@ -66,7 +66,7 @@ def describe(status: CoreStatus | None) -> str:
     if status is None:
         return "Starting…"
     if status.unsupported and not status.app:
-        return f"This version of {status.unsupported} is not supported yet"
+        return f"This build of {status.unsupported} is not supported yet"
     text = f"Reading {status.app}" if status.app else "Waiting for an app"
     return f"{text} (paused)" if status.paused else text
 
@@ -91,4 +91,4 @@ def sound_text(status: CoreStatus) -> str:
     """What happens to the app's sound while a line is spoken."""
     if not status.ducking:
         return "Not lowered while a line is spoken"
-    return f"Lowered to {round(status.duck_volume * 100)}% while a line is spoken"
+    return f"Lowered to {round(status.lowered_volume * 100)}% while a line is spoken"

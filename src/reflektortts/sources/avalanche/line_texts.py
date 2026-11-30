@@ -20,7 +20,7 @@ class UnsupportedLanguageError(Exception):
 
 
 class LineTexts:
-    def __init__(self, game_dir: Path, background: bool = True) -> None:
+    def __init__(self, game_dir: Path, *, background: bool = True) -> None:
         self._game_dir = game_dir
         self._background = background
         self._lines: dict[str, dict[int, str]] = {}
@@ -69,7 +69,7 @@ class LineTexts:
             lines = read_text(self._game_dir, language, self._stopped.is_set)
         except StoppedError:
             return
-        except Exception as error:
+        except Exception as error:  # noqa: BLE001 - reported through lines, as sources report failures
             # Reported through lines, as sources report their failures.
             with self._lock:
                 self._error = error

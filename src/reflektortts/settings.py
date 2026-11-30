@@ -1,23 +1,22 @@
 """Per-user settings, stored as JSON in the settings folder of the user's config folder.
 
-Each app has its own file, profiles/<profile ID>.json, with everything the user set in the panel
+Each app has its own file, profiles/<profile ID>.json, with everything the user set in the settings panel
 for it; an app without one has the defaults. shared.json holds the voice last chosen for each
 language, in any app. On the first run neither exists.
 """
 
 import json
 import logging
-import os
 from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
-from reflektortts.ducking.ducker import DEFAULT_LEVEL
+from reflektortts.ducking.ducker import DEFAULT_LOWERED_VOLUME
 from reflektortts.events import Output
 from reflektortts.languages import DEFAULT_INPUT_LANGUAGE, DEFAULT_OUTPUT_LANGUAGE, LANGUAGES
 from reflektortts.sinks.subtitles import DEFAULT_POSITION, DEFAULT_SIZE, POSITIONS, SIZES
 from reflektortts.tts.engine import DEFAULT_VOICE, MAX_RATE, MIN_RATE
-from reflektortts.tts.service import NewLine
+from reflektortts.tts.process import NewLine
 
 logger = logging.getLogger(__name__)
 
@@ -28,7 +27,7 @@ PROFILES_FOLDER = "profiles"
 
 @dataclass(frozen=True)
 class ProfileSettings:
-    """Everything the user sets in the panel, for one app."""
+    """Everything the user sets in the settings panel, for one app."""
 
     voice: str = DEFAULT_VOICE
     """Voice as "engine:name", e.g. "windows:Microsoft Adam"."""
@@ -38,7 +37,7 @@ class ProfileSettings:
     """The language lines are prepared, spoken and shown in (ISO 639-1)."""
     ducking: bool = True
     """Whether the app's sound is lowered while lines are spoken."""
-    duck_volume: float = DEFAULT_LEVEL
+    lowered_volume: float = DEFAULT_LOWERED_VOLUME
     """The app's volume while lines are spoken, as a fraction of its own volume (0.0 to 1.0)."""
     speech_rate: float = 1.0
     """How fast lines are spoken, as a multiple of the voice's own pace (MIN_RATE to MAX_RATE)."""
@@ -67,7 +66,7 @@ class SettingsChange:
     input_language: str | None = None
     output_language: str | None = None
     ducking: bool | None = None
-    duck_volume: float | None = None
+    lowered_volume: float | None = None
     speech_rate: float | None = None
     new_line: NewLine | None = None
     subtitles: bool | None = None
@@ -136,7 +135,7 @@ def write_json_object(path: Path, data: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix(".tmp")
     temporary.write_text(json.dumps(data, indent=2) + "\n", "utf-8")
-    os.replace(temporary, path)
+    temporary.replace(path)
 
 
 def _profile_settings(data: dict[str, Any]) -> ProfileSettings:
@@ -146,11 +145,11 @@ def _profile_settings(data: dict[str, Any]) -> ProfileSettings:
         # Unsupported languages, such as a leftover "auto", become the default.
         input_language=_choice(data, "input_language", tuple(LANGUAGES), defaults.input_language),
         output_language=_choice(data, "output_language", tuple(LANGUAGES), defaults.output_language),
-        ducking=_flag(data, "ducking", defaults.ducking),
-        duck_volume=_number(data, "duck_volume", defaults.duck_volume, 0.0, 1.0),
+        ducking=_flag(data, "ducking", default=defaults.ducking),
+        lowered_volume=_number(data, "lowered_volume", defaults.lowered_volume, 0.0, 1.0),
         speech_rate=_number(data, "speech_rate", defaults.speech_rate, MIN_RATE, MAX_RATE),
         new_line=NewLine(_choice(data, "new_line", tuple(NewLine), defaults.new_line)),
-        subtitles=_flag(data, "subtitles", defaults.subtitles),
+        subtitles=_flag(data, "subtitles", default=defaults.subtitles),
         subtitle_size=_choice(data, "subtitle_size", SIZES, defaults.subtitle_size),
         subtitle_position=_choice(data, "subtitle_position", POSITIONS, defaults.subtitle_position),
         disabled_sources=_texts(data.get("disabled_sources")),
@@ -163,7 +162,7 @@ def _text(data: dict[str, Any], key: str, default: str) -> str:
     return value if isinstance(value, str) else default
 
 
-def _flag(data: dict[str, Any], key: str, default: bool) -> bool:
+def _flag(data: dict[str, Any], key: str, *, default: bool) -> bool:
     value = data.get(key)
     return value if isinstance(value, bool) else default
 

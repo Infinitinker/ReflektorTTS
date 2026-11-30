@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from reflektortts.events import TextEvent
+from reflektortts.events import LineEvent
 from reflektortts.glossary import GlossaryTerm
 from reflektortts.languages import Languages
 from reflektortts.pipeline.plugins import stage_plugins
@@ -30,13 +30,13 @@ class Engines:
         self.opened: list[tuple[str, str]] = []
         self.engine = FakeEngine()
 
-    def open(self, source: str, target: str) -> Engine:
-        self.opened.append((source, target))
+    def open(self, input_language: str, output_language: str) -> Engine:
+        self.opened.append((input_language, output_language))
         return self.engine
 
 
 def translate(stage: Translate, text: str, app: str = "en", output: str = "pl") -> str:
-    event = stage.process(TextEvent("messages", text, 0.0, output_language=output, input_language=app))
+    event = stage.process(LineEvent("messages", text, 0.0, output_language=output, input_language=app))
     assert event is not None
     return event.text
 
@@ -72,7 +72,7 @@ def test_empty_text_passes_without_opening_the_engine() -> None:
     ],
 )
 def test_it_does_nothing_for_matching_languages_or_without_an_installed_model(
-    app: str, output: str, installed: bool, reason: str | None, monkeypatch: pytest.MonkeyPatch
+    app: str, output: str, *, installed: bool, reason: str | None, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(translate_stage, "installed_model", lambda package: Path("model") if installed else None)
 
@@ -141,8 +141,8 @@ def loads(monkeypatch: pytest.MonkeyPatch) -> Iterator[list[str]]:
     """Replaces the installed model and loading it; lists each model loaded."""
     loaded: list[str] = []
 
-    def fake_engine(model_dir: Path, source: str, target: str) -> FakeEngine:
-        loaded.append(f"{source}-{target}")
+    def fake_engine(model_dir: Path, input_language: str, output_language: str) -> FakeEngine:
+        loaded.append(f"{input_language}-{output_language}")
         return FakeEngine()
 
     monkeypatch.setattr(translate_stage, "installed_model", lambda package: Path("model"))
@@ -157,7 +157,8 @@ def loads(monkeypatch: pytest.MonkeyPatch) -> Iterator[list[str]]:
 def test_every_translate_stage_shares_one_loaded_model(loads: list[str]) -> None:
     subtitles, help_box = PLUGIN.create({}, {}), PLUGIN.create({}, {})
 
-    assert isinstance(subtitles, Translate) and isinstance(help_box, Translate)
+    assert isinstance(subtitles, Translate)
+    assert isinstance(help_box, Translate)
     assert translate(subtitles, "Kill Frenzy!") == "<Kill Frenzy!>"
     assert translate(help_box, "Press RETURN.") == "<Press RETURN.>"
     assert loads == ["en-pl"]

@@ -1,7 +1,8 @@
-"""Checks that the C++ code in native/ includes its own headers only in the directions native/README.md
-writes down:
+"""Checks the directions the C++ code in native/ includes its own headers in.
 
-- shared/ includes nothing from overlay/ or panel/, and panel/ nothing from overlay/;
+They are the ones native/README.md writes down:
+
+- shared/ includes nothing from overlay/ or sidebar/, and sidebar/ nothing from overlay/;
 - the overlay's own headers are included by their path from overlay/src/ ("hooks/code_hook.h");
 - in overlay/src/, each folder includes only from itself and the folders listed above it, in the order
   of OVERLAY_FOLDERS, while dllmain.cpp, at the top, ties them together;
@@ -19,13 +20,13 @@ from pathlib import Path, PurePosixPath
 from typing import NamedTuple
 
 NATIVE = Path("native")
-PARTS = ("shared", "overlay", "panel")
+PARTS = ("shared", "overlay", "sidebar")
 """The three parts of the native code, each a folder of native/."""
-ALLOWED_PARTS = {"shared": {"shared"}, "overlay": {"overlay", "shared"}, "panel": {"panel", "shared"}}
+ALLOWED_PARTS = {"shared": {"shared"}, "overlay": {"overlay", "shared"}, "sidebar": {"sidebar", "shared"}}
 """The parts each part may include from."""
-INCLUDE_DIRECTORIES = {"shared": ["shared"], "overlay": ["overlay/src", "shared"], "panel": ["shared"]}
+INCLUDE_DIRECTORIES = {"shared": ["shared"], "overlay": ["overlay/src", "shared"], "sidebar": ["shared"]}
 """Where the compiler looks for each part's includes besides the including file's own folder, as in the
-CMakeLists.txt files: the overlay's src/, and the shared library, which the overlay and the panel link."""
+CMakeLists.txt files: the overlay's src/, and the shared library, which the overlay and the sidebar link."""
 OVERLAY_FOLDERS = ("memory", "diagnostics", "hooks", "input", "ui", "renderers")
 """The overlay's folders in overlay/src/, in the order native/README.md lists them: each includes only
 from itself and the folders before it."""
@@ -64,7 +65,7 @@ def sources(native: Path) -> Iterator[PurePosixPath]:
                 yield relative
 
 
-def resolve(native: Path, source: PurePosixPath, name: str, quoted: bool) -> PurePosixPath | None:
+def resolve(native: Path, source: PurePosixPath, name: str, *, quoted: bool) -> PurePosixPath | None:
     """The project header an include names, relative to native/, as the compiler finds it: for a quoted
     include, first next to the including file, then in the part's include directories. None if it is
     none of the project's headers."""
@@ -93,10 +94,11 @@ def overlay_folder(path: PurePosixPath) -> str | None:
     outside src/ (the injector)."""
     if path.parts[:2] != ("overlay", "src"):
         return None
-    return path.parts[2] if len(path.parts) > 3 else ""
+    folder, *rest = path.parts[2:]
+    return folder if rest else ""
 
 
-def judge(source: PurePosixPath, include: str, header: PurePosixPath) -> str | None:
+def judge(source: PurePosixPath, include: str, header: PurePosixPath) -> str | None:  # noqa: PLR0911 - one for each rule
     """Why including the header from the source goes the wrong way; None if it does not."""
     part, header_part = source.parts[0], header.parts[0]
     if header_part not in ALLOWED_PARTS[part]:
@@ -141,7 +143,7 @@ def problems(native: Path) -> list[Problem]:
                 continue
             quoted = match.group(1) == '"'
             include = f'"{match.group(2)}"' if quoted else f"<{match.group(2)}>"
-            header = resolve(native, source, match.group(2), quoted)
+            header = resolve(native, source, match.group(2), quoted=quoted)
             if header is None:
                 if quoted:
                     unknown = "is none of the project's headers: include system and library headers with <>"

@@ -1,6 +1,6 @@
 """The tracker stage: a line is passed on once it has settled, and lines with too few letters are ignored."""
 
-from reflektortts.events import TextEvent
+from reflektortts.events import LineEvent
 from reflektortts.pipeline.plugins import stage_plugins
 from reflektortts.stages.tracker import PLUGIN, Tracker
 
@@ -9,7 +9,7 @@ def feed(tracker: Tracker, readings: list[tuple[float, str]]) -> list[str]:
     """Feeds (time, text) readings and returns the texts the tracker passed on."""
     passed = []
     for time, text in readings:
-        event = tracker.process(TextEvent("memory", text, time))
+        event = tracker.process(LineEvent("memory", text, time))
         if event is not None:
             passed.append(event.text)
     return passed

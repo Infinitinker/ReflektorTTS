@@ -37,7 +37,7 @@ add_library(reflektortts-overlay SHARED
     src/renderers/d3d11_renderer.cpp
     src/renderers/d3d12_renderer.cpp
     src/renderers/d3d9_renderer.cpp
-    src/input/panel_input.cpp
+    src/input/settings_panel_input.cpp
     src/input/blocking.cpp
     src/input/win32_hook.cpp
     src/input/dinput_hook.cpp

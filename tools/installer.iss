@@ -66,7 +66,7 @@ RestartApplications=no
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [CustomMessages]
-english.DeleteUserData=Also delete your ReflektorTTS settings, downloaded voices and translation models, your own profiles and the logs?%n%n%1
+english.DeleteUserData=Also delete your ReflektorTTS settings, downloaded voices and translation models, custom profiles and the logs?%n%n%1
 english.UserDataNotDeleted=Some files in %1 could not be deleted. Delete the folder yourself.
 english.StartWithWindows=Start ReflektorTTS when I sign in to Windows
 
@@ -82,10 +82,12 @@ Root: HKCU; Subkey: "{#RunKey}"; ValueType: string; ValueName: "{#AppName}"; Val
 [InstallDelete]
 ; PyInstaller's files change between releases; old ones must not stay mixed in with the new.
 Type: filesandordirs; Name: "{app}\_internal"
-; Up to 0.3.0, the settings window was next to the exe, which is now the only program there, and
-; the exe was ReflektorTTS.exe: deleted first, so the new one gets its lowercase name.
+; Up to 0.3.0, the sidebar, then reflektortts-panel.exe, was next to the exe, and the exe was
+; ReflektorTTS.exe: deleted first, so the new one gets its lowercase name.
 Type: files; Name: "{app}\reflektortts-panel.exe"
 Type: files; Name: "{app}\ReflektorTTS.exe"
+; Up to 0.4.0, the sidebar was reflektortts-panel.exe in a panel folder; it is now in sidebar.
+Type: filesandordirs; Name: "{app}\panel"
 
 [Files]
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs

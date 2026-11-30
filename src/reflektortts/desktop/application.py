@@ -12,9 +12,9 @@ import tkinter as tk
 import webbrowser
 from collections.abc import Callable
 from dataclasses import replace
+from http import HTTPStatus
 from pathlib import Path
 from tkinter import filedialog, messagebox
-from typing import Any
 
 from reflektortts.api.server import ApiError
 from reflektortts.arguments import Arguments
@@ -33,9 +33,10 @@ from reflektortts.desktop.api.languages import LanguageItem, languages_text, par
 from reflektortts.desktop.api.profiles import ProfileItem, file_name, name_text, parse_profiles
 from reflektortts.desktop.api.status import CoreStatus, describe
 from reflektortts.desktop.core_thread import CoreThread
-from reflektortts.desktop.panel.dock import dock_of
-from reflektortts.desktop.panel.launcher import PanelWindows, find_program
+from reflektortts.desktop.sidebar.dock import dock_of
+from reflektortts.desktop.sidebar.launcher import SidebarWindows, find_program
 from reflektortts.desktop.system.autostart import autostart_supported, system_autostart
+from reflektortts.desktop.system.browser import BrowserMissingError, browser_program, open_browser
 from reflektortts.desktop.system.folders import open_folder, show_file, where_files_are
 from reflektortts.desktop.system.session import quit_on_sign_out
 from reflektortts.desktop.system.state import load_state, save_state
@@ -81,25 +82,26 @@ class Application:
         """The voice the names were last fetched for, so a voice the core does not list is asked about once."""
         self._items: dict[str, DownloadItem] = {}
         self._core = CoreThread(args.profiles, config_dir(), args.overlay)
-        self._panels = PanelWindows(find_program(args.overlay), api_port())
-        """The settings windows, one per profile, opened from the Profiles tab or, for the app being
+        self._sidebars = SidebarWindows(find_program(args.overlay), api_port())
+        """The sidebars, one per profile, opened from the Profiles tab or, for the app being
         read, the Status tab."""
         self._feed = StatusFeed(
             lambda status: self._later(lambda: self._show(status)),
             lambda progress: self._later(lambda: self._download_progress(progress)),
-            lambda preview: self._later(lambda: self._show_preview(preview.voice, preview.playing)),
+            lambda preview: self._later(lambda: self._show_preview(preview.voice, playing=preview.playing)),
         )
         self._tray = Tray(
             on_open=lambda: self._later(self._window_show),
+            on_open_browser=lambda: self._later(self._open_browser),
             on_pause_toggle=lambda: self._later(self._toggle_pause),
             on_quit=lambda: self._later(self._quit),
             start_with_windows=self._start_with_windows,
             on_start_with_windows_toggle=lambda: self._later(
-                lambda: self._set_start_with_windows(not self._start_with_windows())
+                lambda: self._set_start_with_windows(enabled=not self._start_with_windows())
             ),
         )
         self._window = Window(
-            root,
+            root=root,
             on_pause_toggle=self._toggle_pause,
             on_open_logs=lambda: open_folder(log_dir()),
             on_open_settings=lambda: open_folder(config_dir() / SETTINGS_FOLDER),
@@ -112,9 +114,10 @@ class Application:
             voice_title=lambda voice: self._voice_titles.get(voice, voice),
             on_profiles_opened=self._profiles_opened,
             on_enable_profile=self._enable_profile,
-            on_app_settings=lambda item: self._open_app_settings(item.id, name_text(item)),
-            on_read_app_settings=self._open_app_settings,
-            app_settings_missing=self._panels.missing,
+            on_profile_settings=lambda item: self._open_profile_settings(item.id, name_text(item)),
+            on_read_profile_settings=self._open_profile_settings,
+            profile_settings_missing=self._sidebars.missing,
+            on_open_browser=self._open_browser,
             on_copy_profile=self._copy_profile,
             on_remove_profile=self._remove_profile,
             on_import_profile=self._import_profile,
@@ -131,7 +134,7 @@ class Application:
             autostart_supported=autostart_supported(),
             has_tray=self._has_tray,
         )
-        self._window.settings.show_start_with_windows(self._start_with_windows())
+        self._window.settings.show_start_with_windows(enabled=self._start_with_windows())
 
     def start(self) -> None:
         quit_on_sign_out(self._root, self._quit)
@@ -175,7 +178,9 @@ class Application:
             self._fetching_names = True
             self._in_background(self._fetch_names)
         self._window.status.show(status)
-        self._tray.show_status(describe(status), status is not None and status.paused, status is not None)
+        self._tray.show_status(
+            describe(status), paused=status is not None and status.paused, connected=status is not None
+        )
 
     def _fetch_names(self) -> None:
         """Runs in the background; the status is shown again with the names on Tkinter's thread."""
@@ -216,9 +221,9 @@ class Application:
     def _check_port(self) -> None:
         """Runs in the background: asks whatever holds the port, then hands the answer to Tkinter."""
         by_reflektortts = reflektortts_answers()
-        self._later(lambda: self._port_taken(by_reflektortts))
+        self._later(lambda: self._port_taken(by_reflektortts=by_reflektortts))
 
-    def _port_taken(self, by_reflektortts: bool) -> None:
+    def _port_taken(self, *, by_reflektortts: bool) -> None:
         """The local API could not open its port: tells the user why, then quits."""
         if by_reflektortts:
             message = f"{app_name()} is already running: look for its icon next to the clock."
@@ -266,25 +271,37 @@ class Application:
             return
         self._later(lambda: self._window.profiles.show(items, integrations))
 
-    def _change_integration(self, item: IntegrationItem, enabled: bool) -> None:
+    def _change_integration(self, item: IntegrationItem, *, enabled: bool) -> None:
         body = {"enabled": enabled}
-        self._profile_request("PATCH", f"/integrations/{item.id}", body, failure_text(item, enabled))
+        self._profile_request("PATCH", f"/integrations/{item.id}", body, failure_text(item, enabled=enabled))
 
-    def _enable_profile(self, item: ProfileItem, enabled: bool) -> None:
+    def _enable_profile(self, item: ProfileItem, *, enabled: bool) -> None:
         action = "enabled" if enabled else "disabled"
         body = {"id": item.id, "enabled": enabled}
         self._profile_request("PATCH", "/profiles", body, f"{name_text(item)} could not be {action}")
 
-    def _open_app_settings(self, profile: str, title: str) -> None:
-        """Opens the profile's settings window beside this one, or brings it to the front; it talks to
+    def _open_profile_settings(self, profile: str, title: str) -> None:
+        """Opens the profile's sidebar beside this one, or brings it to the front; it talks to
         the core itself. title names the app in an error."""
         try:
-            self._panels.open(profile, lambda: dock_of(self._root))
+            self._sidebars.open(profile, lambda: dock_of(self._root))
         except OSError:
-            logger.exception("Cannot open the settings window for %s", profile)
+            logger.exception("Cannot open the sidebar for %s", profile)
             self._show_error(
-                f"The settings window for {title} could not be opened: try again, and if it still does not "
+                f"The sidebar for {title} could not be opened: try again, and if it still does not "
                 "open, install or unpack ReflektorTTS again."
+            )
+
+    def _open_browser(self) -> None:
+        try:
+            open_browser(browser_program())
+        except BrowserMissingError as error:
+            self._show_error(str(error))
+        except OSError as error:
+            logger.warning("Cannot start the browser: %s", error)
+            self._show_error(
+                f"The ReflektorTTS browser could not be opened ({error.strerror or error}): "
+                "install ReflektorTTS again, then try again."
             )
 
     def _copy_profile(self, item: ProfileItem) -> None:
@@ -303,14 +320,14 @@ class Application:
 
     def _remove_profile(self, item: ProfileItem) -> None:
         question = (
-            f"Remove your own {file_name(item)}? The bundled profile is used again."
+            f"Remove the custom {file_name(item)}? The bundled profile is used again."
             if item.origin == "override"
             else f"Remove {file_name(item)}? The file is deleted."
         )
         if messagebox.askyesno("ReflektorTTS", question, parent=self._root):
             self._profile_request("DELETE", f"/profiles/{item.id}", None, f"{file_name(item)} could not be removed")
 
-    def _import_profile(self, replace: bool = False, chosen: str = "") -> None:
+    def _import_profile(self, *, replace: bool = False, chosen: str = "") -> None:
         """Asks for a profile file and sends its contents; the core checks it before saving it."""
         path = chosen or filedialog.askopenfilename(
             parent=self._root, title="Import a profile", filetypes=[("Profiles", "*.json"), ("All files", "*")]
@@ -335,7 +352,7 @@ class Application:
                 request_json("POST", "/profiles", body)
             except ApiClientError as error:
                 message = str(error)
-                if error.status == 409:
+                if error.status == HTTPStatus.CONFLICT:
                     self._later(lambda: self._confirm_replace(message, path))
                 else:
                     self._later(lambda: self._show_error(error_text(f"{Path(path).name} was not imported", message)))
@@ -346,7 +363,7 @@ class Application:
         if messagebox.askyesno("ReflektorTTS", f"{message} Replace it?", parent=self._root):
             self._import_profile(replace=True, chosen=path)
 
-    def _profile_request(self, method: str, path: str, body: Any, failure: str) -> None:
+    def _profile_request(self, method: str, path: str, body: object, failure: str) -> None:
         """Sends a change to the profiles in the background; the status event that follows
         refreshes the list."""
 
@@ -369,7 +386,7 @@ class Application:
             tab.show_message("Loading…")
         self._in_background(lambda: self._fetch_list(refresh=True))
 
-    def _fetch_list(self, refresh: bool) -> None:
+    def _fetch_list(self, *, refresh: bool) -> None:
         """Runs in the background; the list is shown on Tkinter's thread. Errors are reported
         when the list is fetched from the internet, not each time it is shown again."""
         try:
@@ -388,7 +405,7 @@ class Application:
         listing = DownloadList((*downloads.items, *others), downloads.errors)
         self._later(lambda: self._show_list(listing, report_errors=refresh))
 
-    def _show_list(self, listing: DownloadList, report_errors: bool) -> None:
+    def _show_list(self, listing: DownloadList, *, report_errors: bool) -> None:
         self._items = {item.id: item for item in listing.items}
         for kind, tab in self._window.downloads.items():
             tab.show([item for item in listing.items if item.kind == kind])
@@ -444,21 +461,21 @@ class Application:
                 request_json("POST", "/voices/preview", {"voice": item.id})
             except ApiClientError as error:
                 message = str(error)
-                self._later(lambda: self._show_preview(item.id, False))
+                self._later(lambda: self._show_preview(item.id, playing=False))
                 self._later(lambda: self._show_error(error_text(f"{item.name} could not be previewed", message)))
 
         self._in_background(preview)
 
-    def _show_preview(self, voice: str, playing: bool) -> None:
+    def _show_preview(self, voice: str, *, playing: bool) -> None:
         for tab in self._window.downloads.values():
-            tab.show_preview(voice, playing)
+            tab.show_preview(voice, playing=playing)
 
     def _in_background(self, work: Callable[[], None]) -> None:
         threading.Thread(target=work, name="api request", daemon=True).start()
 
     def _window_show(self) -> None:
         # Task Manager may have changed it meanwhile.
-        self._window.settings.show_start_with_windows(self._start_with_windows())
+        self._window.settings.show_start_with_windows(enabled=self._start_with_windows())
         self._tray.refresh()
         self._window.show()
 
@@ -490,18 +507,18 @@ class Application:
         """Whether ReflektorTTS starts with Windows; None where it cannot. Called on any thread."""
         return None if self._autostart is None else self._autostart.enabled()
 
-    def _set_start_with_windows(self, enabled: bool) -> None:
+    def _set_start_with_windows(self, *, enabled: bool) -> None:
         if self._autostart is None:
             return
         try:
-            self._autostart.enable(enabled)
+            self._autostart.enable(enabled=enabled)
         except OSError:
             logger.exception("Cannot change whether ReflektorTTS starts with Windows")
             self._show_error(
                 "Start with Windows could not be changed: try again, or turn it on or off in Windows "
                 "Settings > Apps > Startup."
             )
-        self._window.settings.show_start_with_windows(self._start_with_windows())
+        self._window.settings.show_start_with_windows(enabled=self._start_with_windows())
         self._tray.refresh()
 
     def _quit(self) -> None:
@@ -510,7 +527,7 @@ class Application:
         self._quitting = True
         self._window.hide()
         self._tray.stop()
-        self._panels.close_all()
+        self._sidebars.close_all()
         self._feed.stop()
         if not self._core.stopped():
             self._core.stop()

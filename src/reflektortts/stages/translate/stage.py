@@ -8,7 +8,7 @@ from collections.abc import Callable, Hashable, Mapping
 from dataclasses import replace
 from typing import Any
 
-from reflektortts.events import TextEvent
+from reflektortts.events import LineEvent
 from reflektortts.glossary import GLOSSARY_GRAMMAR, Glossaries
 from reflektortts.languages import Languages, separates_words
 from reflektortts.pipeline.plugins import StagePlugin, load_schema
@@ -52,7 +52,7 @@ class Translate:
         self._rules: dict[str, GlossaryRules] = {}
         self._min_letters = min_letters
 
-    def process(self, event: TextEvent) -> TextEvent | None:
+    def process(self, event: LineEvent) -> LineEvent | None:
         rules = self._rules_for(event.input_language)
         if not event.text or rules.letters_besides_terms(event.text) < self._min_letters:
             return event
@@ -61,7 +61,9 @@ class Translate:
     def _rules_for(self, language: str) -> GlossaryRules:
         """The glossary rules for lines in an input language, made the first time they are needed."""
         if language not in self._rules:
-            self._rules[language] = GlossaryRules(self._glossaries.get(language, ()), separates_words(language))
+            self._rules[language] = GlossaryRules(
+                self._glossaries.get(language, ()), separates_words=separates_words(language)
+            )
         return self._rules[language]
 
     def _translate(self, pair: Pair, text: str, rules: GlossaryRules) -> str:
@@ -85,16 +87,18 @@ NO_MODEL = "No translation model for these languages"
 
 
 @functools.cache
-def open_engine(source: str, target: str) -> Engine:
+def open_engine(input_language: str, output_language: str) -> Engine:
     """Loads the pair's installed model, once: every translate stage, of every source and app,
     shares the loaded model. A failed load is tried again next time.
     """
-    model_dir = installed_model((source, target))
+    model_dir = installed_model((input_language, output_language))
     if model_dir is None:
         raise ModelNotInstalledError(NO_MODEL)
     started = time.perf_counter()
-    engine = load_engine(model_dir, source, target)
-    logger.info("Loaded the %s-%s translation model in %.1f s", source, target, time.perf_counter() - started)
+    engine = load_engine(model_dir, input_language, output_language)
+    logger.info(
+        "Loaded the %s-%s translation model in %.1f s", input_language, output_language, time.perf_counter() - started
+    )
     return engine
 
 

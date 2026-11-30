@@ -15,7 +15,7 @@ from reflektortts.sources.vlc.integration import VlcIntegration
 from reflektortts.sources.vlc.plugin import PLUGIN
 
 VLC = RunningApp(
-    Profile(id="vlc-media-player-2001", app=App("VLC media player", 2001), match=Match((Executable("vlc.exe"),))),
+    Profile(id="vlc-media-player", app=App("VLC media player", None), match=Match((Executable("vlc.exe"),))),
     ProcessInfo(42, "vlc.exe"),
 )
 SETTINGS = SourceSettings("vlc", "subtitles", 0.2, {})

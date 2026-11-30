@@ -83,8 +83,8 @@ GOSIA = Entry(
     63,
     "Dataset: CC0",
     "https://x.invalid",
-    False,
-    "Piper",
+    installed=False,
+    download_source_title="Piper",
 )
 
 
@@ -105,13 +105,13 @@ MAD_MAX_SETTINGS = ProfileSettingsView(
     input_language="en",
     output_language="pl",
     ducking=True,
-    duck_volume=0.3,
+    lowered_volume=0.3,
     speech_rate=1.0,
     new_line="wait",
     subtitles=False,
     subtitle_size="medium",
     subtitle_position="top",
-    sources=(SourceStages("messages", "memory", True, (TRACKER,)),),
+    sources=(SourceStages("messages", "memory", enabled=True, stages=(TRACKER,)),),
 )
 
 
@@ -140,13 +140,13 @@ class FakeCore:
             output_language="en",
             paused=False,
             ducking=True,
-            duck_volume=0.3,
+            lowered_volume=0.3,
             speech_rate=1.0,
             new_line="wait",
             subtitles=False,
             subtitle_size="medium",
             subtitle_position="top",
-            sources=(SourceStages("messages", "memory", True, (TRACKER,)),),
+            sources=(SourceStages("messages", "memory", enabled=True, stages=(TRACKER,)),),
         )
         self.view = MAD_MAX_SETTINGS
         self.changes: list[SettingsChange] = []
@@ -184,14 +184,14 @@ class FakeCore:
         self.view = replace(self.view, **{name: value for name, value in asdict(change).items() if value is not None})
         return self.view
 
-    def set_source_enabled(self, profile_id: str, name: str, enabled: bool) -> ProfileSettingsView:
+    def set_source_enabled(self, profile_id: str, name: str, *, enabled: bool) -> ProfileSettingsView:
         self.check(profile_id)
         if name != "messages":
             raise SourceError(f'Mad Max has no source "{name}".')
         self.view = replace(self.view, sources=(replace(self.view.sources[0], enabled=enabled),))
         return self.view
 
-    def set_stage_enabled(self, profile_id: str, key: str, output: Output, enabled: bool) -> ProfileSettingsView:
+    def set_stage_enabled(self, profile_id: str, key: str, output: Output, *, enabled: bool) -> ProfileSettingsView:
         self.check(profile_id)
         if key != TRACKER.key:
             raise StageError(f'Mad Max has no stage "{key}".')
@@ -205,7 +205,7 @@ class FakeCore:
         if profile_id != MAD_MAX.id:
             raise UnknownProfileError(f'There is no profile "{profile_id}".')
 
-    def set_paused(self, paused: bool) -> Status:
+    def set_paused(self, *, paused: bool) -> Status:
         self.current = replace(self.current, paused=paused)
         return self.current
 
@@ -213,7 +213,7 @@ class FakeCore:
         self.stopped_lines += 1
         return self.current
 
-    def downloads(self, refresh: bool) -> Listing:
+    def downloads(self, *, refresh: bool) -> Listing:
         self.refreshed = refresh
         return Listing((Listed(GOSIA, State.AVAILABLE),), ("Could not reach the Argos list.",))
 
@@ -232,13 +232,13 @@ class FakeCore:
     def profiles(self) -> list[ProfileView]:
         return [ProfileView(Choice(MAD_MAX, Standing.USED), ProfileState.NOT_RUNNING)]
 
-    def set_profile_enabled(self, profile_id: str, enabled: bool) -> Status:
+    def set_profile_enabled(self, profile_id: str, *, enabled: bool) -> Status:
         if profile_id != MAD_MAX.id:
             raise UnknownProfileError(f'There is no profile "{profile_id}".')
         self.switched.append((profile_id, enabled))
         return self.current
 
-    def import_profile(self, profile_id: str, data: Any, replace: bool) -> Status:
+    def import_profile(self, profile_id: str, data: object, *, replace: bool) -> Status:
         if profile_id == "mad-max-2015" and not replace:
             raise ProfileExistsError("You already have a profile named mad-max-2015.json.")
         if not isinstance(data, dict):
@@ -266,7 +266,7 @@ class FakeCore:
     def integrations(self) -> list[IntegrationView]:
         return [self.integration]
 
-    def set_integration_enabled(self, integration_id: str, enabled: bool) -> IntegrationView:
+    def set_integration_enabled(self, integration_id: str, *, enabled: bool) -> IntegrationView:
         if integration_id != self.integration.id:
             raise UnknownIntegrationError(f'There is no integration "{integration_id}".')
         if enabled and self.integration.state.status is IntegrationStatus.UNAVAILABLE:
@@ -315,7 +315,7 @@ MAD_MAX_SETTINGS_JSON = {
     "input_language": "en",
     "output_language": "pl",
     "ducking": True,
-    "duck_volume": 0.3,
+    "lowered_volume": 0.3,
     "speech_rate": 1.0,
     "new_line": "wait",
     "subtitles": False,

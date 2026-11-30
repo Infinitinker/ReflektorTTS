@@ -1,6 +1,6 @@
 # Local API (v1)
 
-Every ReflektorTTS user interface, the ReflektorTTS window and the overlay alike, controls the core through this API. It is served by the core only on the local machine, on **`http://127.0.0.1:47821/v1`** for an installed ReflektorTTS. A run from source has a port of its own, 47822, and the end-to-end test's run 47823 (`identity.py`), so neither keeps the installed one from starting. The core gives the overlay its port when it loads it into an app, and the desktop app gives the settings window the same port when it opens it; started by hand without one, they connect to 47821.
+Every ReflektorTTS user interface, the ReflektorTTS window and the overlay alike, controls the core through this API. It is served by the core only on the local machine, on **`http://127.0.0.1:47821/v1`** for an installed ReflektorTTS. A run from source has a port of its own, 47822, and the end-to-end test's run 47823 (`identity.py`), so neither keeps the installed one from starting. The core gives the overlay its port when it loads it into an app, and the desktop app gives the sidebar the same port when it opens it; started by hand without one, they connect to 47821.
 
 Requests and responses are JSON (UTF-8). There is no authentication, but web pages are kept out: a page open in the user's browser can also reach 127.0.0.1, so the API refuses what only browsers send (see [Requests from web pages](#requests-from-web-pages)).
 
@@ -21,7 +21,7 @@ The status object, returned by several requests and sent as an event:
   "output_language": "pl",
   "paused": false,
   "ducking": true,
-  "duck_volume": 0.3,
+  "lowered_volume": 0.3,
   "speech_rate": 1.0,
   "new_line": "wait",
   "subtitles": true,
@@ -57,7 +57,7 @@ The status object, returned by several requests and sent as an event:
 | `output_language` | The language lines are prepared, spoken and shown in (ISO 639-1 code) |
 | `paused` | Whether reading is paused |
 | `ducking` | Whether the app's sound is lowered while lines are spoken |
-| `duck_volume` | The app's volume while lines are spoken, as a fraction of its own volume (0 to 1) |
+| `lowered_volume` | The app's volume while lines are spoken, as a fraction of its own volume (0 to 1) |
 | `speech_rate` | How fast lines are spoken, as a multiple of the voice's own pace (0.5 to 2) |
 | `new_line` | What a new line does while another is spoken: `wait`, `cut_off` or `speed_up` |
 | `subtitles` | Whether lines are shown as subtitles over the app |
@@ -75,7 +75,7 @@ Returns the status.
 
 ### `GET /v1/voices`
 
-Returns the voices available now, from every speech engine that works on this system:
+Returns the voices available now, from every TTS engine that works on this system:
 
 ```json
 {
@@ -140,7 +140,7 @@ Lists every profile, bundled and the user's own, in ID order:
 - `speech_rules`: what the stages the profile uses do only for some output languages, in alphabetical order, each with the codes of the languages that have it (a stage's `speech_rules`, see [plugins.md](plugins.md)). "Glossary grammar" is left out for a profile without a glossary, which has no terms for it.
 - `glossary_languages`: the input languages the profile's glossary has terms for, which translation keeps or rewrites; `pronunciation_languages`: the output languages it says how to pronounce terms in. Both are `[]` without a glossary.
 - `origin`: `bundled`, `custom` (the user's own) or `override` (the user's own, replacing the bundled profile with its ID).
-- `state`: `reading`, `not_running`, `unsupported` (its app runs in a build the profile does not list), `not_set_up` (every source of it needs an [integration](#integrations) that is not enabled, so its app is not read), `disabled`, `not_used` (another profile, the user's own, matches the same app), `clash` (another of the user's own does) or `broken` (the file cannot be read as a profile; `title`, `year` and `overlay` are then `null`). `reason` says why for `not_set_up`, `not_used`, `clash` and `broken`.
+- `state`: `reading`, `not_running`, `unsupported` (its app runs in a build the profile does not list), `not_set_up` (every source of it needs an [integration](#integrations) that is not enabled, so its app is not read), `disabled`, `not_used` (another profile, the user's own, matches the same app), `clash` (another of the user's own does) or `broken` (the file cannot be read as a profile; `title`, `year` and `overlay` are then `null`). `year` is also `null` for a profile that gives none, such as a media player's. `reason` says why for `not_set_up`, `not_used`, `clash` and `broken`.
 
 ### `PATCH /v1/profiles`
 
@@ -190,7 +190,7 @@ The profile settings object, returned by these requests and sent as an event:
   "input_language": "en",
   "output_language": "pl",
   "ducking": true,
-  "duck_volume": 0.3,
+  "lowered_volume": 0.3,
   "speech_rate": 1.0,
   "new_line": "wait",
   "subtitles": true,
@@ -218,7 +218,7 @@ Changes the profile's settings and saves them. Send any of the fields below. A r
 - `output_language`: a `code` from `/v1/languages`. Lines read from then on are prepared for it. If the profile's voice does not speak it, the voice becomes the one last chosen for that language, or else the first voice that speaks it; with no such voice, the voice stays.
 - `voice`: an `id` from `/v1/voices`. While the profile's app is read, switching starts a new TTS process and the next line is spoken with the new voice; otherwise the voice is loaded when the app starts. The voice is also remembered for its language, in every profile.
 - `ducking`: `true` or `false`, whether the app's sound is lowered while lines are spoken.
-- `duck_volume`: a number from 0 to 1, the app's volume while lines are spoken as a fraction of its own; while the app is read, applies at once, also while lowered.
+- `lowered_volume`: a number from 0 to 1, the app's volume while lines are spoken as a fraction of its own; while the app is read, applies at once, also while lowered.
 - `speech_rate`: a number from 0.5 to 2, how fast lines are spoken relative to the voice's own pace; applies from the next line.
 - `new_line`: what a new line does while another is spoken. `wait`, the default, queues it, with at most 3 lines waiting and the oldest dropped first; `cut_off` makes it cut off the one being spoken (and drop any waiting); `speed_up` queues it too, and a line that waited starts 25% faster, and 25% more for every line still waiting after it, up to 2×, so the voice catches up. `POST /v1/stop` then moves on to the next waiting line, and pausing drops the waiting ones.
 - `subtitles`: `true` or `false`, whether lines are shown as subtitles over the app. Switching them off hides the one shown.
@@ -283,14 +283,14 @@ Voices and translation models the user can download, from download source plugin
 
 ### `GET /v1/downloads`
 
-Lists every source's entries, from the lists saved earlier; see `POST /v1/downloads/refresh` for fetching them again.
+Lists every download source's entries, from the lists saved earlier; see `POST /v1/downloads/refresh` for fetching them again.
 
 ```json
 {
   "entries": [
     {
       "id": "piper:pl_PL-gosia-medium",
-      "source_title": "Piper",
+      "download_source_title": "Piper",
       "kind": "voice",
       "name": "pl_PL-gosia-medium",
       "languages": ["pl"],
@@ -306,16 +306,16 @@ Lists every source's entries, from the lists saved earlier; see `POST /v1/downlo
 }
 ```
 
-- `source_title`: the source's name as shown to users, e.g. `Argos Translate`.
+- `download_source_title`: the download source's name as shown to users, e.g. `Argos Translate`.
 - `kind`: `voice` or `translation`; `languages`: a voice's language, or a translation's from and to.
-- `size` in bytes, or `null` if the source does not say.
-- `license`: as the source publishes it (for Piper voices, the voice's model card), or `null` if the source does not; `page` is where to read more.
+- `size` in bytes, or `null` if the download source does not say.
+- `license`: as the download source publishes it (for Piper voices, the voice's model card), or `null` if it does not; `page` is where to read more.
 - `state`: `available`, `downloading` (with `done` and `total` bytes) or `installed`.
-- `errors`: why a source's list could not be shown, e.g. without an internet connection and no list saved earlier; the other sources are still listed.
+- `errors`: why a download source's list could not be shown, e.g. without an internet connection and no list saved earlier; the other download sources are still listed.
 
 ### `POST /v1/downloads/refresh`
 
-Fetches every source's list from the internet, saves it, and returns the entries as `GET /v1/downloads` does; a client does this when its downloads view opens. It can take a while. Offline, the lists saved earlier are used. It is a POST because it reaches the internet: a web page can send GETs, but not this (see [Requests from web pages](#requests-from-web-pages)).
+Fetches every download source's list from the internet, saves it, and returns the entries as `GET /v1/downloads` does; a client does this when its downloads view opens. It can take a while. Offline, the lists saved earlier are used. It is a POST because it reaches the internet: a web page can send GETs, but not this (see [Requests from web pages](#requests-from-web-pages)).
 
 ### `POST /v1/downloads`
 
@@ -369,4 +369,4 @@ Clients should ignore event types and fields they do not know, so the API can gr
 
 ## Versioning
 
-Breaking changes get a new version prefix (`/v2`); `/v1` keeps working alongside it for a while. New fields, requests and event types can be added to `/v1`.
+Until ReflektorTTS 1.0, `/v1` may change in breaking ways, and the release notes name each such change. From 1.0 on, a breaking change gets a new version prefix (`/v2`), and `/v1` keeps working alongside it for a while. New fields, requests and event types can always be added to `/v1`.

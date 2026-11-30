@@ -5,11 +5,11 @@ from dataclasses import dataclass
 from pathlib import PureWindowsPath
 from typing import Any
 
-ORIGINS = {"bundled": "Bundled", "custom": "Your own", "override": "Your own (replaces bundled)"}
+ORIGINS = {"bundled": "Bundled", "custom": "Custom", "override": "Custom (overrides bundled)"}
 STATES = {
     "reading": "Reading",
     "not_running": "Not running",
-    "unsupported": "Unsupported version",
+    "unsupported": "Unsupported build",
     "not_set_up": "Not set up",
     "disabled": "Disabled",
     "not_used": "Not used",
@@ -111,8 +111,11 @@ def file_name(item: ProfileItem) -> str:
 
 
 def name_text(item: ProfileItem) -> str:
-    """The profile's name, e.g. "Grand Theft Auto 2 (1999)", or a broken one's file name."""
-    return f"{item.title} ({item.year})" if item.title is not None else file_name(item)
+    """The profile's name, e.g. "Grand Theft Auto 2 (1999)" or "VLC media player", or a broken one's
+    file name."""
+    if item.title is None:
+        return file_name(item)
+    return item.title if item.year is None else f"{item.title} ({item.year})"
 
 
 def overlay_text(item: ProfileItem) -> str:
@@ -162,7 +165,7 @@ def details_text(item: ProfileItem, language_name: Callable[[str], str]) -> str:
         ]
         lines.append("")
     for executable in item.executables:
-        builds = ", ".join(executable.sha256) if executable.sha256 else "any version"
+        builds = ", ".join(executable.sha256) if executable.sha256 else "any build"
         lines.append(f"{executable.name}: {builds}")
     for source in item.sources:
         stages = ", ".join(source.stages) if source.stages else "no stages"

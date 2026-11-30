@@ -6,8 +6,9 @@ import sys
 import tkinter as tk
 from types import TracebackType
 
-from reflektortts.arguments import parse_arguments
+from reflektortts.arguments import parse_arguments, program_name
 from reflektortts.desktop.application import Application
+from reflektortts.desktop.system.console import printing_to_parent_terminal
 from reflektortts.desktop.system.session import announce_running
 from reflektortts.desktop.widgets.theme import draws_without_xft
 from reflektortts.logs import log_to_file
@@ -26,7 +27,8 @@ def log_callback_error(kind: type[BaseException], error: BaseException, trace: T
 def main(argv: list[str] | None = None) -> int:
     # In reflektortts.exe, the TTS process starts as another run of the exe; this lets it.
     multiprocessing.freeze_support()
-    args = parse_arguments("reflektortts-desktop", argv, desktop=True)
+    with printing_to_parent_terminal():
+        args = parse_arguments(program_name("reflektortts-desktop"), argv, desktop=True)
     log_to_file(log_dir() / LOG_FILE)
     logger.info("Started; settings in %s, logs in %s", config_dir(), log_dir())
     announce_running()

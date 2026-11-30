@@ -6,7 +6,7 @@ import time
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from reflektortts.events import SubtitleEvent, TextEvent
+from reflektortts.events import LineEvent, SubtitleEvent
 
 SIZES = ("small", "medium", "large")
 POSITIONS = ("top", "bottom")
@@ -28,7 +28,7 @@ class Timing:
 DEFAULT_TIMING = Timing()
 
 
-class Subtitles:
+class SubtitlesSink:
     """Publishes each line as a subtitle and hides it once it has been both read and spoken.
 
     A subtitle stays at least as long as it takes to read, and while the narrator speaks plus a
@@ -40,6 +40,7 @@ class Subtitles:
     def __init__(
         self,
         publish: Callable[[SubtitleEvent], None],
+        *,
         enabled: bool = False,
         timing: Timing = DEFAULT_TIMING,
         clock: Callable[[], float] = time.monotonic,
@@ -57,7 +58,7 @@ class Subtitles:
         self._thread = threading.Thread(target=self._run, name="subtitles", daemon=True)
         self._thread.start()
 
-    def deliver(self, event: TextEvent) -> None:
+    def deliver(self, event: LineEvent) -> None:
         with self._changed:
             if not self._enabled:
                 return
@@ -65,14 +66,14 @@ class Subtitles:
             self._read_until = self._clock() + reading
             self._show(event.text)
 
-    def speaking(self, active: bool) -> None:
+    def speaking(self, *, active: bool) -> None:
         with self._changed:
             if not active and self._speaking:
                 self._silent_since = self._clock()
             self._speaking = active
             self._changed.notify()
 
-    def configure(self, enabled: bool) -> None:
+    def configure(self, *, enabled: bool) -> None:
         with self._changed:
             self._enabled = enabled
             if not enabled and self._text:

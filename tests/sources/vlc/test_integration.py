@@ -2,7 +2,6 @@
 
 import hashlib
 import json
-import os
 import re
 import stat
 from collections.abc import Iterator
@@ -16,7 +15,7 @@ from reflektortts.sources.vlc.integration import CLOSE_VLC, NOT_OURS, VlcIntegra
 from reflektortts.sources.vlc.web_settings import NOT_FOUND
 from tests.sources.vlc.fake_vlcrc import FRESH, with_lines
 
-PASSWORD = "generated-password"
+PASSWORD = "generated-password"  # noqa: S105 - test data, not a real password
 ENABLED_FRESH = (
     FRESH.replace(b"#http-password=\n", f"http-password={PASSWORD}\n".encode())
     .replace(b"#http-host=\n", b"http-host=127.0.0.1\n")
@@ -234,7 +233,8 @@ def test_a_settings_file_that_cannot_be_read_makes_it_unavailable(tmp_path: Path
     state = vlc.integration.state()
 
     assert state.status is IntegrationStatus.UNAVAILABLE
-    assert state.reason is not None and state.reason.startswith("Cannot read VLC’s settings file")
+    assert state.reason is not None
+    assert state.reason.startswith("Cannot read VLC’s settings file")
 
 
 def test_records_of_a_settings_file_that_is_gone_are_dropped(tmp_path: Path) -> None:
@@ -249,12 +249,12 @@ def test_records_of_a_settings_file_that_is_gone_are_dropped(tmp_path: Path) -> 
 
 def test_a_read_only_settings_file_is_refused_and_nothing_is_recorded(tmp_path: Path) -> None:
     vlc = setup(tmp_path)
-    os.chmod(vlc.vlcrc, stat.S_IREAD)
+    vlc.vlcrc.chmod(stat.S_IREAD)
     try:
         with pytest.raises(IntegrationError, match="VLC’s settings file is read-only"):
             vlc.integration.enable()
     finally:
-        os.chmod(vlc.vlcrc, stat.S_IREAD | stat.S_IWRITE)
+        vlc.vlcrc.chmod(stat.S_IREAD | stat.S_IWRITE)
 
     assert vlc.vlcrc.read_bytes() == FRESH
     assert not vlc.state_file.exists()

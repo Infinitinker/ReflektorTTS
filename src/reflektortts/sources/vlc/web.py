@@ -7,6 +7,7 @@ import urllib.error
 import urllib.request
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
+from http import HTTPStatus
 from typing import Any
 
 from reflektortts.sources.vlc.errors import VlcError
@@ -71,9 +72,11 @@ class VlcClient:
         """The playlist's item with that ID, or None if it is not in the playlist."""
         return find_item(self._get("/requests/playlist.json"), str(item))
 
-    def _get(self, path: str) -> Any:
+    def _get(self, path: str) -> object:
         # Asked without commands: an answer to a command is the status from before it took effect.
-        request = urllib.request.Request(self._base + path, headers={"Authorization": self._authorization})
+        request = urllib.request.Request(  # noqa: S310 - VLC's web interface on http://127.0.0.1
+            self._base + path, headers={"Authorization": self._authorization}
+        )
         try:
             body = self._open_url(request, TIMEOUT)
         except urllib.error.HTTPError as error:
@@ -91,7 +94,7 @@ class VlcClient:
 
 
 def _refused(code: int, port: int) -> VlcError:
-    if code == 401:
+    if code == HTTPStatus.UNAUTHORIZED:
         return VlcError("VLC did not accept the web interface password: close VLC and start it again.")
     if code in (403, 404):
         # VLC 3 turns its web interface off, answering 403 and 404, if it started without a password.
@@ -106,7 +109,7 @@ def _not_vlc(port: int) -> VlcError:
     )
 
 
-def parse_status(data: Any, port: int) -> PlayerStatus:
+def parse_status(data: object, port: int) -> PlayerStatus:
     """Raises VlcError for an answer that is not VLC 3's status."""
     if not isinstance(data, Mapping) or not isinstance(data.get("apiversion"), int):
         raise _not_vlc(port)
@@ -144,7 +147,7 @@ def _number(data: Mapping[str, Any], key: str) -> float:
     return float(value)
 
 
-def find_item(node: Any, item: str) -> PlaylistItem | None:
+def find_item(node: object, item: str) -> PlaylistItem | None:
     """The leaf of the playlist tree with that ID: IDs are strings there."""
     if not isinstance(node, Mapping):
         return None

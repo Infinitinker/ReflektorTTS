@@ -26,6 +26,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/python
+      - uses: ./.github/actions/wxpython
+        with:
+          libraries: "false"
       - name: Install
         run: python -m pip install -e .[dev]
       - name: Lint
@@ -54,6 +57,8 @@ jobs:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/python
       - uses: ./.github/actions/linux-libraries
+        if: runner.os == 'Linux'
+      - uses: ./.github/actions/wxpython
         if: runner.os == 'Linux'
       - name: Install
         run: python -m pip install -e .[dev]
@@ -86,7 +91,8 @@ jobs:
 
   # The C++ code in native/: the include directions of native/README.md, clang-format and clang-tidy
   # (.clang-format and .clang-tidy at the root), which reports the compiler's warnings as Clang sees
-  # them, and the ci preset's build, where GCC's warnings are errors. Each step fails on any finding.
+  # them, the ci preset's build, where GCC's warnings are errors, and the C++ tests in native/tests/.
+  # Each step fails on any finding.
   # clang-tidy checks each build's code, as each compiles some the other does not: the 64-bit build's
   # through the ci preset's compile commands, the 32-bit build's through the release-x86 preset's,
   # which is only configured.
@@ -123,14 +129,18 @@ jobs:
       - name: Build with the warnings as errors
         shell: msys2 {0}
         run: cmake --build build/native-ci
+      - name: Tests
+        shell: msys2 {0}
+        run: ctest --test-dir build/native-ci --output-on-failure
       - name: Configure the 32-bit build
         shell: msys2 {0}
         env:
           MSYSTEM: MINGW32
         run: cmake -S native --preset release-x86
-      # MINGW64's clang-tidy, told the 32-bit target; MINGW32 has none. The 32-bit build has no panel.
+      # MINGW64's clang-tidy, told the 32-bit target; MINGW32 has none. The 32-bit build has no sidebar
+      # and no tests.
       - name: clang-tidy, 32-bit
         shell: msys2 {0}
         run: >-
-          git ls-files 'native/*.cpp' ':!native/panel/*'
+          git ls-files 'native/*.cpp' ':!native/sidebar/*' ':!native/tests/*'
           | xargs -P 4 -n 1 clang-tidy -p native/build --quiet --extra-arg=--target=i686-w64-mingw32

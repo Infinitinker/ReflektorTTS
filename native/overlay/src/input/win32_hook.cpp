@@ -1,5 +1,5 @@
 // Hooks the message queue, key state, raw input and cursor functions: while input is blocked, the
-// app's input messages go to the panel, it reads no keys pressed and no mouse movement, and it can
+// app's input messages go to the settings panel, it reads no keys pressed and no mouse movement, and it can
 // neither move nor trap the cursor. The overlay's own calls are let through.
 
 #include "input/win32_hook.h"
@@ -14,7 +14,7 @@
 
 #include "hooks/code_hook.h"
 #include "input/blocking.h"
-#include "input/panel_input.h"
+#include "input/settings_panel_input.h"
 #include "log.h"
 #include "memory/addresses.h"
 
@@ -43,7 +43,7 @@ bool blocked_for_caller(const void* caller) {
     return app_input_blocked() && !is_overlay_code(caller);
 }
 
-// Input taken off the message queue for the app's window goes to the panel instead: the app
+// Input taken off the message queue for the app's window goes to the settings panel instead: the app
 // gets WM_NULL. Other windows are left alone: DirectInput reads the keyboard through raw input sent to a
 // hidden window of its own, and cutting that off would keep it from seeing keys released.
 void filter_message(MSG* message, bool removed) {
@@ -51,7 +51,7 @@ void filter_message(MSG* message, bool removed) {
         !is_app_window(message->hwnd)) {
         return;
     }
-    send_to_panel(message->hwnd, message->message, message->wParam, message->lParam);
+    send_to_settings_panel(message->hwnd, message->message, message->wParam, message->lParam);
     message->message = WM_NULL;
 }
 

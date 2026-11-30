@@ -20,7 +20,9 @@ class Tray:
 
     def __init__(
         self,
+        *,
         on_open: Callable[[], None],
+        on_open_browser: Callable[[], None],
         on_pause_toggle: Callable[[], None],
         on_quit: Callable[[], None],
         start_with_windows: Callable[[], bool | None],
@@ -29,20 +31,21 @@ class Tray:
         self._paused = False
         self._connected = False
         menu = pystray.Menu(
-            pystray.MenuItem("Open", lambda: on_open(), default=True),
+            pystray.MenuItem("Open", _menu_action(on_open), default=True),
+            pystray.MenuItem("Open ReflektorTTS browser", _menu_action(on_open_browser)),
             pystray.MenuItem(
-                lambda item: "Resume reading" if self._paused else "Pause reading",
-                lambda: on_pause_toggle(),
-                enabled=lambda item: self._connected,
+                lambda _item: "Resume reading" if self._paused else "Pause reading",
+                _menu_action(on_pause_toggle),
+                enabled=lambda _item: self._connected,
             ),
             pystray.MenuItem(
                 "Start with Windows",
-                lambda: on_start_with_windows_toggle(),
-                checked=lambda item: bool(start_with_windows()),
+                _menu_action(on_start_with_windows_toggle),
+                checked=lambda _item: bool(start_with_windows()),
                 visible=start_with_windows() is not None,
             ),
             pystray.Menu.SEPARATOR,
-            pystray.MenuItem("Quit", lambda: on_quit()),
+            pystray.MenuItem("Quit", _menu_action(on_quit)),
         )
         self._icon = pystray.Icon("ReflektorTTS", icon_image(TRAY_ICON_SIZE), "ReflektorTTS", menu)
         self._thread = threading.Thread(target=self._icon.run, name="tray", daemon=True)
@@ -57,7 +60,7 @@ class Tray:
         self._icon.stop()
         self._thread.join()
 
-    def show_status(self, text: str, paused: bool, connected: bool) -> None:
+    def show_status(self, text: str, *, paused: bool, connected: bool) -> None:
         self._paused = paused
         self._connected = connected
         title = f"ReflektorTTS: {text}"
@@ -88,3 +91,9 @@ class Tray:
 def latin1(text: str) -> str:
     """The text with "…" spelled out and the other characters Latin-1 does not have as "?"."""
     return text.replace("…", "...").encode("latin-1", errors="replace").decode("latin-1")
+
+
+def _menu_action(callback: Callable[[], None]) -> Callable[[], None]:
+    """callback as pystray takes a menu item's action: a function, whose code tells it how many
+    arguments to pass; anything else, such as a partial, it calls with the icon and the item."""
+    return lambda: callback()  # noqa: PLW0108 - a function of no arguments, whatever callback is

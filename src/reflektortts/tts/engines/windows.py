@@ -1,4 +1,4 @@
-"""Speech engine using the voices built into Windows (Windows.Media.SpeechSynthesis).
+"""TTS engine using the voices built into Windows (Windows.Media.SpeechSynthesis).
 
 The engine is registered on every system, but winrt is installed only on Windows: it is imported
 only when Windows voices are listed or used, and other systems simply have no Windows voices.
@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 
 from reflektortts.languages import language_tag
-from reflektortts.tts.engine import AudioChunk, EnginePlugin, VoiceError, VoiceInfo
+from reflektortts.tts.engine import AudioChunk, TtsEnginePlugin, VoiceError, VoiceInfo
 
 if TYPE_CHECKING:
     from winrt.windows.media.speechsynthesis import VoiceInformation
@@ -34,10 +34,14 @@ def find_voice(name: str, voices: "Iterable[VoiceInformation]") -> "VoiceInforma
     )
 
 
+SAMPLE_BYTES = 2
+"""Windows' voices speak in 16-bit samples."""
+
+
 def wav_to_chunk(wav_bytes: bytes) -> AudioChunk:
     """Converts a 16-bit PCM WAV file into a mono AudioChunk."""
     with wave.open(io.BytesIO(wav_bytes)) as wav:
-        if wav.getsampwidth() != 2:
+        if wav.getsampwidth() != SAMPLE_BYTES:
             raise ValueError(f"Expected 16-bit audio from Windows, got {wav.getsampwidth() * 8}-bit")
         channels = wav.getnchannels()
         samples = np.frombuffer(wav.readframes(wav.getnframes()), dtype="<i2")
@@ -96,4 +100,4 @@ def list_voices() -> list[VoiceInfo]:
     ]
 
 
-PLUGIN = EnginePlugin(name="windows", create=WindowsEngine, list_voices=list_voices)
+PLUGIN = TtsEnginePlugin(name="windows", create=WindowsEngine, list_voices=list_voices)

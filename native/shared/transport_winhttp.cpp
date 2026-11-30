@@ -141,8 +141,8 @@ public:
         const wchar_t* headers = has_body ? L"Content-Type: application/json" : WINHTTP_NO_ADDITIONAL_HEADERS;
         // -1 means "headers are zero-terminated"; with no headers the length must be 0.
         DWORD headers_length = has_body ? static_cast<DWORD>(-1) : 0;
-        // WinHttpSendRequest only reads the body, though it takes it as void*.
-        void* data = has_body ? const_cast<char*>(body.data()) : WINHTTP_NO_REQUEST_DATA;  // NOLINT(*-const-cast)
+        // NOLINTNEXTLINE(cppcoreguidelines-pro-type-const-cast): WinHttpSendRequest only reads the body
+        void* data = has_body ? const_cast<char*>(body.data()) : WINHTTP_NO_REQUEST_DATA;
         auto length = static_cast<DWORD>(body.size());
         if (WinHttpSendRequest(request.get(), headers, headers_length, data, length, length, 0) == FALSE ||
             WinHttpReceiveResponse(request.get(), nullptr) == FALSE) {

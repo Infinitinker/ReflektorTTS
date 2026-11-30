@@ -11,7 +11,8 @@ from reflektortts.glossary import Glossaries
 @dataclass(frozen=True)
 class App:
     title: str
-    year: int
+    year: int | None
+    """The original release's year; None for a program that keeps its title from version to version."""
 
 
 ANY_LANGUAGE: Final = "any"

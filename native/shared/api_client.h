@@ -1,5 +1,5 @@
 // The API client: follows the core's events, either the app being read (the overlay) or one profile
-// (the panel's window), and sends commands and changes to the profile's settings.
+// (the sidebar), and sends commands and changes to the profile's settings.
 
 #pragma once
 
@@ -15,7 +15,7 @@ namespace reflektortts {
 
 struct ApiClientOptions {
     // The profile whose settings the client shows and changes, whether or not its app runs (the
-    // panel's window). Without one, it follows the app being read, as the status says (the overlay).
+    // sidebar). Without one, it follows the app being read, as the status says (the overlay).
     std::optional<std::string> profile;
     // Called on one of the client's threads after its state changes, e.g. to wake a window waiting
     // for input. It must not throw.
@@ -40,7 +40,7 @@ void request_output_language(const std::string& code);
 void request_source_enabled(const std::string& name, bool enabled);
 void request_stage_enabled(const std::string& key, StageOutput output, bool enabled);
 void request_ducking(bool enabled);
-void request_duck_volume(float volume);
+void request_lowered_volume(float volume);
 void request_speech_rate(float rate);
 void request_new_line(const std::string& new_line);
 void request_subtitles(bool enabled);

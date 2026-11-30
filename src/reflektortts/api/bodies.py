@@ -9,11 +9,11 @@ from reflektortts.events import Output
 from reflektortts.settings import SettingsChange
 from reflektortts.sinks.subtitles import POSITIONS, SIZES
 from reflektortts.tts.engine import MAX_RATE, MIN_RATE
-from reflektortts.tts.service import NewLine
+from reflektortts.tts.process import NewLine
 
 SETTINGS_HELP = (
     'Send any of "input_language", "output_language" and "voice" (text), "ducking" and "subtitles" (true or '
-    'false), "duck_volume" (a number from 0 to 1), "speech_rate" (a number from 0.5 to 2), "new_line" ("wait", '
+    'false), "lowered_volume" (a number from 0 to 1), "speech_rate" (a number from 0.5 to 2), "new_line" ("wait", '
     '"cut_off" or "speed_up"), "subtitle_size" ("small", "medium" or "large") and "subtitle_position" ("top" or '
     '"bottom"), e.g. {"output_language": "pl"}.'
 )
@@ -68,7 +68,7 @@ SETTING_CHECKS: dict[str, Callable[[object], bool]] = {
     "output_language": is_text,
     "voice": is_text,
     "ducking": is_flag,
-    "duck_volume": is_fraction,
+    "lowered_volume": is_fraction,
     "speech_rate": is_rate,
     "new_line": lambda value: value in tuple(NewLine),
     "subtitles": is_flag,
@@ -80,7 +80,7 @@ SETTING_CHECKS: dict[str, Callable[[object], bool]] = {
 def settings_change(values: dict[str, Any]) -> SettingsChange:
     """A change from settings checked with SETTING_CHECKS."""
     fields = dict(values)
-    for field in ("duck_volume", "speech_rate"):
+    for field in ("lowered_volume", "speech_rate"):
         if field in fields:
             fields[field] = float(fields[field])
     if "new_line" in fields:

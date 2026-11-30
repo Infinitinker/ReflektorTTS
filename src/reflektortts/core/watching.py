@@ -51,22 +51,29 @@ class WatchedCore(Protocol):
     def languages(self) -> Languages: ...
 
 
+class SoundWatch(Protocol):
+    """Given the app whose sound to lower while it is read, or None, and whether the app left still
+    runs (see Ducker.watch)."""
+
+    def __call__(self, app: ProcessInfo | None, /, *, still_running: bool) -> None: ...
+
+
 class Watcher:
     """Finds the running apps of the core's profiles and reads them; see run."""
 
     def __init__(
         self,
+        *,
         core: WatchedCore,
         sources: Mapping[str, SourcePlugin],
         stages: Mapping[str, StagePlugin],
         overlay_dirs: Sequence[Path],
         api_port: int,
         is_running: Callable[[int], bool],
-        watch_sound: Callable[[ProcessInfo | None, bool], None],
+        watch_sound: SoundWatch,
     ) -> None:
         """api_port is the local API's, which the overlay is told to connect to. watch_sound is
-        given the app whose sound to lower while it is read, or None, and whether the app left
-        still runs (see Ducker.watch)."""
+        told which app's sound to lower (see SoundWatch)."""
         self._core = core
         self._sources = sources
         self._stages = stages
@@ -91,17 +98,17 @@ class Watcher:
                 self.wait_while_unsupported(app, stop)
                 continue
             core.enter(app)
-            self._watch_sound(app.process, False)
+            self._watch_sound(app.process, still_running=False)
             if app.profile.overlay and self._overlay_dirs:
                 inject_overlay(app.process.pid, self._overlay_dirs, self._api_port)
             routes = build_routes(
-                app,
-                self._sources,
-                self._stages,
-                core.report,
-                core.stage_switch,
-                core.is_source_enabled,
-                core.languages,
+                app=app,
+                sources=self._sources,
+                stages=self._stages,
+                on_error=core.report,
+                stage_switch=core.stage_switch,
+                is_source_enabled=core.is_source_enabled,
+                languages=core.languages,
             )
             if routes:
                 logger.info("Reading %s aloud", app.profile.app.title)
@@ -110,19 +117,19 @@ class Watcher:
             else:
                 logger.error("%s is running, but none of its sources could start.", app.profile.app.title)
             read_app(
-                app,
-                routes,
-                sinks,
-                stop,
-                core.report,
-                self.watching(app),
+                app=app,
+                routes=routes,
+                sinks=sinks,
+                stop=stop,
+                on_error=core.report,
+                is_running=self.watching(app),
                 languages=core.languages,
                 on_works_again=core.works_again,
                 on_still_failing=core.still_failing,
             )
             still_running = self._is_running(app.process.pid)
             logger.info("Stopped reading %s" if still_running else "%s closed", app.profile.app.title)
-            self._watch_sound(None, still_running)
+            self._watch_sound(None, still_running=still_running)
             core.leave()
 
     def wait_while_unsupported(self, app: RunningApp, stop: threading.Event) -> None:
@@ -130,7 +137,7 @@ class Watcher:
         told, until it exits."""
         title = app.profile.app.title
         logger.warning(
-            "%s is running, but this version of it is not supported yet (%s has SHA-256 %s)",
+            "%s is running, but this build of it is not supported yet (%s has SHA-256 %s)",
             title,
             app.process.name,
             app.build or "unknown",

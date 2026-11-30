@@ -1,6 +1,6 @@
-"""Letters and words of text in any script.
+r"""Letters and words of text in any script.
 
-Python's \\w and str.isalpha() leave out the vowel signs and other marks that scripts such as
+Python's \w and str.isalpha() leave out the vowel signs and other marks that scripts such as
 Hindi's and Thai's write as characters of their own, so a word like "राम" seems to end in the middle
 of "रामू". The helpers here count those marks as part of the word.
 """

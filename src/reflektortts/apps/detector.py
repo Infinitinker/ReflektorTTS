@@ -2,8 +2,10 @@
 the profile lists builds, its SHA-256."""
 
 import logging
+import sys
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
+from pathlib import PurePosixPath
 
 import psutil
 
@@ -11,6 +13,11 @@ from reflektortts.apps.executable import ExecutableError, executable_sha256
 from reflektortts.profiles.model import Executable, Profile
 
 logger = logging.getLogger(__name__)
+
+CUT_NAME_BYTES = 15
+"""Linux keeps at most this many bytes of a process's name (its comm). psutil gives the full name
+only when the program's path, the command line's first argument, starts with it, which a script run
+through its #! line does not: its first argument is the interpreter."""
 
 
 @dataclass(frozen=True)
@@ -30,11 +37,43 @@ class RunningApp:
 
 
 def running_processes() -> list[ProcessInfo]:
-    return [
-        ProcessInfo(pid=process.info["pid"], name=process.info["name"])
-        for process in psutil.process_iter(["pid", "name"])
-        if process.info["name"]
-    ]
+    processes = []
+    for process in psutil.process_iter(["pid", "name"]):
+        name = process.info["name"]
+        if not name:
+            continue
+        if sys.platform == "linux" and len(_name_bytes(name)) == CUT_NAME_BYTES:
+            name = full_name(name, _command_line(process))
+        processes.append(ProcessInfo(pid=process.info["pid"], name=name))
+    return processes
+
+
+def full_name(name: str, command_line: Sequence[str]) -> str:
+    """The name of a process whose name Linux may have cut to CUT_NAME_BYTES: the file name of the
+    program or of the script it runs, the command line's first two arguments, that starts with it;
+    else the name as it is."""
+    cut = _name_bytes(name)
+    if len(cut) != CUT_NAME_BYTES:
+        return name
+    for argument in command_line[:2]:
+        candidate = PurePosixPath(argument).name
+        if _name_bytes(candidate).startswith(cut):
+            return candidate
+    return name
+
+
+def _name_bytes(name: str) -> bytes:
+    """A name's bytes as Linux keeps them: psutil decodes them as UTF-8, keeping a letter Linux cut
+    in half as an escape."""
+    return name.encode("utf-8", "surrogateescape")
+
+
+def _command_line(process: psutil.Process) -> list[str]:
+    """The process's command line, or none if it cannot be read: another user's, or one that ended."""
+    try:
+        return process.cmdline()
+    except psutil.Error:
+        return []
 
 
 class Builds:
@@ -65,7 +104,7 @@ def find_running_apps(
     build no profile lists is returned as not supported.
 
     Several profiles can name one executable when they list different builds of it (e.g. a
-    retail and a Steam release); the build decides. Names are compared case-insensitively, since
+    retail and a Steam build); the build decides. Names are compared case-insensitively, since
     Windows ignores case in file names.
     """
     builds = builds or Builds()

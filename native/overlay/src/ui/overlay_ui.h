@@ -1,4 +1,4 @@
-// The overlay's ImGui windows for each frame: the hint, the panel's window and the subtitles under
+// The overlay's ImGui windows for each frame: the hint, the settings panel's window and the subtitles under
 // it.
 
 #pragma once

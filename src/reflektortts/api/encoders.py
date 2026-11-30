@@ -8,13 +8,13 @@ from reflektortts.downloads.manager import Listed
 from reflektortts.events import (
     DownloadEvent,
     ErrorEvent,
+    LineEvent,
     PreviewEvent,
     ProfileSettingsView,
     SourceStages,
     StageState,
     Status,
     SubtitleEvent,
-    TextEvent,
 )
 from reflektortts.glossary import GLOSSARY_GRAMMAR
 from reflektortts.integrations import IntegrationView
@@ -61,7 +61,7 @@ def status_json(status: Status) -> dict[str, Any]:
         "output_language": status.output_language,
         "paused": status.paused,
         "ducking": status.ducking,
-        "duck_volume": status.duck_volume,
+        "lowered_volume": status.lowered_volume,
         "speech_rate": status.speech_rate,
         "new_line": status.new_line,
         "subtitles": status.subtitles,
@@ -81,7 +81,7 @@ def profile_settings_json(view: ProfileSettingsView) -> dict[str, Any]:
         "input_language": view.input_language,
         "output_language": view.output_language,
         "ducking": view.ducking,
-        "duck_volume": view.duck_volume,
+        "lowered_volume": view.lowered_volume,
         "speech_rate": view.speech_rate,
         "new_line": view.new_line,
         "subtitles": view.subtitles,
@@ -91,8 +91,8 @@ def profile_settings_json(view: ProfileSettingsView) -> dict[str, Any]:
     }
 
 
-def event_json(event: Event) -> dict[str, Any]:
-    if isinstance(event, TextEvent):
+def event_json(event: Event) -> dict[str, Any]:  # noqa: PLR0911 - one return for each kind of event
+    if isinstance(event, LineEvent):
         return {"type": "line", "source": event.source, "text": event.text}
     if isinstance(event, SubtitleEvent):
         return {"type": "subtitle", "text": event.text}
@@ -182,7 +182,7 @@ def listed_json(listed: Listed) -> dict[str, Any]:
     entry = listed.entry
     return {
         "id": entry.id,
-        "source_title": entry.source_title,
+        "download_source_title": entry.download_source_title,
         "kind": entry.kind,
         "name": entry.name,
         "languages": list(entry.languages),

@@ -69,5 +69,5 @@ def test_the_integration_button_names_what_it_opens() -> None:
 
 
 def test_a_failed_change_is_introduced_with_the_integration_s_name() -> None:
-    assert failure_text(ITEM, True) == "The Remote integration could not be enabled"
-    assert failure_text(ITEM, False) == "The Remote integration could not be disabled"
+    assert failure_text(ITEM, enabled=True) == "The Remote integration could not be enabled"
+    assert failure_text(ITEM, enabled=False) == "The Remote integration could not be disabled"

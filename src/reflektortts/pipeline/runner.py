@@ -6,7 +6,7 @@ import time
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 
-from reflektortts.events import ErrorEvent, Output, TextEvent
+from reflektortts.events import ErrorEvent, LineEvent, Output
 from reflektortts.languages import DEFAULT_INPUT_LANGUAGE, DEFAULT_OUTPUT_LANGUAGE, Languages
 from reflektortts.pipeline.protocols import Sink, Source, Stage
 
@@ -17,7 +17,7 @@ def log_error(error: ErrorEvent) -> None:
     logger.error("%s from %s: %s", error.kind, error.origin, error.message)
 
 
-def always_enabled(position: int) -> bool:
+def always_enabled(_position: int) -> bool:
     return True
 
 
@@ -65,13 +65,14 @@ class Runner:
 
     def __init__(
         self,
+        *,
         routes: Sequence[Route],
         sinks: Mapping[Output, Sequence[Sink]],
         on_error: Callable[[ErrorEvent], None] = log_error,
         clock: Callable[[], float] = time.monotonic,
         languages: Callable[[], Languages] = lambda: Languages(DEFAULT_INPUT_LANGUAGE, DEFAULT_OUTPUT_LANGUAGE),
-        on_works_again: Callable[[str, str], None] = lambda kind, origin: None,
-        on_still_failing: Callable[[ErrorEvent], None] = lambda error: None,
+        on_works_again: Callable[[str, str], None] = lambda _kind, _origin: None,
+        on_still_failing: Callable[[ErrorEvent], None] = lambda _error: None,
     ) -> None:
         self._routes = routes
         self._sinks = sinks
@@ -104,13 +105,13 @@ class Runner:
         languages = self._languages()
         try:
             text = source.read(languages)
-        except Exception as error:
+        except Exception as error:  # noqa: BLE001 - a failing source is reported as source.error
             self._failed("source.error", source.name, error)
             return
         self._worked("source.error", source.name)
 
         # No text still goes through the stages, as empty text, so they see a line disappear.
-        event = TextEvent(
+        event = LineEvent(
             source=source.name,
             text=text or "",
             time=now,
@@ -122,7 +123,7 @@ class Runner:
             if result is not None and result.text:
                 self._deliver(result, sinks)
 
-    def _process(self, source: str, chain: Chain, event: TextEvent) -> TextEvent | None:
+    def _process(self, source: str, chain: Chain, event: LineEvent) -> LineEvent | None:
         """The event after the chain's switched-on stages, or None if one held it back or failed."""
         for position, stage in enumerate(chain.stages):
             if not chain.is_enabled(position):
@@ -130,7 +131,7 @@ class Runner:
             stage_name = f"{source}/{type(stage).__name__}"
             try:
                 result = stage.process(event)
-            except Exception as error:
+            except Exception as error:  # noqa: BLE001 - a failing stage is reported as stage.error
                 self._failed("stage.error", stage_name, error)
                 return None
             self._worked("stage.error", stage_name)
@@ -139,11 +140,11 @@ class Runner:
             event = result
         return event
 
-    def _deliver(self, event: TextEvent, sinks: Sequence[Sink]) -> None:
+    def _deliver(self, event: LineEvent, sinks: Sequence[Sink]) -> None:
         for sink in sinks:
             try:
                 sink.deliver(event)
-            except Exception as error:
+            except Exception as error:  # noqa: BLE001 - a failing sink is reported as sink.error
                 self._failed("sink.error", sink.name, error)
                 continue
             self._worked("sink.error", sink.name)

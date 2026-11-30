@@ -54,7 +54,7 @@ jobs:
         run: |
           cmake -S native --preset release-x86
           cmake --build native/build
-      - name: Build the 64-bit overlay and the settings window
+      - name: Build the 64-bit overlay and the sidebar
         shell: msys2 {0}
         run: |
           cmake -S native --preset release

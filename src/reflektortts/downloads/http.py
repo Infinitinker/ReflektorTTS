@@ -6,6 +6,7 @@ import urllib.error
 import urllib.request
 from collections.abc import Callable, Iterable
 from concurrent.futures import ThreadPoolExecutor
+from http import HTTPStatus
 from pathlib import Path
 
 from reflektortts.downloads.source import DownloadError, Progress
@@ -25,16 +26,18 @@ class NotFoundError(DownloadError):
 
 
 def _request(url: str, method: str = "GET") -> urllib.request.Request:
-    return urllib.request.Request(url, headers={"User-Agent": USER_AGENT}, method=method)
+    return urllib.request.Request(  # noqa: S310 - a download source's own https URL, never one a user gives
+        url, headers={"User-Agent": USER_AGENT}, method=method
+    )
 
 
 def fetch(url: str) -> bytes:
     try:
-        with urllib.request.urlopen(_request(url), timeout=TIMEOUT) as response:
+        with urllib.request.urlopen(_request(url), timeout=TIMEOUT) as response:  # noqa: S310 - a download source's https URL
             data: bytes = response.read()
             return data
     except urllib.error.HTTPError as error:
-        if error.code == 404:
+        if error.code == HTTPStatus.NOT_FOUND:
             raise NotFoundError(f"{url} was not found: it may have moved. Try again later.") from error
         raise DownloadError(f"Could not fetch {url}: the server answered {error.code} {error.reason}.") from error
     except (urllib.error.URLError, OSError) as error:
@@ -47,7 +50,7 @@ def fetch(url: str) -> bytes:
 def content_length(url: str) -> int | None:
     """The size the server reports for a file, if it does."""
     try:
-        with urllib.request.urlopen(_request(url, "HEAD"), timeout=TIMEOUT) as response:
+        with urllib.request.urlopen(_request(url, "HEAD"), timeout=TIMEOUT) as response:  # noqa: S310 - a download source's https URL
             length = response.headers.get("Content-Length")
             return int(length) if length and length.isdigit() else None
     except (urllib.error.URLError, OSError):
@@ -64,10 +67,10 @@ def download(url: str, destination: Path, progress: Progress) -> None:
     """Streams a file to destination, reporting progress as it goes. The error says which failed:
     the server, the connection or saving the file."""
     try:
-        response = urllib.request.urlopen(_request(url), timeout=TIMEOUT)
+        response = urllib.request.urlopen(_request(url), timeout=TIMEOUT)  # noqa: S310 - a download source's https URL
     except urllib.error.HTTPError as error:
         logger.warning("Could not download %s: %s", url, error)
-        if error.code == 404:
+        if error.code == HTTPStatus.NOT_FOUND:
             raise NotFoundError(f"{url} was not found: it may have moved. Try again later.") from error
         raise DownloadError(
             f"Could not download {url}: the server answered {error.code} {error.reason}. Try again later."

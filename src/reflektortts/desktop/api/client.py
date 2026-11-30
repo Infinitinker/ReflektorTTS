@@ -1,6 +1,7 @@
 """The desktop app's side of the local API: follows the core's status and sends it commands."""
 
 import asyncio
+import contextlib
 import http.client
 import json
 import logging
@@ -51,17 +52,17 @@ def core_url() -> str:
 
 
 def post(path: str, base_url: str | None = None) -> None:
-    """Sends a command without a body, e.g. post("/pause")."""
+    """Sends a command without a body, such as POST /pause."""
     request_json("POST", path, base_url=base_url)
 
 
 def request_json(
-    method: str, path: str, body: Any = None, base_url: str | None = None, timeout: float = TIMEOUT_SECONDS
-) -> Any:
+    method: str, path: str, body: object = None, base_url: str | None = None, timeout: float = TIMEOUT_SECONDS
+) -> Any:  # noqa: ANN401 - JSON in the route's shape, which the caller reads
     """Sends a request and returns its JSON answer. A refused request raises ApiClientError with
     the core's message for the user."""
     data = None if body is None else json.dumps(body).encode()
-    request = urllib.request.Request(
+    request = urllib.request.Request(  # noqa: S310 - the local API's own http URL
         f"{base_url or core_url()}{path}", data=data, method=method, headers={"Content-Type": "application/json"}
     )
     try:
@@ -99,8 +100,8 @@ class StatusFeed:
     def __init__(
         self,
         on_status: Callable[[CoreStatus | None], None],
-        on_download: Callable[[DownloadProgress], None] = lambda progress: None,
-        on_preview: Callable[[PreviewState], None] = lambda preview: None,
+        on_download: Callable[[DownloadProgress], None] = lambda _progress: None,
+        on_preview: Callable[[PreviewState], None] = lambda _preview: None,
         base_url: str | None = None,
     ) -> None:
         self._on_status = on_status
@@ -134,10 +135,8 @@ class StatusFeed:
                 stopping.cancel()
                 if not self._stopping.is_set():
                     self._on_status(None)
-                    try:
+                    with contextlib.suppress(TimeoutError):
                         await asyncio.wait_for(self._stopping.wait(), RETRY_SECONDS)
-                    except TimeoutError:
-                        pass
 
     def _handle(self, message: str) -> None:
         """Passes an event on; one the window cannot read is logged and skipped, so it cannot end

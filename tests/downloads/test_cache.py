@@ -1,6 +1,5 @@
 """Lists of downloads kept on disk: a list is saved whole, and a failed save leaves the old one."""
 
-import os
 from pathlib import Path
 
 import pytest
@@ -20,11 +19,11 @@ def test_a_save_that_fails_leaves_the_old_list_and_no_temporary_file(
 ) -> None:
     save(tmp_path / "voices.json", b"old")
 
-    def fail(_source: str, _target: Path) -> None:
+    def fail(_source: Path, _target: Path) -> None:
         raise OSError(28, "No space left on device")
 
-    monkeypatch.setattr(os, "replace", fail)
-    with pytest.raises(OSError):
+    monkeypatch.setattr(Path, "replace", fail)
+    with pytest.raises(OSError, match="No space left on device"):
         save(tmp_path / "voices.json", b"new")
 
     assert [path.name for path in tmp_path.iterdir()] == ["voices.json"]

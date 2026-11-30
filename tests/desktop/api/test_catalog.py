@@ -19,7 +19,7 @@ def test_a_listing_from_the_api_becomes_items() -> None:
         "entries": [
             {
                 "id": "argos:en-pl",
-                "source_title": "Argos Translate",
+                "download_source_title": "Argos Translate",
                 "kind": "translation",
                 "name": "English → Polish",
                 "languages": ["en", "pl"],
@@ -125,7 +125,7 @@ def test_installed_voices_that_are_not_downloads_are_listed_but_not_removable() 
 
     [adam] = other_voices(voices, [gosia], languages={"en", "pl"})
 
-    assert (adam.id, adam.source, adam.languages, adam.state, adam.removable, adam.page) == (
+    assert (adam.id, adam.comes_from, adam.languages, adam.state, adam.removable, adam.page) == (
         "windows:Microsoft Adam",
         "Windows",
         ("pl",),

@@ -18,10 +18,14 @@ FetchContent_Declare(minhook
     GIT_REPOSITORY https://github.com/TsudaKageyu/minhook.git
     GIT_TAG c3fcafdc10146beb5919319d0683e44e3c30d537 # v1.3.4
     SOURCE_SUBDIR not-built-with-its-cmake)
-# For the panel's window only.
+# For the sidebar only.
 FetchContent_Declare(SDL3
     GIT_REPOSITORY https://github.com/libsdl-org/SDL.git
     GIT_TAG f00dc919ca35b9756316e86c4777392de442f9b2) # release-3.4.20
+# For the tests only, fetched only when they are built (REFLEKTORTTS_TESTS).
+FetchContent_Declare(Catch2
+    GIT_REPOSITORY https://github.com/catchorg/Catch2.git
+    GIT_TAG 08092139210881f01a34e60c5f2fd6afa0ea4024) # v3.16.1
 # nlohmann_json's headers are included as system headers, which compilers do not warn about.
 set(JSON_SystemInclude ON CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(imgui nlohmann_json)
@@ -60,12 +64,19 @@ add_subdirectory(shared)
 if(WIN32)
     add_subdirectory(overlay)
 endif()
-# The panel reaches the core through the shared library's transport, which exists for Windows only.
-# 32-bit builds are for the overlay in 32-bit apps, so only the 64-bit build makes the panel.
+# The sidebar reaches the core through the shared library's transport, which exists for Windows only.
+# 32-bit builds are for the overlay in 32-bit apps, so only the 64-bit build makes the sidebar.
 if(WIN32 AND CMAKE_SIZEOF_VOID_P EQUAL 8)
-    add_subdirectory(panel)
+    add_subdirectory(sidebar)
 elseif(WIN32)
-    message(STATUS "The panel is not built: it comes with the 64-bit build only")
+    message(STATUS "The sidebar is not built: it comes with the 64-bit build only")
 else()
-    message(STATUS "The panel is not built: it needs a transport for this system (see shared/transport.h)")
+    message(STATUS "The sidebar is not built: it needs a transport for this system (see shared/transport.h)")
+endif()
+
+# The ci and debug presets build the tests, which ctest runs.
+option(REFLEKTORTTS_TESTS "Build the C++ tests" OFF)
+if(REFLEKTORTTS_TESTS)
+    enable_testing()
+    add_subdirectory(tests)
 endif()

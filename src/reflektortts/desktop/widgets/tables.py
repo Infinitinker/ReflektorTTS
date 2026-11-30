@@ -24,8 +24,9 @@ def _without_indicator(layout: list[tuple[str, Any]]) -> list[tuple[str, Any]]:
         if element.endswith(".indicator"):
             continue
         if "children" in options:
-            options = options | {"children": _without_indicator(options["children"])}
-        kept.append((element, options))
+            kept.append((element, options | {"children": _without_indicator(options["children"])}))
+        else:
+            kept.append((element, options))
     return kept
 
 

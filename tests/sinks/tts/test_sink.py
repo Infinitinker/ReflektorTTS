@@ -1,10 +1,10 @@
-"""The TTS sink: text delivered to it is spoken, and closing it stops the service."""
+"""The TTS sink: text delivered to it is spoken, and closing it stops the narrator."""
 
-from reflektortts.events import TextEvent
+from reflektortts.events import LineEvent
 from reflektortts.sinks.tts.sink import TtsSink
 
 
-class RecordingService:
+class RecordingNarrator:
     def __init__(self) -> None:
         self.said: list[str] = []
         self.closed = False
@@ -16,12 +16,12 @@ class RecordingService:
         self.closed = True
 
 
-def test_delivered_text_is_spoken_and_close_stops_the_service() -> None:
-    service = RecordingService()
-    sink = TtsSink(service)
+def test_delivered_text_is_spoken_and_close_stops_the_narrator() -> None:
+    narrator = RecordingNarrator()
+    sink = TtsSink(narrator)
 
-    sink.deliver(TextEvent("memory", "Hello", 0.0))
+    sink.deliver(LineEvent("memory", "Hello", 0.0))
     sink.close()
 
-    assert service.said == ["Hello"]
-    assert service.closed
+    assert narrator.said == ["Hello"]
+    assert narrator.closed

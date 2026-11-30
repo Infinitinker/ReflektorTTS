@@ -1,4 +1,4 @@
-"""The contract between the TTS service and speech engines, and how engines are found."""
+"""The contract between the TTS process and TTS engines, and how engines are found."""
 
 import logging
 from collections.abc import Callable, Iterator, Sequence
@@ -27,7 +27,7 @@ class AudioChunk:
 
 MIN_RATE = 0.5
 MAX_RATE = 2.0
-"""Speaking rates users can choose: 1.0 is the voice's own pace, 2.0 twice as fast."""
+"""Speech rates users can choose: 1.0 is the voice's own pace, 2.0 twice as fast."""
 
 
 class TtsEngine(Protocol):
@@ -66,7 +66,7 @@ def find_voice(voice: str, voices: Sequence[VoiceInfo]) -> VoiceInfo:
 
 
 @dataclass(frozen=True)
-class EnginePlugin:
+class TtsEnginePlugin:
     """What an engine registers under the reflektortts.tts_engines entry-point group.
 
     Importing the plugin's module must stay cheap: the core imports it to list voices,
@@ -94,15 +94,15 @@ def parse_voice(text: str) -> Voice:
     return Voice(engine.strip().lower(), name.strip())
 
 
-def load_engine_plugin(name: str) -> EnginePlugin:
+def load_engine_plugin(name: str) -> TtsEnginePlugin:
     """Imports only the named engine, so unused engines' heavy libraries are never loaded."""
     for entry_point in entry_points(group=ENGINE_GROUP, name=name):
         plugin = entry_point.load()
-        if not isinstance(plugin, EnginePlugin):
-            raise TypeError(f"Entry point {entry_point.value} in {ENGINE_GROUP} is not an EnginePlugin")
+        if not isinstance(plugin, TtsEnginePlugin):
+            raise TypeError(f"Entry point {entry_point.value} in {ENGINE_GROUP} is not a TtsEnginePlugin")
         return plugin
     installed = ", ".join(sorted(entry_point.name for entry_point in entry_points(group=ENGINE_GROUP)))
-    raise VoiceError(f'There is no speech engine called "{name}" (installed: {installed}).')
+    raise VoiceError(f'There are no "{name}" voices (installed: {installed}).')
 
 
 def available_voices() -> list[VoiceInfo]:
@@ -111,6 +111,6 @@ def available_voices() -> list[VoiceInfo]:
     for entry_point in entry_points(group=ENGINE_GROUP):
         try:
             voices.extend(load_engine_plugin(entry_point.name).list_voices())
-        except Exception as error:
-            logger.warning("Speech engine %s is not available: %s", entry_point.name, error)
+        except Exception as error:  # noqa: BLE001 - an engine that fails is logged and skipped
+            logger.warning("TTS engine %s is not available: %s", entry_point.name, error)
     return voices

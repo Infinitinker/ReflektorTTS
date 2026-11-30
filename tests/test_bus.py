@@ -3,7 +3,7 @@
 import pytest
 
 from reflektortts.bus import Event, EventBus
-from reflektortts.events import TextEvent
+from reflektortts.events import LineEvent
 
 
 def test_events_reach_every_listener_until_it_unsubscribes() -> None:
@@ -13,12 +13,12 @@ def test_events_reach_every_listener_until_it_unsubscribes() -> None:
     bus.subscribe(first.append)
     unsubscribe = bus.subscribe(second.append)
 
-    bus.publish(TextEvent("memory", "one", 0.0))
+    bus.publish(LineEvent("memory", "one", 0.0))
     unsubscribe()
-    bus.publish(TextEvent("memory", "two", 1.0))
+    bus.publish(LineEvent("memory", "two", 1.0))
 
-    assert [event.text for event in first if isinstance(event, TextEvent)] == ["one", "two"]
-    assert [event.text for event in second if isinstance(event, TextEvent)] == ["one"]
+    assert [event.text for event in first if isinstance(event, LineEvent)] == ["one", "two"]
+    assert [event.text for event in second if isinstance(event, LineEvent)] == ["one"]
 
 
 def test_failing_listener_does_not_stop_the_others(caplog: pytest.LogCaptureFixture) -> None:
@@ -30,7 +30,7 @@ def test_failing_listener_does_not_stop_the_others(caplog: pytest.LogCaptureFixt
 
     bus.subscribe(broken)
     bus.subscribe(received.append)
-    bus.publish(TextEvent("memory", "hi", 0.0))
+    bus.publish(LineEvent("memory", "hi", 0.0))
 
     assert len(received) == 1
     assert "Event listener failed" in caplog.text

@@ -6,18 +6,18 @@ import threading
 from collections.abc import Callable
 from typing import Protocol
 
-from reflektortts.sinks.tts.client import TtsClient, TtsServiceError
-from reflektortts.tts.service import NewLine
+from reflektortts.sinks.tts.client import TtsClient, TtsProcessError
+from reflektortts.tts.process import NewLine, SpeakingListener
 
 logger = logging.getLogger(__name__)
 
 
-class SpeechClient(Protocol):
+class NarratorClient(Protocol):
     """The part of TtsClient the narrator uses."""
 
     def say(self, text: str, rate: float, new_line: NewLine) -> None: ...
 
-    def stop(self, drop_waiting: bool) -> None: ...
+    def stop(self, *, drop_waiting: bool) -> None: ...
 
     def close(self) -> None: ...
 
@@ -36,8 +36,8 @@ class Narrator:
     def __init__(
         self,
         voice: str,
-        start_client: Callable[[str, Callable[[bool], None]], SpeechClient] = TtsClient,
-        on_speaking: Callable[[bool], None] = lambda active: None,
+        start_client: Callable[[str, SpeakingListener], NarratorClient] = TtsClient,
+        on_speaking: SpeakingListener = lambda **_: None,
     ) -> None:
         self._start_client = start_client
         self._on_speaking = on_speaking
@@ -50,7 +50,7 @@ class Narrator:
         self._paused = False
         self._rate = 1.0
         self._new_line = NewLine.WAIT
-        self._client: SpeechClient | None = None
+        self._client: NarratorClient | None = None
 
     @property
     def voice(self) -> str:
@@ -111,21 +111,21 @@ class Narrator:
         if client is not None:
             client.close()
 
-    def _stop(self, drop_waiting: bool) -> None:
+    def _stop(self, *, drop_waiting: bool) -> None:
         """Stops speech, if any: a TTS process that has died has nothing to stop. That is only
         logged here; the next line spoken reports it to the user."""
         if self._client is None:
             return
         try:
-            self._client.stop(drop_waiting)
-        except TtsServiceError as error:
+            self._client.stop(drop_waiting=drop_waiting)
+        except TtsProcessError as error:
             logger.warning("Nothing to stop: %s", error)
 
-    def _start(self, voice: str) -> SpeechClient:
+    def _start(self, voice: str) -> NarratorClient:
         client_id = next(self._client_ids)
-        return self._start_client(voice, lambda active: self._client_speaking(client_id, active))
+        return self._start_client(voice, lambda *, active: self._client_speaking(client_id, active=active))
 
-    def _client_speaking(self, client_id: int, active: bool) -> None:
+    def _client_speaking(self, client_id: int, *, active: bool) -> None:
         with self._speaking_lock:
             was_speaking = bool(self._speaking)
             if active:
@@ -133,4 +133,4 @@ class Narrator:
             else:
                 self._speaking.discard(client_id)
             if bool(self._speaking) != was_speaking:
-                self._on_speaking(not was_speaking)
+                self._on_speaking(active=not was_speaking)

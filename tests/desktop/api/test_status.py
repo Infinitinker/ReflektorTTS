@@ -43,15 +43,18 @@ def test_the_status_in_a_few_words(status: CoreStatus | None, text: str) -> None
     assert describe(status) == text
 
 
-def test_an_unsupported_version_is_described_with_its_hash() -> None:
+def test_an_unsupported_build_is_described_with_its_hash() -> None:
     event = {"type": "status", "app": None, "paused": False, "unsupported": {"title": "Mad Max", "sha256": "abc"}}
 
     status = parse_status(event)
 
     assert status == CoreStatus(app=None, paused=False, unsupported="Mad Max", unsupported_sha256="abc")
-    assert describe(status) == "This version of Mad Max is not supported yet"
-    assert hint(status) == "To support it, its profile needs this version’s SHA-256: abc"
-    assert hint(CoreStatus(app=None, paused=False)) == "In an app with the overlay, open the panel with Ctrl+Shift+R."
+    assert describe(status) == "This build of Mad Max is not supported yet"
+    assert hint(status) == "To support it, its profile needs this build’s SHA-256: abc"
+    assert (
+        hint(CoreStatus(app=None, paused=False))
+        == "In an app with the overlay, open the settings panel with Ctrl+Shift+R."
+    )
 
 
 def test_a_status_event_gives_the_voice_languages_and_app_sound() -> None:
@@ -63,7 +66,7 @@ def test_a_status_event_gives_the_voice_languages_and_app_sound() -> None:
         "input_language": "en",
         "output_language": "pl",
         "ducking": True,
-        "duck_volume": 0.3,
+        "lowered_volume": 0.3,
     }
 
     status = parse_status(event)

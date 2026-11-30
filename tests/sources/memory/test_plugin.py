@@ -4,7 +4,7 @@ import pytest
 
 from reflektortts.apps.detector import ProcessInfo, RunningApp
 from reflektortts.pipeline.plugins import source_plugins
-from reflektortts.process_memory.pointer import Address, PointerChain, UnsupportedAppVersion
+from reflektortts.process_memory.pointer import Address, PointerChain, UnsupportedBuildError
 from reflektortts.profiles.model import App, Executable, Match, Profile, SourceSettings
 from reflektortts.sources.memory import plugin
 from reflektortts.sources.memory.plugin import PLUGIN, parse_settings
@@ -62,5 +62,5 @@ def test_the_chain_is_picked_by_the_build_the_detector_found(monkeypatch: pytest
 def test_without_a_build_from_the_detector_the_executable_is_hashed(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(plugin, "executable_sha256", lambda pid: "c" * 64)
 
-    with pytest.raises(UnsupportedAppVersion, match="c" * 64):
+    with pytest.raises(UnsupportedBuildError, match="c" * 64):
         plugin.create(SourceSettings("memory", "subtitles", 0.25, SETTINGS), running(None))

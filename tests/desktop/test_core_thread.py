@@ -24,7 +24,8 @@ def test_the_core_runs_until_stopped(tmp_path: Path) -> None:
 
     core.stop()
 
-    assert core.stopped() and core.error is None
+    assert core.stopped()
+    assert core.error is None
     assert seen == [(tmp_path / "profiles", tmp_path / "settings", (tmp_path / "overlay",))]
 
 

@@ -17,7 +17,7 @@ from typing import Any
 
 from reflektortts.downloads import http
 from reflektortts.downloads.cache import cached, save
-from reflektortts.downloads.source import DownloadError, DownloadPlugin, Entry, Kind, Progress
+from reflektortts.downloads.source import DownloadError, DownloadSourcePlugin, Entry, Kind, Progress
 from reflektortts.languages import LANGUAGES, primary_language
 from reflektortts.staging import remove_leftovers, staging_folder
 from reflektortts.tts.engines.piper import SPOKEN_PHONEME_TYPES
@@ -49,13 +49,13 @@ class PiperVoices:
         self._download = download
         remove_leftovers(self._voices)
 
-    def entries(self, refresh: bool) -> list[Entry]:
-        voices = self._index(refresh)
-        cards = self._details("model-cards.json", voices, refresh, "MODEL_CARD", _card)
-        types = self._details("phoneme-types.json", voices, refresh, ".onnx.json", _phoneme_type)
+    def entries(self, *, refresh: bool) -> list[Entry]:
+        voices = self._index(refresh=refresh)
+        cards = self._details("model-cards.json", voices, refresh=refresh, suffix="MODEL_CARD", read=_card)
+        types = self._details("phoneme-types.json", voices, refresh=refresh, suffix=".onnx.json", read=_phoneme_type)
         installed = set(downloaded_voices(self._voices))
         return [
-            self._entry(key, info, cards.get(key), key in installed)
+            self._entry(key, info, cards.get(key), installed=key in installed)
             for key, info in sorted(voices.items())
             if key in installed or types.get(key, "espeak") in SPOKEN_PHONEME_TYPES
         ]
@@ -75,7 +75,7 @@ class PiperVoices:
             for name, (path, file) in zip(voice_files(key), files.items(), strict=True):
                 target = Path(staging) / name
                 self._download(FILE_URL + path, target, overall)
-                if hashlib.md5(target.read_bytes()).hexdigest() != file["md5_digest"]:
+                if hashlib.md5(target.read_bytes(), usedforsecurity=False).hexdigest() != file["md5_digest"]:
                     raise DownloadError(f"The downloaded voice {key} is damaged. Try again.")
                 done += file["size_bytes"]
             for name in voice_files(key):
@@ -85,10 +85,10 @@ class PiperVoices:
         for name in voice_files(entry.id.removeprefix(f"{NAME}:")):
             (self._voices / name).unlink(missing_ok=True)
 
-    def _index(self, refresh: bool) -> dict[str, Any]:
+    def _index(self, *, refresh: bool) -> dict[str, Any]:
         """The voices in languages ReflektorTTS knows, by name; a name that cannot be a file name is
         skipped."""
-        data = cached(self._cache / "voices.json", lambda: self._fetch(INDEX_URL), refresh)
+        data = cached(self._cache / "voices.json", lambda: self._fetch(INDEX_URL), refresh=refresh)
         try:
             index = json.loads(data)
             voices = {key: info for key, info in index.items() if _language(info) in LANGUAGES}
@@ -100,7 +100,7 @@ class PiperVoices:
         return voices
 
     def _details(
-        self, cache: str, voices: dict[str, Any], refresh: bool, suffix: str, read: Callable[[bytes], str]
+        self, cache: str, voices: dict[str, Any], *, refresh: bool, suffix: str, read: Callable[[bytes], str]
     ) -> dict[str, str]:
         """Something read from one file of each voice (the file whose path ends in suffix), kept in
         the cache file of that name with the file's checksum. Files are fetched on a refresh, only
@@ -135,12 +135,12 @@ class PiperVoices:
                 save(path, json.dumps(saved, ensure_ascii=False).encode("utf-8"))
         return {key: value for key, (_digest_read, value) in saved.items()}
 
-    def _entry(self, key: str, info: dict[str, Any], card: str | None, installed: bool) -> Entry:
+    def _entry(self, key: str, info: dict[str, Any], card: str | None, *, installed: bool) -> Entry:
         files = _voice_files(info)
         model = next(iter(files))
         return Entry(
             id=f"{NAME}:{key}",
-            source_title=TITLE,
+            download_source_title=TITLE,
             kind=Kind.VOICE,
             name=key,
             languages=(_language(info),),
@@ -165,6 +165,10 @@ def _digest(file: tuple[str, dict[str, Any]]) -> str:
     return str(file[1].get("md5_digest", ""))
 
 
+SAVED_DETAIL = 2
+"""A saved detail's length: its checksum and its value."""
+
+
 def _saved_details(path: Path) -> dict[str, list[str]]:
     """The details read before, as checksum and value by voice; those not in that form are left
     out, to be read again."""
@@ -174,7 +178,7 @@ def _saved_details(path: Path) -> dict[str, list[str]]:
         return {}
     if not isinstance(saved, dict):
         return {}
-    return {key: value for key, value in saved.items() if isinstance(value, list) and len(value) == 2}
+    return {key: value for key, value in saved.items() if isinstance(value, list) and len(value) == SAVED_DETAIL}
 
 
 def _card(data: bytes) -> str:
@@ -197,4 +201,4 @@ def _voice_files(info: dict[str, Any]) -> dict[str, dict[str, Any]]:
     return {model: files[model], config: files[config]}
 
 
-PLUGIN = DownloadPlugin(name=NAME, create=PiperVoices)
+PLUGIN = DownloadSourcePlugin(name=NAME, create=PiperVoices)

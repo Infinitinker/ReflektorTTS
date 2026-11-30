@@ -43,7 +43,7 @@ def test_a_mode_that_does_not_exist_says_which_do(monkeypatch: pytest.MonkeyPatc
     ("frozen", "mode", "port"), [(True, "dev", 47821), (False, "dev", 47822), (False, "e2e", 47823)]
 )
 def test_each_reflektortts_has_a_port_of_its_own(
-    monkeypatch: pytest.MonkeyPatch, frozen: bool, mode: str, port: int
+    monkeypatch: pytest.MonkeyPatch, *, frozen: bool, mode: str, port: int
 ) -> None:
     if frozen:
         monkeypatch.setattr(sys, "frozen", True, raising=False)

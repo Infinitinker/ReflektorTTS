@@ -2,15 +2,20 @@
 
 import ctypes
 import sys
-import tkinter as tk
 from collections.abc import Callable
-from typing import cast
+from typing import TYPE_CHECKING, cast
 from uuid import uuid4
 
 import pytest
 
-from reflektortts.desktop.system.session import announce_running, quit_on_sign_out
+from reflektortts.desktop.system.session import SYNCHRONIZE, announce_running, quit_on_sign_out
 from reflektortts.identity import MODE_VARIABLE
+
+if TYPE_CHECKING:
+    import tkinter as tk
+
+READ_CONTROL = 0x00020000
+"""The access right to read an object's security descriptor."""
 
 
 def mutex_exists(name: str) -> bool:
@@ -18,7 +23,7 @@ def mutex_exists(name: str) -> bool:
         raise AssertionError("Mutexes are a Windows thing")
     kernel32 = ctypes.WinDLL("kernel32")
     kernel32.OpenMutexW.restype = ctypes.c_void_p
-    handle = kernel32.OpenMutexW(0x00100000, False, name)  # SYNCHRONIZE
+    handle = kernel32.OpenMutexW(SYNCHRONIZE, False, name)  # noqa: FBT003 - OpenMutexW(access, inherit, name)
     if handle:
         kernel32.CloseHandle(ctypes.c_void_p(handle))
     return bool(handle)
@@ -74,7 +79,7 @@ def test_everyone_may_see_the_mutexes() -> None:
     ]
     kernel_object, dacl_only = 6, 4
     for full_name in (name, f"Global\\{name}"):
-        handle = kernel32.OpenMutexW(0x00120000, False, full_name)  # SYNCHRONIZE | READ_CONTROL
+        handle = kernel32.OpenMutexW(SYNCHRONIZE | READ_CONTROL, False, full_name)  # noqa: FBT003 - OpenMutexW(access, inherit, name)
         descriptor = ctypes.c_void_p()
         result = advapi32.GetSecurityInfo(
             handle, kernel_object, dacl_only, None, None, None, None, ctypes.byref(descriptor)
@@ -101,11 +106,11 @@ def nothing() -> None:
 
 @pytest.mark.parametrize(("platform", "handled"), [("win32", True), ("linux", False)])
 def test_reflektortts_quits_when_the_user_signs_out_of_windows(
-    monkeypatch: pytest.MonkeyPatch, platform: str, handled: bool
+    monkeypatch: pytest.MonkeyPatch, platform: str, *, handled: bool
 ) -> None:
     monkeypatch.setattr(sys, "platform", platform)
     root = FakeRoot()
 
-    quit_on_sign_out(cast(tk.Tk, root), nothing)
+    quit_on_sign_out(cast("tk.Tk", root), nothing)
 
     assert root.handlers == ({"WM_SAVE_YOURSELF": nothing} if handled else {})

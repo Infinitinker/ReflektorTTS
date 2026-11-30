@@ -8,6 +8,8 @@ from reflektortts.process_memory.memory import MemoryReadError, ProcessMemory
 from reflektortts.process_memory.pointer import PointerChain, resolve
 
 MAX_CHARS = 400
+DIALOGUE_CHARACTERS = (range(0x20, 0x250), range(0x400, 0x500), range(0x2010, 0x2070))
+"""Latin letters (with Polish and other accents), Cyrillic, spaces and common punctuation."""
 
 _CONTROL = re.compile("[\x00-\x1f�]+")
 
@@ -38,9 +40,9 @@ def clean(text: str) -> str:
 
 
 def can_appear_in_dialogue(character: str) -> bool:
-    """Latin letters (with Polish and other accents), Cyrillic, spaces and common punctuation."""
+    """Whether it is one of DIALOGUE_CHARACTERS."""
     code = ord(character)
-    return 0x20 <= code < 0x250 or 0x400 <= code < 0x500 or 0x2010 <= code < 0x2070
+    return any(code in characters for characters in DIALOGUE_CHARACTERS)
 
 
 def looks_like_text(text: str) -> bool:
@@ -57,7 +59,7 @@ class MemorySource:
         self._chain = chain
         self._memory = memory
 
-    def read(self, languages: Languages) -> str | None:
+    def read(self, languages: Languages) -> str | None:  # noqa: ARG002 - Source.read(languages)
         address = resolve(self._memory, self._chain.base, self._chain.offsets)
         if address is None:
             return None
@@ -65,7 +67,7 @@ class MemorySource:
         raw = self._memory.read(address, MAX_CHARS * width)
         if not raw:
             raise MemoryReadError(
-                "The text could not be read from the app: if this lasts, the profile may not fit this version of it."
+                "The text could not be read from the app: if this lasts, the profile may not fit this build of it."
             ) from MemoryReadError(f"Nothing could be read at {address:X}")
         # Checked before cleaning, which would turn control-character garbage into spaces.
         text = decode_terminated(raw, self._encoding)

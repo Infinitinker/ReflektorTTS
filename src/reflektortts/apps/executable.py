@@ -24,4 +24,4 @@ def executable_sha256(pid: int) -> str:
         with path.open("rb") as executable:
             return hashlib.file_digest(executable, "sha256").hexdigest()
     except OSError as error:
-        raise ExecutableError(f"Cannot identify the program’s version: {error}") from error
+        raise ExecutableError(f"Cannot identify the program’s build: {error}") from error

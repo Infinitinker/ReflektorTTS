@@ -11,7 +11,7 @@ from reflektortts.desktop.system import folders
 def test_explorer_is_started_by_its_full_path(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     started: list[list[str]] = []
     monkeypatch.setattr("sys.platform", "win32")
-    monkeypatch.setenv("SystemRoot", r"D:\Windows")
+    monkeypatch.setenv("SYSTEMROOT", r"D:\Windows")
     monkeypatch.setattr("subprocess.Popen", started.append)
 
     folders.open_folder(tmp_path / "logs")
@@ -45,7 +45,7 @@ def test_one_folder_for_everything_is_named_once(monkeypatch: pytest.MonkeyPatch
 
     shown = folders.shown_path(tmp_path)
     assert folders.where_files_are() == (
-        f"Settings, downloaded voices and models, your own profiles and the logs are kept in {shown}."
+        f"Settings, downloaded voices and models, custom profiles and the logs are kept in {shown}."
     )
 
 

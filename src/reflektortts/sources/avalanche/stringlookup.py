@@ -28,7 +28,7 @@ def read_stringlookup(data: bytes) -> dict[int, str]:
     try:
         magic, version, instance_count, instance_offset = struct.unpack_from("<4sIII", data, 0)
         if magic != MAGIC or version != VERSION:
-            raise StringLookupError("Not a stringlookup file of this game version.")
+            raise StringLookupError("Not a stringlookup file of this game build.")
         lines = {}
         for _, _, offset, _, _ in struct.iter_unpack(
             "<IIIIq", data[instance_offset : instance_offset + 24 * instance_count]
@@ -44,6 +44,6 @@ def read_stringlookup(data: bytes) -> dict[int, str]:
                 if end == -1:
                     raise StringLookupError("A line in a stringlookup file has no end.")
                 lines[line_id] = " ".join(texts[text_offset:end].decode("utf-8", errors="replace").split())
-        return lines
     except (struct.error, OverflowError) as error:
         raise StringLookupError(f"A stringlookup file is damaged: {error}") from error
+    return lines

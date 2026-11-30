@@ -30,10 +30,9 @@ inline void** vtable_of(void* object) {
     return *static_cast<void***>(object);
 }
 
-// The entry of a vtable that holds the method at index. Only the class knows how long its vtable is,
-// so the entry is found by its offset.
+// The entry of a vtable that holds the method at index.
 inline void** vtable_slot(void** vtable, int index) {
-    // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-pointer-arithmetic)
+    // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-pointer-arithmetic): only the class knows its vtable's length
     return vtable + index;
 }
 

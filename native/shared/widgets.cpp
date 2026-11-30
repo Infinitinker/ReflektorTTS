@@ -1,4 +1,4 @@
-// Small ImGui helpers for the settings panel: dot labels, boxes, indented sections, the flow arrow
+// Small ImGui helpers for the settings panel: dot labels, group boxes, indented sections, the flow arrow
 // and combo boxes of choices.
 
 #include "widgets.h"
@@ -55,12 +55,12 @@ void align_right(float width) {
     ImGui::SameLine(ImGui::GetContentRegionMax().x - width);
 }
 
-void begin_box(const char* title) {
+void begin_group_box(const char* title) {
     ImGui::BeginChild(title, ImVec2(0.0f, 0.0f), ImGuiChildFlags_Borders | ImGuiChildFlags_AutoResizeY);
     disabled_text(title);
 }
 
-void end_box() {
+void end_group_box() {
     ImGui::EndChild();
 }
 

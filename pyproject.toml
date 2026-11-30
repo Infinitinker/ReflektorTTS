@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "reflektortts"
-version = "0.4.0"
-description = "Your apps, read aloud. Game dialogue, subtitles and messages, spoken and translated into your language."
+version = "0.5.0"
+description = "Your apps, read aloud. Speaks the dialogue and subtitles of games and other apps, and can translate them if you like, lektor-style."
 readme = "README.md"
 authors = [{ name = "Infinitinker" }]
 license = "GPL-3.0-or-later"
@@ -48,6 +48,7 @@ dependencies = [
     "winrt-Windows.Foundation.Collections>=3.0; sys_platform == 'win32'",
     "winrt-Windows.Media.SpeechSynthesis>=3.0; sys_platform == 'win32'",
     "winrt-Windows.Storage.Streams>=3.0; sys_platform == 'win32'",
+    "wxPython>=4.3.2",
 ]
 
 [project.urls]
@@ -56,13 +57,15 @@ Issues = "https://github.com/Infinitinker/ReflektorTTS/issues"
 
 [project.gui-scripts]
 reflektortts-desktop = "reflektortts.desktop.__main__:main"
+reflektortts-browser = "reflektortts.browser.__main__:main"
 
 [project.entry-points."reflektortts.sources"]
 memory = "reflektortts.sources.memory.plugin:PLUGIN"
 avalanche = "reflektortts.sources.avalanche.plugin:PLUGIN"
 vlc = "reflektortts.sources.vlc.plugin:PLUGIN"
+browser = "reflektortts.sources.browser.plugin:PLUGIN"
 
-[project.entry-points."reflektortts.downloads"]
+[project.entry-points."reflektortts.download_sources"]
 piper = "reflektortts.downloads.piper:PLUGIN"
 argos = "reflektortts.downloads.argos:PLUGIN"
 
@@ -95,12 +98,58 @@ testpaths = ["tests"]
 # The end-to-end test starts the desktop app, so it runs only when asked for: pytest -m e2e.
 addopts = "-m 'not e2e'"
 markers = ["e2e: the end-to-end test of the desktop app"]
+# Every warning fails the tests: Python's (DeprecationWarning, ResourceWarning …), the libraries' and
+# pytest's own. One let through is an "ignore:" entry after "error", under a comment that says why.
+filterwarnings = ["error"]
 
 [tool.ruff]
 line-length = 120
 
+# Every rule, except those turned off below for these reasons:
+# - COM812: the formatter decides trailing commas, and this rule conflicts with it.
+# - CPY001: the copyright line is in LICENSE, with the additional permissions in COPYRIGHT; files carry
+#   no header of their own.
+# - D101, D102, D103, D105, D106, D107: a class, method or function has a docstring where its name and
+#   types don't say what it does, or where it has a reason, a limit or a side effect its code doesn't
+#   show. Every module and package has one (D100 and D104 stay on).
+# - D203, D213: they conflict with D211 and D212, which are kept.
+# - D205, D209: a docstring's summary is its first paragraph, which may wrap, and the closing quotes
+#   end its last line.
+# - D401: docstrings say what a function gives or does, often as a noun phrase, not as an order.
+# - D403: a docstring may open with a parameter's or a library's name, spelled as in the code.
+# - EM101, EM102, TRY003: an exception's message is the user's text (docs/interface-texts.md), written
+#   where the error is raised, which knows what happened.
+# - PLC0415: heavy and platform-only modules are imported where they are first needed.
+# - PLR0913: arguments passed by name stay readable however many there are. The window and the core
+#   take their collaborators and callbacks by keyword.
+# - TRY400: an error the app expects is logged as a message for the user, without a traceback.
+# - allowed-confusables: the apostrophe ’ and the en dash – are the interface texts' own.
+# The per-file entries:
+# - RUF001, RUF003: those files hold other scripts' punctuation and letters on purpose.
+# - The tests (ARG001, ARG002, ARG005, PLR2004, S101): they check with assert, compare with the values
+#   they expect, and their fakes take every argument of what they stand in for.
+# - The tests' packages (D104): they are empty __init__.py files.
+# - The tools (INP001, S310, S603, S607, T201): they are scripts run by their path; print is their
+#   output, and they run fixed commands and fetch fixed URLs.
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP", "B"]
+select = ["ALL"]
+ignore = [
+    "COM812", "CPY001", "D101", "D102", "D103", "D105", "D106", "D107", "D203", "D205", "D209", "D213",
+    "D401", "D403", "EM101", "EM102", "PLC0415", "PLR0913", "TRY003", "TRY400",
+]
+allowed-confusables = ["’", "–"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["ARG001", "ARG002", "ARG005", "PLR2004", "S101"]
+"tests/**/__init__.py" = ["D104"]
+"tools/**" = ["INP001", "S310", "S603", "S607", "T201"]
+"src/reflektortts/letters.py" = ["RUF001"]
+"src/reflektortts/sources/vlc/subtitles.py" = ["RUF001"]
+"src/reflektortts/stages/translate/engine.py" = ["RUF001"]
+"src/reflektortts/stages/translate/sentences.py" = ["RUF001", "RUF003"]
+"tests/stages/translate/test_engine.py" = ["RUF001"]
+"tests/stages/translate/test_glossary.py" = ["RUF001"]
+"tests/stages/translate/test_sentences.py" = ["RUF001"]
 
 [tool.mypy]
 strict = true
@@ -163,7 +212,7 @@ ignore_imports = [
 name = "The desktop app's folders import one way, from the app at the top down to what it is built from"
 type = "layers"
 containers = ["reflektortts.desktop"]
-layers = ["__main__", "application", "window | tray", "tabs", "api | widgets | panel | system"]
+layers = ["__main__", "application", "window | tray", "tabs", "api | widgets | sidebar | system"]
 
 [[tool.importlinter.contracts]]
 name = "The core's modules import one way, from its state at the top down to the parts it is built from"
@@ -218,7 +267,7 @@ forbidden_modules = [
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]
-name = "The core uses only what tts/ shares with it: only tts/ imports the speech engines and the player"
+name = "The core uses only what tts/ shares with it: only tts/ imports the TTS engines and the player"
 type = "protected"
 protected_modules = ["reflektortts.tts.engines", "reflektortts.tts.playback"]
 allowed_importers = ["reflektortts.tts"]

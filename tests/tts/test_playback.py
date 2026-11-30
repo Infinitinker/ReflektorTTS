@@ -54,7 +54,8 @@ def test_play_writes_all_audio_in_blocks_and_waits_for_it() -> None:
 
     assert len(outputs.streams) == 1
     assert outputs.streams[0].written == [[0], [1], [0]]
-    assert outputs.streams[0].stopped and outputs.streams[0].closed
+    assert outputs.streams[0].stopped
+    assert outputs.streams[0].closed
 
 
 def test_new_sample_rate_reopens_the_output() -> None:

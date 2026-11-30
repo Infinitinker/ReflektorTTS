@@ -60,7 +60,8 @@ def test_a_profile_waits_for_integrations_only_if_every_source_needs_one_not_ena
     sources: tuple[str, ...], missing: list[str]
 ) -> None:
     profile = replace(
-        REMOTE, sources=tuple(SourceSettings(type, f"source {n}", 0.25, {}) for n, type in enumerate(sources))
+        REMOTE,
+        sources=tuple(SourceSettings(source_type, f"source {n}", 0.25, {}) for n, source_type in enumerate(sources)),
     )
     states = {
         "remote": IntegrationState(IntegrationStatus.DISABLED),

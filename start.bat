@@ -1,6 +1,6 @@
 @echo off
 rem Starts the ReflektorTTS desktop app from this checkout, with its overlay builds and the
-rem settings window (in the 64-bit build), without a console window. For development: set up
+rem sidebar (in the 64-bit build), without a console window. For development: set up
 rem .venv and build the native code first (see docs\development.md). It runs as ReflektorTTS Dev,
 rem with settings, profiles and logs of its own, apart from an installed ReflektorTTS.
 cd /d "%~dp0"

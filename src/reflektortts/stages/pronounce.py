@@ -6,7 +6,7 @@ from collections.abc import Mapping
 from dataclasses import replace
 from typing import Any
 
-from reflektortts.events import TextEvent
+from reflektortts.events import LineEvent
 from reflektortts.glossary import GLOSSARY_GRAMMAR, Glossaries, TermFinder, word_bounded
 from reflektortts.languages import NAME_ENDINGS, separates_words
 from reflektortts.pipeline.plugins import StagePlugin, load_schema
@@ -16,7 +16,7 @@ class _Respelling:
     """A language's respelled terms, and how to find them: as whole words, unless the text read
     or spoken is written without spaces between words."""
 
-    def __init__(self, terms: TermFinder, language: str, spaced: bool) -> None:
+    def __init__(self, terms: TermFinder, language: str, *, spaced: bool) -> None:
         self._terms = terms
         self._language = language
         endings = NAME_ENDINGS.get(language, ())
@@ -24,7 +24,7 @@ class _Respelling:
         declined = (
             r"(?:'?(?P<ending>(?i:" + "|".join(sorted(endings, key=len, reverse=True)) + ")))?" if endings else ""
         )
-        self._pattern = re.compile(word_bounded(rf"(?P<term>{terms.alternation}){declined}", spaced))
+        self._pattern = re.compile(word_bounded(rf"(?P<term>{terms.alternation}){declined}", separates_words=spaced))
 
     def apply(self, text: str) -> str:
         return self._pattern.sub(self._respell, text)
@@ -43,7 +43,7 @@ class Pronounce:
         self._glossaries = glossaries
         self._respellings: dict[tuple[str, str], _Respelling | None] = {}
 
-    def process(self, event: TextEvent) -> TextEvent | None:
+    def process(self, event: LineEvent) -> LineEvent | None:
         respelling = self._respelling(event.input_language, event.output_language)
         if respelling is None or not event.text:
             return event
@@ -55,11 +55,11 @@ class Pronounce:
             glossary = self._glossaries.get(read_in, ())
             terms = TermFinder(term for term in glossary if spoken_in in term.pronounce)
             spaced = separates_words(read_in) and separates_words(spoken_in)
-            self._respellings[languages] = _Respelling(terms, spoken_in, spaced) if terms else None
+            self._respellings[languages] = _Respelling(terms, spoken_in, spaced=spaced) if terms else None
         return self._respellings[languages]
 
 
-def create(settings: Mapping[str, Any], glossaries: Glossaries) -> Pronounce:
+def create(settings: Mapping[str, Any], glossaries: Glossaries) -> Pronounce:  # noqa: ARG001 - StagePlugin.create(settings, glossaries)
     return Pronounce(glossaries)
 
 

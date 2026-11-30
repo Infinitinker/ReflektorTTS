@@ -2,11 +2,12 @@
 
 import http.server
 import queue
+import re
 import socket
 import threading
 from collections.abc import Iterator
 from dataclasses import replace
-from typing import Any
+from typing import TYPE_CHECKING
 
 import pytest
 
@@ -20,9 +21,11 @@ from reflektortts.desktop.api.client import (
     reflektortts_answers,
     request_json,
 )
-from reflektortts.desktop.api.status import CoreStatus
 from reflektortts.events import DownloadEvent, PreviewEvent
 from tests.api.fake_core import GOSIA, FakeCore
+
+if TYPE_CHECKING:
+    from reflektortts.desktop.api.status import CoreStatus
 
 TIMEOUT = 5
 
@@ -65,8 +68,9 @@ def test_requests_return_the_answer_or_the_cores_message(server: ApiServer, core
     request_json("POST", "/downloads", {"id": GOSIA.id}, base_url=url(server))
 
     assert [item.id for item in listing.items] == [GOSIA.id]
-    assert core.refreshed is True and core.started == [GOSIA.id]
-    with pytest.raises(ApiClientError, match='There is no download "piper:x".'):
+    assert core.refreshed is True
+    assert core.started == [GOSIA.id]
+    with pytest.raises(ApiClientError, match=re.escape('There is no download "piper:x".')):
         request_json("POST", "/downloads", {"id": "piper:x"}, base_url=url(server))
 
 
@@ -83,7 +87,7 @@ def test_another_program_on_the_port_is_not_reflektortts(answer: bytes) -> None:
             self.end_headers()
             self.wfile.write(answer)
 
-        def log_message(self, format: str, *args: Any) -> None:
+        def log_message(self, format: str, *args: object) -> None:  # noqa: A002 - BaseHTTPRequestHandler.log_message's signature
             pass
 
     with http.server.HTTPServer(("127.0.0.1", 0), Other) as other:
@@ -168,7 +172,7 @@ def test_an_event_the_window_cannot_read_is_skipped() -> None:
 
     unreadable = ["not json", "[]", '{"type": "preview"}']
     for message in [*unreadable, '{"type": "preview", "voice": "piper:a", "playing": true}']:
-        feed._handle(message)
+        feed._handle(message)  # noqa: SLF001 - as the WebSocket hands it over
 
     assert previews == [PreviewState("piper:a", playing=True)]
 

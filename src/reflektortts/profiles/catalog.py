@@ -2,20 +2,19 @@
 used.
 
 Bundled profiles ship with ReflektorTTS and are replaced with each update; the user's own are in
-their profiles folder. A user profile with a bundled profile's ID (its file name) replaces it. Of
+their profiles folder. A custom profile with a bundled profile's ID (its file name) replaces it. Of
 two profiles that match the same build of an app, the user's own is used; two of the user's own
 clash, and neither is used until one is disabled.
 """
 
 import json
-import os
 import re
 import shutil
 from collections.abc import Collection
 from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
-from typing import Any, Protocol
+from typing import Protocol
 
 from reflektortts.profiles.loader import (
     PluginSchemas,
@@ -117,7 +116,7 @@ class ProfileFiles(Protocol):
 
     def load(self) -> list[CatalogEntry]: ...
 
-    def add(self, profile_id: str, data: Any, replace: bool) -> Path: ...
+    def add(self, profile_id: str, data: object, *, replace: bool) -> Path: ...
 
     def copy(self, profile_id: str) -> Path: ...
 
@@ -136,7 +135,7 @@ class ProfileStore:
     def load(self) -> list[CatalogEntry]:
         return load_catalog(self.user_dir, self._bundled_dir, self._schemas)
 
-    def add(self, profile_id: str, data: Any, replace: bool) -> Path:
+    def add(self, profile_id: str, data: object, *, replace: bool) -> Path:
         """Saves a profile to the user's folder once it is checked; a broken one raises
         ProfileError and nothing is written."""
         if not PROFILE_ID.fullmatch(profile_id):
@@ -151,7 +150,7 @@ class ProfileStore:
         path.parent.mkdir(parents=True, exist_ok=True)
         temporary = path.with_name(f".{path.name}.tmp")
         temporary.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", "utf-8")
-        os.replace(temporary, path)
+        temporary.replace(path)
         return path
 
     def copy(self, profile_id: str) -> Path:
@@ -161,7 +160,7 @@ class ProfileStore:
             raise ProfileChangeError(f"{profile_id}.json is not a bundled profile, so there is nothing to copy.")
         path = self._user_path(profile_id)
         if path.exists():
-            raise ProfileExistsError(f"You already have your own {path.name}: edit that one.")
+            raise ProfileExistsError(f"There is already a custom {path.name}: edit that one.")
         path.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(bundled, path)
         return path
@@ -180,13 +179,28 @@ class ProfileStore:
 def choose(catalog: list[CatalogEntry], disabled: Collection[str]) -> list[Choice]:
     """Which profiles are used, in catalog order: every profile not disabled, broken or
     matching an app another one is used for."""
+    standings = _broken_or_disabled(catalog, disabled)
+    active = [entry for entry in catalog if entry.id not in standings]
+    standings |= _overridden(active)
+    remaining = [entry for entry in active if entry.id not in standings]
+    standings |= _clashing(remaining)
+    return [standings.get(entry.id, Choice(entry, Standing.USED)) for entry in catalog]
+
+
+def _broken_or_disabled(catalog: list[CatalogEntry], disabled: Collection[str]) -> dict[str, Choice]:
+    """The profiles that cannot be read, and those the user disabled, by ID."""
     standings: dict[str, Choice] = {}
     for entry in catalog:
         if entry.profile is None:
             standings[entry.id] = Choice(entry, Standing.BROKEN, entry.error)
         elif entry.id in disabled:
             standings[entry.id] = Choice(entry, Standing.DISABLED)
-    active = [entry for entry in catalog if entry.id not in standings]
+    return standings
+
+
+def _overridden(active: list[CatalogEntry]) -> dict[str, Choice]:
+    """The bundled profiles a custom one is used instead of, as both match an executable, by ID."""
+    standings: dict[str, Choice] = {}
     for entry in active:
         if entry.origin != Origin.BUNDLED:
             continue
@@ -196,7 +210,12 @@ def choose(catalog: list[CatalogEntry], disabled: Collection[str]) -> list[Choic
                 reason = f"{_name(own)} is used instead: both match {executable}."
                 standings[entry.id] = Choice(entry, Standing.NOT_USED, reason)
                 break
-    remaining = [entry for entry in active if entry.id not in standings]
+    return standings
+
+
+def _clashing(remaining: list[CatalogEntry]) -> dict[str, Choice]:
+    """The profiles that match an executable another one matches too, by ID."""
+    standings: dict[str, Choice] = {}
     for entry in remaining:
         for other in remaining:
             executable = other is not entry and _shared_executable(entry, other)
@@ -204,7 +223,7 @@ def choose(catalog: list[CatalogEntry], disabled: Collection[str]) -> list[Choic
                 reason = f"Clashes with {_name(other)}: both match {executable}. Disable one."
                 standings[entry.id] = Choice(entry, Standing.CLASH, reason)
                 break
-    return [standings.get(entry.id, Choice(entry, Standing.USED)) for entry in catalog]
+    return standings
 
 
 @dataclass(frozen=True)
@@ -218,7 +237,8 @@ class ProfileView:
 def _shared_executable(first: CatalogEntry, second: CatalogEntry) -> str | None:
     """The executable both profiles match a build of: the same name, and a build in both (a
     profile listing no builds matches every one)."""
-    assert first.profile is not None and second.profile is not None
+    if first.profile is None or second.profile is None:
+        return None
     for one in first.profile.match.executables:
         for other in second.profile.match.executables:
             if one.name.lower() != other.name.lower():

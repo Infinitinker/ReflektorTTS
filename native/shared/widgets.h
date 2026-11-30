@@ -1,4 +1,4 @@
-// Small ImGui helpers shared by the settings panel's boxes, and the colors it marks states and
+// Small ImGui helpers shared by the settings panel's group boxes, and the colors it marks states and
 // errors with.
 
 #pragma once
@@ -41,9 +41,9 @@ float dot_label_width(const char* label);
 // Puts the next item on the current line, ending at the right edge.
 void align_right(float width);
 
-// A bordered box whose height follows its contents.
-void begin_box(const char* title);
-void end_box();
+// A group box: a titled frame around related settings, whose height follows its contents.
+void begin_group_box(const char* title);
+void end_group_box();
 
 // Indents the controls that follow, narrowed by the indent so their labels still line up with the rest.
 void begin_indented();
@@ -53,10 +53,10 @@ void end_indented();
 void begin_section(const char* title);
 void end_section();
 
-// A small arrow between groups, showing which way text flows through ReflektorTTS.
+// A small arrow between group boxes, showing which way text flows through ReflektorTTS.
 void draw_flow_arrow();
 
-// A setting's value as the core knows it, and its name in the panel.
+// A setting's value as the core knows it, and its name in the settings panel.
 struct Choice {
     const char* value;
     const char* name;

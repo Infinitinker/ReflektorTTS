@@ -31,11 +31,11 @@ class StatusBar:
         """Shows text() while the mouse is over widget; it is asked then, so it can follow the
         widget's state (e.g. a button that downloads or removes)."""
 
-        def enter(event: object) -> None:
+        def enter(_event: object) -> None:
             self._hovering = True
             self._label.configure(text=text())
 
-        def leave(event: object) -> None:
+        def leave(_event: object) -> None:
             self._hovering = False
             self._refresh()
 

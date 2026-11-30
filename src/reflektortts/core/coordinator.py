@@ -8,7 +8,7 @@ import threading
 from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import replace
 from pathlib import Path
-from typing import Any, Concatenate
+from typing import TYPE_CHECKING, Concatenate
 
 import psutil
 
@@ -30,7 +30,7 @@ from reflektortts.core.profile_states import profile_views, used_profiles
 from reflektortts.core.source_errors import SourceErrors, exits_within
 from reflektortts.core.watching import Watcher
 from reflektortts.downloads.manager import Downloads, Listing
-from reflektortts.downloads.source import DownloadSource, download_plugins
+from reflektortts.downloads.source import DownloadSource, download_source_plugins
 from reflektortts.ducking.ducker import Ducker
 from reflektortts.ducking.records import DuckRecords, records_path
 from reflektortts.ducking.volume import DuckingUnavailableError, OpenAppVolume, system_app_volume
@@ -48,7 +48,6 @@ from reflektortts.identity import API_PORTS, INSTALLED, api_port
 from reflektortts.integrations import Integration, IntegrationView
 from reflektortts.languages import LanguageError, Languages, check_language, primary_language, sample
 from reflektortts.pipeline.plugins import SourcePlugin, StagePlugin, source_plugins, speech_rules, stage_plugins
-from reflektortts.pipeline.protocols import Sink
 from reflektortts.pipeline.runner import log_error
 from reflektortts.profiles.catalog import (
     CatalogEntry,
@@ -70,13 +69,17 @@ from reflektortts.settings import (
     save_profile_settings,
     save_shared,
 )
-from reflektortts.sinks.bus import BusSink
-from reflektortts.sinks.subtitles import Subtitles
+from reflektortts.sinks.events import EventsSink
+from reflektortts.sinks.subtitles import SubtitlesSink
 from reflektortts.sinks.tts.narrator import Narrator
 from reflektortts.sinks.tts.preview import VoicePreview
 from reflektortts.sinks.tts.sink import TtsSink
 from reflektortts.tts.engine import VoiceError, VoiceInfo, available_voices, find_voice
+from reflektortts.tts.process import SpeakingListener
 from reflektortts.user_dirs import cache_dir, state_dir
+
+if TYPE_CHECKING:
+    from reflektortts.pipeline.protocols import Sink
 
 logger = logging.getLogger(__name__)
 
@@ -90,7 +93,7 @@ INTEGRATIONS_FOLDER = "integrations"
 def load_download_sources() -> dict[str, DownloadSource]:
     """Every download source plugin, each with a cache folder of its own; a failing one is logged."""
     sources = {}
-    for name, plugin in download_plugins().items():
+    for name, plugin in download_source_plugins().items():
         try:
             sources[name] = plugin.create(cache_dir() / "downloads" / name)
         except Exception:
@@ -98,17 +101,17 @@ def load_download_sources() -> dict[str, DownloadSource]:
     return sources
 
 
-def start_narrator(voice: str, on_speaking: Callable[[bool], None]) -> Narrator:
+def start_narrator(voice: str, on_speaking: SpeakingListener) -> Narrator:
     return Narrator(voice, on_speaking=on_speaking)
 
 
 def app_volume() -> OpenAppVolume:
-    """This system's per-app volume, or one that finds no sound, so nothing is lowered."""
+    """The per-app volume of the system ReflektorTTS runs on, or one that finds no sound, so nothing is lowered."""
     try:
         return system_app_volume()
     except DuckingUnavailableError as error:
         logger.info("%s", error)
-        return lambda pid: None
+        return lambda _pid: None
 
 
 def _serialized[**P, R](method: Callable[Concatenate["Core", P], R]) -> Callable[Concatenate["Core", P], R]:
@@ -117,7 +120,7 @@ def _serialized[**P, R](method: Callable[Concatenate["Core", P], R]) -> Callable
 
     @functools.wraps(method)
     def serialized(core: "Core", /, *args: P.args, **kwargs: P.kwargs) -> R:
-        with core._lock:
+        with core._lock:  # noqa: SLF001 - the decorator of Core's own methods
             return method(core, *args, **kwargs)
 
     return serialized
@@ -135,11 +138,12 @@ class Core:
 
     def __init__(
         self,
+        *,
         profiles: ProfileFiles,
         settings_dir: Path,
         overlay_dirs: Sequence[Path] = (),
         api_port: int = API_PORTS[INSTALLED],
-        narrator_factory: Callable[[str, Callable[[bool], None]], Narrator] = start_narrator,
+        narrator_factory: Callable[[str, SpeakingListener], Narrator] = start_narrator,
         list_voices: Callable[[], list[VoiceInfo]] = available_voices,
         is_running: Callable[[int], bool] = psutil.pid_exists,
         stages: Mapping[str, StagePlugin] | None = None,
@@ -175,11 +179,11 @@ class Core:
         self._ducker = Ducker(
             open_app_volume(),
             DuckRecords(records_path()) if duck_records is None else duck_records,
-            self._settings.ducking,
-            self._settings.duck_volume,
+            enabled=self._settings.ducking,
+            lowered_volume=self._settings.lowered_volume,
         )
         self._bus = EventBus()
-        self._subtitles = Subtitles(self._bus.publish, self._settings.subtitles)
+        self._subtitles = SubtitlesSink(self._bus.publish, enabled=self._settings.subtitles)
         self._narrator = narrator_factory(self._settings.voice, self._speaking)
         self._narrator.configure(self._settings.speech_rate, self._settings.new_line)
         self._app: AppInfo | None = None
@@ -191,7 +195,15 @@ class Core:
         downloads = load_download_sources() if download_sources is None else download_sources
         self._downloads = Downloads(downloads, self._downloaded)
         self._preview = preview_factory(self._bus.publish)
-        self._watcher = Watcher(self, sources, self._stages, overlay_dirs, api_port, is_running, self._ducker.watch)
+        self._watcher = Watcher(
+            core=self,
+            sources=sources,
+            stages=self._stages,
+            overlay_dirs=overlay_dirs,
+            api_port=api_port,
+            is_running=is_running,
+            watch_sound=self._ducker.watch,
+        )
 
     @_serialized
     def status(self) -> Status:
@@ -203,7 +215,7 @@ class Core:
             output_language=settings.output_language,
             paused=self._narrator.paused,
             ducking=settings.ducking,
-            duck_volume=settings.duck_volume,
+            lowered_volume=settings.lowered_volume,
             speech_rate=settings.speech_rate,
             new_line=settings.new_line,
             subtitles=settings.subtitles,
@@ -267,7 +279,7 @@ class Core:
         return view
 
     @_serialized
-    def set_paused(self, paused: bool) -> Status:
+    def set_paused(self, *, paused: bool) -> Status:
         if paused:
             self._narrator.pause()
         else:
@@ -284,23 +296,25 @@ class Core:
         return name not in self._settings.disabled_sources
 
     @_serialized
-    def set_source_enabled(self, profile_id: str, name: str, enabled: bool) -> ProfileSettingsView:
+    def set_source_enabled(self, profile_id: str, name: str, *, enabled: bool) -> ProfileSettingsView:
         """Switches a profile's source on or off; see _save. Raises UnknownProfileError,
         BrokenProfileError, or SourceError if the profile has no such source."""
         profile = self._find_profile(profile_id)
-        return self._save(profile, with_source_switched(profile, self._settings_of(profile), name, enabled))
+        return self._save(profile, with_source_switched(profile, self._settings_of(profile), name, enabled=enabled))
 
     def stage_switch(self, key: str, output: Output) -> bool | None:
         """How the user switched a stage of the app being read for an output, or None if they have not."""
         return stage_switch(self._settings, key, output)
 
     @_serialized
-    def set_stage_enabled(self, profile_id: str, key: str, output: Output, enabled: bool) -> ProfileSettingsView:
+    def set_stage_enabled(self, profile_id: str, key: str, output: Output, *, enabled: bool) -> ProfileSettingsView:
         """Switches a profile's stage on or off for an output; see _save. From then on the profile
         no longer decides it. Raises UnknownProfileError, BrokenProfileError, or StageError if the
         profile has no such stage."""
         profile = self._find_profile(profile_id)
-        return self._save(profile, with_stage_switched(profile, self._settings_of(profile), key, output, enabled))
+        return self._save(
+            profile, with_stage_switched(profile, self._settings_of(profile), key, output, enabled=enabled)
+        )
 
     @_serialized
     def profiles(self) -> list[ProfileView]:
@@ -314,22 +328,22 @@ class Core:
         )
 
     @_serialized
-    def set_profile_enabled(self, profile_id: str, enabled: bool) -> Status:
+    def set_profile_enabled(self, profile_id: str, *, enabled: bool) -> Status:
         """Enables or disables a profile, saved for the user. A disabled profile's app is not
         watched, and stops being read at once; which profiles clash is decided again."""
         self._check_profile(profile_id)
-        disabled = switched(self._shared.disabled_profiles, profile_id, enabled)
+        disabled = switched(self._shared.disabled_profiles, profile_id, enabled=enabled)
         self._shared = replace(self._shared, disabled_profiles=disabled)
         save_shared(self._shared, self._settings_dir)
         self._choices = choose(self._catalog, disabled)
         return self._publish_status()
 
     @_serialized
-    def import_profile(self, profile_id: str, data: Any, replace: bool) -> Status:
+    def import_profile(self, profile_id: str, data: object, *, replace: bool) -> Status:
         """Adds a profile to the user's own, once checked. Raises ProfileError for a broken one,
         ProfileExistsError if the user has one with that ID and replace is False, and
         ProfileChangeError for an ID that cannot be a file name."""
-        self._profile_files.add(profile_id, data, replace)
+        self._profile_files.add(profile_id, data, replace=replace)
         return self._reload_profiles()
 
     @_serialized
@@ -360,18 +374,18 @@ class Core:
         return self._integrations.views()
 
     @_serialized
-    def set_integration_enabled(self, integration_id: str, enabled: bool) -> IntegrationView:
+    def set_integration_enabled(self, integration_id: str, *, enabled: bool) -> IntegrationView:
         """Enables or disables an integration; a profile it sets up is read from the next check on.
         Raises UnknownIntegrationError, or IntegrationError with what to do, e.g. for one that is
         unavailable."""
-        self._integrations.set_enabled(integration_id, enabled)
+        self._integrations.set_enabled(integration_id, enabled=enabled)
         self._log_choices()
         self._publish_status()
         return self._integrations.view(integration_id)
 
-    def downloads(self, refresh: bool) -> Listing:
+    def downloads(self, *, refresh: bool) -> Listing:
         """What can be downloaded, with what is installed or downloading; refresh fetches the lists."""
-        return self._downloads.listing(refresh)
+        return self._downloads.listing(refresh=refresh)
 
     def start_download(self, entry_id: str) -> None:
         """Starts downloading an entry; progress comes as DownloadEvents. Raises DownloadError."""
@@ -387,7 +401,7 @@ class Core:
     def run(self, stop: threading.Event) -> None:
         """Reads every profiled app that starts, one at a time, until stop is set."""
         sinks: dict[Output, list[Sink]] = {
-            Output.TEXT: [self._subtitles, BusSink(self._bus)],
+            Output.TEXT: [self._subtitles, EventsSink(self._bus)],
             Output.SPEECH: [TtsSink(self._narrator)],
         }
         self._log_choices()
@@ -528,7 +542,7 @@ class Core:
 
     def _settings_view(self, profile: Profile, settings: ProfileSettings) -> ProfileSettingsView:
         voice = self._voice_for(settings.output_language, settings.voice) or settings.voice
-        return settings_view(profile, settings, self._is_read(profile.id), voice, self._stages)
+        return settings_view(profile, settings, running=self._is_read(profile.id), voice=voice, plugins=self._stages)
 
     def _voice_for(self, language: str, preferred: str) -> str | None:
         """An installed voice for an output language; see voice_for."""
@@ -559,17 +573,17 @@ class Core:
             self._speak()
             self._publish_status()
 
-    def _speaking(self, active: bool) -> None:
+    def _speaking(self, *, active: bool) -> None:
         """The narrator started speaking or fell silent: the app's sound and the subtitle follow."""
-        self._ducker.speaking(active)
-        self._subtitles.speaking(active)
+        self._ducker.speaking(active=active)
+        self._subtitles.speaking(active=active)
 
     def _use(self, settings: ProfileSettings) -> None:
         """Switches to an app's settings, or to the defaults; _speak then switches the voice."""
         self._settings = settings
         self._narrator.configure(settings.speech_rate, settings.new_line)
-        self._ducker.configure(settings.ducking, settings.duck_volume)
-        self._subtitles.configure(settings.subtitles)
+        self._ducker.configure(enabled=settings.ducking, lowered_volume=settings.lowered_volume)
+        self._subtitles.configure(enabled=settings.subtitles)
 
     def _publish_status(self) -> Status:
         status = self.status()
@@ -581,7 +595,9 @@ def run(profiles_dir: Path, settings_dir: Path, overlay_dirs: Sequence[Path], st
     """Starts the core and its API, and runs until stop is set or the process is interrupted.
     profiles_dir holds the user's own profiles, next to the bundled ones."""
     port = api_port()
-    core = Core(ProfileStore(profiles_dir), settings_dir, overlay_dirs, port)
+    core = Core(
+        profiles=ProfileStore(profiles_dir), settings_dir=settings_dir, overlay_dirs=overlay_dirs, api_port=port
+    )
     server = ApiServer(core, port)
     try:
         server.start()

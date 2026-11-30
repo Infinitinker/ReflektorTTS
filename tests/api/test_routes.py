@@ -13,9 +13,9 @@ from reflektortts.api.bodies import SETTINGS_HELP, SOURCES_HELP, STAGES_HELP
 from reflektortts.events import (
     DownloadEvent,
     ErrorEvent,
+    LineEvent,
     Status,
     SubtitleEvent,
-    TextEvent,
 )
 from reflektortts.integrations import (
     IntegrationState,
@@ -23,7 +23,7 @@ from reflektortts.integrations import (
 )
 from reflektortts.languages import LanguageError, check_language
 from reflektortts.settings import SettingsChange
-from reflektortts.tts.service import NewLine
+from reflektortts.tts.process import NewLine
 from tests.api.fake_core import (
     ADAM,
     GOSIA,
@@ -50,7 +50,7 @@ def test_status() -> None:
             "output_language": "en",
             "paused": False,
             "ducking": True,
-            "duck_volume": 0.3,
+            "lowered_volume": 0.3,
             "speech_rate": 1.0,
             "new_line": "wait",
             "subtitles": False,
@@ -106,7 +106,7 @@ def test_downloads_are_listed_with_their_state_and_errors() -> None:
             "entries": [
                 {
                     "id": "piper:pl_PL-gosia-medium",
-                    "source_title": "Piper",
+                    "download_source_title": "Piper",
                     "kind": "voice",
                     "name": "pl_PL-gosia-medium",
                     "languages": ["pl"],
@@ -143,7 +143,7 @@ def test_a_core_that_holds_its_lock_does_not_stall_other_requests() -> None:
         release.wait(timeout=5)
         return core.current
 
-    core.stop_line = slow_stop_line  # type: ignore[method-assign]
+    core.stop_line = slow_stop_line  # type: ignore[method-assign]  # Slowed down for this test.
 
     async def test(client: TestClient[Any, Any]) -> None:
         stopping = asyncio.create_task(client.post("/v1/stop"))
@@ -258,10 +258,10 @@ def test_changing_all_settings_together_is_one_change() -> None:
 
 def test_ducking_can_be_changed_alone_or_with_its_level() -> None:
     async def test(client: TestClient[Any, Any]) -> None:
-        body = await (await client.patch(SETTINGS_PATH, json={"duck_volume": 0.5})).json()
-        assert (body["ducking"], body["duck_volume"]) == (True, 0.5)
+        body = await (await client.patch(SETTINGS_PATH, json={"lowered_volume": 0.5})).json()
+        assert (body["ducking"], body["lowered_volume"]) == (True, 0.5)
         body = await (await client.patch(SETTINGS_PATH, json={"ducking": False})).json()
-        assert (body["ducking"], body["duck_volume"]) == (False, 0.5)
+        assert (body["ducking"], body["lowered_volume"]) == (False, 0.5)
 
     with_client(FakeCore(), test)
 
@@ -297,8 +297,8 @@ def test_subtitles_can_be_switched_on_and_set_up() -> None:
         ({"subtitle_position": "left"}, f'"subtitle_position" cannot be set to that. {SETTINGS_HELP}'),
         ({"subtitles": 1}, f'"subtitles" cannot be set to that. {SETTINGS_HELP}'),
         ({"ducking": "yes"}, f'"ducking" cannot be set to that. {SETTINGS_HELP}'),
-        ({"duck_volume": 1.5}, f'"duck_volume" cannot be set to that. {SETTINGS_HELP}'),
-        ({"duck_volume": True}, f'"duck_volume" cannot be set to that. {SETTINGS_HELP}'),
+        ({"lowered_volume": 1.5}, f'"lowered_volume" cannot be set to that. {SETTINGS_HELP}'),
+        ({"lowered_volume": True}, f'"lowered_volume" cannot be set to that. {SETTINGS_HELP}'),
         ({"output_language": "auto"}, 'There is no language "auto": use its two-letter ISO 639-1 code, such as "en".'),
         ({"input_language": "auto"}, 'There is no language "auto": use its two-letter ISO 639-1 code, such as "en".'),
         ({"voice": 5}, f'"voice" cannot be set to that. {SETTINGS_HELP}'),
@@ -307,7 +307,7 @@ def test_subtitles_can_be_switched_on_and_set_up() -> None:
         ("not json", "The request body must be a JSON object."),
     ],
 )
-def test_bad_settings_are_rejected_with_a_message(body: Any, message: str) -> None:
+def test_bad_settings_are_rejected_with_a_message(body: object, message: str) -> None:
     core = FakeCore()
 
     async def test(client: TestClient[Any, Any]) -> None:
@@ -423,7 +423,7 @@ def test_events_start_with_the_status_then_follow_the_core() -> None:
     async def test(client: TestClient[Any, Any]) -> None:
         socket = await client.ws_connect("/v1/events")
         first = await socket.receive_json(timeout=2)
-        core.bus.publish(TextEvent("messages", "Welcome to Downtown", 1.0))
+        core.bus.publish(LineEvent("messages", "Welcome to Downtown", 1.0))
         core.bus.publish(SubtitleEvent("Witamy w Downtown"))
         core.bus.publish(ErrorEvent("source.error", "messages", "app closed"))
         line = await socket.receive_json(timeout=2)
@@ -556,7 +556,7 @@ def test_an_integration_is_enabled_and_disabled_by_id() -> None:
 
 
 @pytest.mark.parametrize("body", [{}, {"enabled": "yes"}, []])
-def test_bad_integration_requests_are_rejected_with_a_message(body: Any) -> None:
+def test_bad_integration_requests_are_rejected_with_a_message(body: object) -> None:
     async def test(client: TestClient[Any, Any]) -> None:
         response = await client.patch("/v1/integrations/remote", json=body)
         assert (response.status, await response.json()) == (400, {"error": 'Send {"enabled": true or false}.'})

@@ -14,7 +14,7 @@ text stops it. Run from the repository root:
 import argparse
 import re
 import sys
-from importlib.metadata import Distribution, distribution
+from importlib.metadata import Distribution, PackagePath, distribution
 from pathlib import Path
 from typing import NamedTuple
 
@@ -53,14 +53,14 @@ NATIVE_NOTICES = (
         "Dear ImGui v1.92.9",
         "MIT",
         "native-imgui.txt",
-        "Compiled into reflektortts-overlay.dll and reflektortts-panel.exe.",
+        "Compiled into reflektortts-overlay.dll and reflektortts-sidebar.exe.",
         "https://github.com/ocornut/imgui",
     ),
     Notice(
         "nlohmann/json v3.12.0",
         "MIT",
         "native-nlohmann-json.txt",
-        "Compiled into reflektortts-overlay.dll and reflektortts-panel.exe.",
+        "Compiled into reflektortts-overlay.dll and reflektortts-sidebar.exe.",
         "https://github.com/nlohmann/json",
     ),
     Notice(
@@ -74,14 +74,14 @@ NATIVE_NOTICES = (
         "SDL 3.4.20 (with yuv2rgb)",
         "Zlib",
         "native-sdl.txt",
-        "Compiled into reflektortts-panel.exe.",
+        "Compiled into reflektortts-sidebar.exe.",
         "https://github.com/libsdl-org/SDL",
     ),
     Notice(
         "MinGW-w64 runtime and winpthreads",
         "several, below",
         "native-mingw-w64.txt",
-        "reflektortts-overlay.dll, reflektortts-inject.exe and reflektortts-panel.exe are built with MinGW-w64 GCC, "
+        "reflektortts-overlay.dll, reflektortts-inject.exe and reflektortts-sidebar.exe are built with MinGW-w64 GCC, "
         "whose runtime is linked into them. The GCC runtime libraries (libgcc, libstdc++) are under the GPL-3.0 with "
         "the GCC Runtime Library Exception, which puts no conditions on the program. The MinGW-w64 runtime and "
         "winpthreads come with these notices.",
@@ -131,13 +131,17 @@ def shipped_distributions(root: str) -> list[Distribution]:
     return sorted(found.values(), key=lambda package: canonicalize_name(package.metadata["Name"]))
 
 
+MAX_LICENSE_NAME = 100
+"""A License field longer than this is the license's text, not its name."""
+
+
 def license_name(package: Distribution) -> str:
     """The license as the package's metadata names it."""
     metadata = package.metadata
     if expression := metadata.get("License-Expression"):
         return str(expression)
     license_field = metadata.get("License") or ""
-    if license_field and "\n" not in license_field and len(license_field) <= 100:
+    if license_field and "\n" not in license_field and len(license_field) <= MAX_LICENSE_NAME:
         return str(license_field)
     classifiers = [
         classifier.split(" :: ")[-1]
@@ -155,11 +159,23 @@ def is_copyleft(package: Distribution) -> bool:
 def license_texts(package: Distribution) -> list[str]:
     """The license files the package installs, then the text kept for it in tools/licenses."""
     files = [file for file in package.files or [] if LICENSE_FILE.match(file.name) and file.suffix != ".py"]
-    texts = [text for file in sorted(files, key=str) if (text := (file.read_text(encoding="utf-8") or "").strip())]
+    texts = [text for file in sorted(files, key=str) if (text := _license_text(file).strip())]
     return texts + _kept(canonicalize_name(package.metadata["Name"]))
 
 
-def notices(root: str, draft: bool) -> str:
+def _license_text(file: PackagePath) -> str:
+    """A license file's text, with its lines ending in a line feed, as text mode reads them: UTF-8,
+    or Windows-1252 for one that is not, such as wxPython's, whose quotation marks around "AS IS"
+    are Windows-1252's."""
+    data = file.read_binary()
+    try:
+        text = data.decode("utf-8")
+    except UnicodeDecodeError:
+        text = data.decode("cp1252")
+    return text.replace("\r\n", "\n").replace("\r", "\n")
+
+
+def notices(root: str, *, draft: bool) -> str:
     """The text of THIRD-PARTY-NOTICES.md. Raises MissingNoticeError naming every package without
     license text, unless draft, which marks them in the text instead."""
     packages = shipped_distributions(root)
@@ -172,13 +188,17 @@ def notices(root: str, draft: bool) -> str:
     python = Path(sys.base_prefix) / "LICENSE.txt"
     parts = [
         "# Third-party notices",
-        "ReflektorTTS is free software under the GPL-3.0-or-later (LICENSE, with an additional permission in "
-        "COPYRIGHT; LICENSE.txt and COPYRIGHT.txt in a release). It ships with the third-party software listed "
-        "here, whose licenses require these notices to come with every copy. The source code of the Python packages "
-        "under the GPL, LGPL or MPL is in the release's sources zip (see its README.txt); PyInstaller's bootloader "
-        "and run-time hooks ship under the exceptions in their licenses, below.",
-        f"This file is written by `python tools/notices.py` from the packages a release is built with; do not edit "
-        f"it by hand. A release ships it as {SHIPPED_AS}.",
+        (
+            "ReflektorTTS is free software under the GPL-3.0-or-later (LICENSE, with an additional permission in "
+            "COPYRIGHT; LICENSE.txt and COPYRIGHT.txt in a release). It ships with the third-party software listed "
+            "here, whose licenses require these notices to come with every copy. The source code of the Python "
+            "packages under the GPL, LGPL or MPL is in the release's sources zip (see its README.txt); PyInstaller's "
+            "bootloader and run-time hooks ship under the exceptions in their licenses, below."
+        ),
+        (
+            f"This file is written by `python tools/notices.py` from the packages a release is built with; do not edit "
+            f"it by hand. A release ships it as {SHIPPED_AS}."
+        ),
         "## Python",
         _section(
             f"Python {sys.version_info.major}.{sys.version_info.minor}",
@@ -196,8 +216,8 @@ def notices(root: str, draft: bool) -> str:
     parts += [_notice(notice) for notice in DATA_NOTICES]
     parts.append("## Native programs")
     parts.append(
-        "The overlay (reflektortts-overlay.dll and reflektortts-inject.exe) and the settings window "
-        "(reflektortts-panel.exe) are built from native/ with these libraries."
+        "The overlay (reflektortts-overlay.dll and reflektortts-inject.exe) and the sidebar "
+        "(reflektortts-sidebar.exe) are built from native/ with these libraries."
     )
     parts += [_notice(notice) for notice in NATIVE_NOTICES]
     return "\n\n".join(parts) + "\n"
@@ -215,8 +235,8 @@ def _fenced(text: str) -> str:
     return f"{fence}text\n{text}\n{fence}"
 
 
-def _section(name: str, license: str, texts: list[str], about: str = "", source: str = "") -> str:
-    lines = [f"### {name} ({license})"]
+def _section(name: str, license_name: str, texts: list[str], about: str = "", source: str = "") -> str:
+    lines = [f"### {name} ({license_name})"]
     lines += [line for line in (about, f"Source: {source}" if source else "") if line]
     return "\n\n".join(lines + [_fenced(text) for text in texts])
 

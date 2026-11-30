@@ -2,7 +2,7 @@
 
 from collections.abc import Callable, Collection, Mapping
 from pathlib import Path
-from typing import Any, Protocol
+from typing import Protocol
 
 from reflektortts.bus import Listener
 from reflektortts.downloads.manager import Listing
@@ -35,22 +35,22 @@ class CoreControl(Protocol):
         """Raises LanguageError for a language that is not supported, VoiceError for a voice that is
         not available; then nothing is changed."""
 
-    def set_source_enabled(self, profile_id: str, name: str, enabled: bool) -> ProfileSettingsView:
+    def set_source_enabled(self, profile_id: str, name: str, *, enabled: bool) -> ProfileSettingsView:
         """Raises SourceError if the profile has no such source."""
 
-    def set_stage_enabled(self, profile_id: str, key: str, output: Output, enabled: bool) -> ProfileSettingsView:
+    def set_stage_enabled(self, profile_id: str, key: str, output: Output, *, enabled: bool) -> ProfileSettingsView:
         """Raises StageError if the profile has no such stage."""
 
-    def set_paused(self, paused: bool) -> Status: ...
+    def set_paused(self, *, paused: bool) -> Status: ...
 
     def stop_line(self) -> Status: ...
 
     def profiles(self) -> list[ProfileView]: ...
 
-    def set_profile_enabled(self, profile_id: str, enabled: bool) -> Status:
+    def set_profile_enabled(self, profile_id: str, *, enabled: bool) -> Status:
         """Raises UnknownProfileError if there is no such profile."""
 
-    def import_profile(self, profile_id: str, data: Any, replace: bool) -> Status:
+    def import_profile(self, profile_id: str, data: object, *, replace: bool) -> Status:
         """Raises ProfileError, ProfileExistsError or ProfileChangeError."""
 
     def copy_profile(self, profile_id: str) -> Path:
@@ -63,11 +63,11 @@ class CoreControl(Protocol):
 
     def integrations(self) -> list[IntegrationView]: ...
 
-    def set_integration_enabled(self, integration_id: str, enabled: bool) -> IntegrationView:
+    def set_integration_enabled(self, integration_id: str, *, enabled: bool) -> IntegrationView:
         """Raises UnknownIntegrationError if there is no such integration, IntegrationError if it
         cannot be done now."""
 
-    def downloads(self, refresh: bool) -> Listing:
+    def downloads(self, *, refresh: bool) -> Listing:
         """refresh fetches the lists from the internet, so it can take a while."""
 
     def start_download(self, entry_id: str) -> None:

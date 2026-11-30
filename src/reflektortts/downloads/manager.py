@@ -1,4 +1,4 @@
-"""Downloads: every source's entries with their state, and the downloads the user started.
+"""Downloads: every download source's entries with their state, and the downloads the user started.
 
 Several downloads can run at once, each on a thread of its own. Their progress is reported as
 DownloadEvents, at most a few times a second each.
@@ -46,7 +46,7 @@ class Listed:
 class Listing:
     entries: tuple[Listed, ...]
     errors: tuple[str, ...]
-    """Why some source's list could not be shown, for the user."""
+    """Why some download source's list could not be shown, for the user."""
 
 
 class Downloads:
@@ -61,15 +61,15 @@ class Downloads:
         self._running: dict[str, tuple[int, int | None]] = {}
         """Bytes done and total of each running download, by entry ID."""
 
-    def listing(self, refresh: bool) -> Listing:
-        """Every source's entries; refresh fetches their lists from the internet. A source that
+    def listing(self, *, refresh: bool) -> Listing:
+        """Every download source's entries; refresh fetches their lists from the internet. One that
         fails is reported in errors, and the others are listed."""
         entries: list[Entry] = []
         errors: list[str] = []
         with self._refresh_lock if refresh else contextlib.nullcontext():
             for name, source in self._sources.items():
                 try:
-                    entries.extend(source.entries(refresh))
+                    entries.extend(source.entries(refresh=refresh))
                 except DownloadError as error:
                     logger.warning("Could not list the downloads from %s: %s", name, details(error))
                     errors.append(str(error))
@@ -104,7 +104,7 @@ class Downloads:
                 f"{entry.name} could not be removed ({error.strerror or error}). Close what is using it and try again."
             ) from error
         logger.info("Removed %s", entry.name)
-        self._mark_installed(entry, False)
+        self._mark_installed(entry, installed=False)
         self._on_event(DownloadEvent(entry_id, "removed"))
 
     def _find(self, entry_id: str) -> Entry:
@@ -121,7 +121,7 @@ class Downloads:
             raise UnknownDownloadError(f'There is no download "{entry_id}".')
         return entry
 
-    def _mark_installed(self, entry: Entry, installed: bool) -> None:
+    def _mark_installed(self, entry: Entry, *, installed: bool) -> None:
         """Keeps the known entries current between listings."""
         with self._lock:
             if entry.id in self._entries:
@@ -161,6 +161,6 @@ class Downloads:
             return
         with self._lock:
             done, total = self._running.pop(entry.id, (0, None))
-        self._mark_installed(entry, True)
+        self._mark_installed(entry, installed=True)
         logger.info("Installed %s", entry.name)
         self._on_event(DownloadEvent(entry.id, "installed", done, total))

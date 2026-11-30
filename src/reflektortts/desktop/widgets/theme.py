@@ -32,7 +32,7 @@ def title_font() -> tkfont.Font:
     return font
 
 
-def group_background() -> str:
+def group_box_background() -> str:
     """The background inside a group box (ttk.LabelFrame), for widgets that should blend into it."""
     return str(ttk.Style().lookup("TLabelframe", "background"))
 

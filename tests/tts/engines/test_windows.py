@@ -1,10 +1,10 @@
-"""The Windows speech engine: WAV audio turned into chunks, and a voice found by its name."""
+"""The Windows TTS engine: WAV audio turned into chunks, and a voice found by its name."""
 
 import io
 import sys
 import wave
 from types import SimpleNamespace
-from typing import Any, cast
+from typing import Any
 
 import numpy as np
 import pytest
@@ -23,8 +23,8 @@ def wav(samples: list[int], channels: int = 1, rate: int = 16000, width: int = 2
     return buffer.getvalue()
 
 
-def voices(*names: str) -> Any:
-    return cast(Any, [SimpleNamespace(display_name=name) for name in names])
+def voices(*names: str) -> list[Any]:
+    return [SimpleNamespace(display_name=name) for name in names]
 
 
 def test_mono_wav_becomes_a_chunk() -> None:

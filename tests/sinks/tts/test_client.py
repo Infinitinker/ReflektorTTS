@@ -1,15 +1,17 @@
-"""The core's side of the TTS service: the speaking events it passes on, the service's exit, and its process's log."""
+"""The core's side of the TTS process: the speaking events it passes on, the process's exit, and its log."""
 
 import multiprocessing
-from multiprocessing.connection import Connection
 from pathlib import Path
-from typing import Any, cast
+from typing import TYPE_CHECKING, Any, cast
 
 import pytest
 
 from reflektortts.sinks.tts import client
 from reflektortts.sinks.tts.client import TtsClient, receive_events
-from reflektortts.tts.service import Speaking
+from reflektortts.tts.process import Speaking
+
+if TYPE_CHECKING:
+    from multiprocessing.connection import Connection
 
 
 class FakeEvents:
@@ -27,19 +29,19 @@ class FakeEvents:
 
 
 def test_speaking_events_are_passed_on() -> None:
-    events = FakeEvents([Speaking(True), "garbage", Speaking(False)])
+    events = FakeEvents([Speaking(active=True), "garbage", Speaking(active=False)])
     reported: list[bool] = []
 
-    receive_events(cast(Connection, events), reported.append)
+    receive_events(cast("Connection", events), lambda *, active: reported.append(active))
 
     assert reported == [True, False]
     assert events.closed
 
 
-def test_a_service_that_exits_mid_line_counts_as_silent() -> None:
+def test_a_process_that_exits_mid_line_counts_as_silent() -> None:
     reported: list[bool] = []
 
-    receive_events(cast(Connection, FakeEvents([Speaking(True)])), reported.append)
+    receive_events(cast("Connection", FakeEvents([Speaking(active=True)])), lambda *, active: reported.append(active))
 
     assert reported == [True, False]
 
@@ -47,29 +49,35 @@ def test_a_service_that_exits_mid_line_counts_as_silent() -> None:
 def test_the_exit_is_reported_after_the_last_event() -> None:
     reported: list[object] = []
 
-    receive_events(cast(Connection, FakeEvents([Speaking(True)])), reported.append, lambda: reported.append("exited"))
+    receive_events(
+        cast("Connection", FakeEvents([Speaking(active=True)])),
+        lambda *, active: reported.append(active),
+        lambda: reported.append("exited"),
+    )
 
     assert reported == [True, False, "exited"]
 
 
 class FakeProcess:
-    def __init__(self, target: object, args: tuple[Any, ...], name: str, daemon: bool) -> None:
+    def __init__(self, target: object, args: tuple[Any, ...], name: str, *, daemon: bool) -> None:
         self.args = args
 
     def start(self) -> None:
-        """Nothing runs; the client's ends of the pipes see the service's ends closed."""
+        """Nothing runs; the client's ends of the pipes see the process's ends closed."""
 
 
 class FakeContext:
     def __init__(self) -> None:
         self.processes: list[FakeProcess] = []
 
-    def Pipe(self, duplex: bool = True) -> tuple[Any, Any]:
+    def Pipe(self, *, duplex: bool = True) -> tuple[Any, Any]:  # noqa: N802 - multiprocessing's context.Pipe()
         """Real pipes, whose class differs by system (PipeConnection on Windows)."""
         return multiprocessing.Pipe(duplex)
 
-    def Process(self, target: object, args: tuple[Any, ...], name: str, daemon: bool) -> FakeProcess:
-        self.processes.append(FakeProcess(target, args, name, daemon))
+    def Process(  # noqa: N802 - multiprocessing's context.Process()
+        self, target: object, args: tuple[Any, ...], name: str, *, daemon: bool
+    ) -> FakeProcess:
+        self.processes.append(FakeProcess(target, args, name, daemon=daemon))
         return self.processes[-1]
 
 

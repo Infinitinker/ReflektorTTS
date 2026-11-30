@@ -11,10 +11,10 @@ body:
     validations:
       required: true
   - type: input
-    id: edition
+    id: from
     attributes:
-      label: Edition
-      description: Where it comes from (Steam, GOG, a disc, a patch version), since a profile can depend on the build.
+      label: From
+      description: Where did you get it (e.g. Steam, GOG, a disc)? A profile can depend on the build.
     validations:
       required: true
   - type: textarea

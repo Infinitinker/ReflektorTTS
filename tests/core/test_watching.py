@@ -53,7 +53,15 @@ APP = app_with()
 
 
 def watcher(core: FakeCore, running: set[int]) -> Watcher:
-    return Watcher(core, SOURCES, STAGES, (), 47822, lambda pid: pid in running, lambda app, still_running: None)
+    return Watcher(
+        core=core,
+        sources=SOURCES,
+        stages=STAGES,
+        overlay_dirs=(),
+        api_port=47822,
+        is_running=lambda pid: pid in running,
+        watch_sound=lambda app, *, still_running: None,
+    )
 
 
 def test_an_app_is_watched_while_it_runs_and_its_profile_is_used() -> None:

@@ -12,7 +12,7 @@
       "name": "release",
       "inherits": "base",
       "displayName": "Release, 64-bit",
-      "description": "The 64-bit build, with the panel, into native/build64. Run from the MSYS2 MINGW64 shell, whose toolchain it uses.",
+      "description": "The 64-bit build, with the sidebar, into native/build64. Run from the MSYS2 MINGW64 shell, whose toolchain it uses.",
       "binaryDir": "${sourceDir}/build64",
       "cacheVariables": {"CMAKE_BUILD_TYPE": "Release"}
     },
@@ -28,17 +28,17 @@
       "name": "debug",
       "inherits": "base",
       "displayName": "Debug, 64-bit",
-      "description": "A 64-bit build with debug information and no optimization, into build/native-debug in the repository root. Run from the MSYS2 MINGW64 shell.",
+      "description": "A 64-bit build with debug information and no optimization, and the tests, into build/native-debug in the repository root. Run from the MSYS2 MINGW64 shell.",
       "binaryDir": "${sourceDir}/../build/native-debug",
-      "cacheVariables": {"CMAKE_BUILD_TYPE": "Debug"}
+      "cacheVariables": {"CMAKE_BUILD_TYPE": "Debug", "REFLEKTORTTS_TESTS": "ON"}
     },
     {
       "name": "ci",
       "inherits": "base",
       "displayName": "Checks",
-      "description": "What the Checks workflow checks: a 64-bit release build, into build/native-ci in the repository root, whose compile_commands.json clang-tidy reads, and which is built with the compiler's warnings as errors.",
+      "description": "What the Checks workflow checks: a 64-bit release build, into build/native-ci in the repository root, whose compile_commands.json clang-tidy reads, and which is built with the compiler's warnings as errors, with the tests.",
       "binaryDir": "${sourceDir}/../build/native-ci",
-      "cacheVariables": {"CMAKE_BUILD_TYPE": "Release", "REFLEKTORTTS_WARNINGS_AS_ERRORS": "ON"}
+      "cacheVariables": {"CMAKE_BUILD_TYPE": "Release", "REFLEKTORTTS_WARNINGS_AS_ERRORS": "ON", "REFLEKTORTTS_TESTS": "ON"}
     }
   ],
   "buildPresets": [

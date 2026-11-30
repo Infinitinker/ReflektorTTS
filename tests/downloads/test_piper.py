@@ -19,8 +19,14 @@ def voice(family: str, code: str, name: str, model: bytes = MODEL) -> tuple[str,
     key = f"{code}-{name}-medium"
     folder = f"{family}/{code}/{name}/medium"
     files = {
-        f"{folder}/{key}.onnx": {"size_bytes": len(MODEL), "md5_digest": hashlib.md5(model).hexdigest()},
-        f"{folder}/{key}.onnx.json": {"size_bytes": len(CONFIG), "md5_digest": hashlib.md5(CONFIG).hexdigest()},
+        f"{folder}/{key}.onnx": {
+            "size_bytes": len(MODEL),
+            "md5_digest": hashlib.md5(model, usedforsecurity=False).hexdigest(),
+        },
+        f"{folder}/{key}.onnx.json": {
+            "size_bytes": len(CONFIG),
+            "md5_digest": hashlib.md5(CONFIG, usedforsecurity=False).hexdigest(),
+        },
         f"{folder}/MODEL_CARD": {"size_bytes": 10, "md5_digest": "x"},
     }
     return key, {"key": key, "language": {"family": family, "code": code}, "quality": "medium", "files": files}
@@ -58,7 +64,7 @@ def test_voices_in_known_languages_are_listed_with_their_model_card(tmp_path: Pa
         license="# Model card for pl_PL-gosia-medium\n\nDataset: CC0",
         page=PAGE_URL + "pl/pl_PL/gosia/medium",
         installed=False,
-        source_title="Piper",
+        download_source_title="Piper",
     )
 
 
@@ -107,7 +113,8 @@ def test_offline_the_saved_list_is_shown_with_the_cards_read_before(tmp_path: Pa
 
     entries = source(tmp_path, fake).entries(refresh=True)
 
-    assert len(entries) == 2 and all(entry.license is not None for entry in entries)
+    assert len(entries) == 2
+    assert all(entry.license is not None for entry in entries)
 
 
 def test_a_refresh_fetches_the_cards_that_changed(tmp_path: Path) -> None:

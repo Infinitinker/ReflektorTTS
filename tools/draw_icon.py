@@ -1,4 +1,4 @@
-"""Draws ReflektorTTS's icon into src/reflektortts/desktop/icon.ico, and the README's copy into
+"""Draws ReflektorTTS's icon into src/reflektortts/icon.ico, and the README's copy into
 docs/images/icon.png.
 
 A studio microphone in a shock mount with a pop filter, lit from behind by a round spotlight in
@@ -12,7 +12,7 @@ from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps
 
-OUTPUT = Path("src/reflektortts/desktop/icon.ico")
+OUTPUT = Path("src/reflektortts/icon.ico")
 README_ICON = Path("docs/images/icon.png")
 README_SIZE = 256
 SIZES = (16, 24, 32, 48, 64, 128, 256)
@@ -23,6 +23,8 @@ S = 1024
 """Drawn at this size, then scaled down."""
 CENTER = (512, 512)
 RADIUS = 500
+HOT_PART = 0.35
+"""How far out from the hot spot the glow turns from HOT to WARNING; beyond, it fades to EDGE."""
 BLACK = (14, 14, 17, 255)
 FABRIC = (24, 24, 28, 255)
 GRILLE = (118, 120, 128, 255)
@@ -44,10 +46,12 @@ def spotlight() -> Image.Image:
     for step in range(steps, 0, -1):
         t = step / steps
         r = int(RADIUS * 1.15 * t)
-        if t < 0.35:
-            color = tuple(int(HOT[i] + (WARNING[i] - HOT[i]) * t / 0.35) for i in range(3))
+        if t < HOT_PART:
+            color = tuple(int(HOT[i] + (WARNING[i] - HOT[i]) * t / HOT_PART) for i in range(3))
         else:
-            color = tuple(int(WARNING[i] + (EDGE[i] - WARNING[i]) * ((t - 0.35) / 0.65) ** 2) for i in range(3))
+            color = tuple(
+                int(WARNING[i] + (EDGE[i] - WARNING[i]) * ((t - HOT_PART) / (1 - HOT_PART)) ** 2) for i in range(3)
+            )
         draw.ellipse((hot[0] - r, hot[1] - r, hot[0] + r, hot[1] + r), fill=(*color, 255))
     return image.filter(ImageFilter.GaussianBlur(6))
 
@@ -133,7 +137,7 @@ def simple_microphone() -> list[Image.Image]:
     return [layer(BLACK, body, 19), layer(SMALL_HEAD, head)]
 
 
-def icon(simple: bool) -> Image.Image:
+def icon(*, simple: bool) -> Image.Image:
     image = spotlight()
     # Drawn with the pop filter on the left, then mirrored: microphone left, pop filter right.
     for part in simple_microphone() if simple else [*microphone(), *pop_filter()]:

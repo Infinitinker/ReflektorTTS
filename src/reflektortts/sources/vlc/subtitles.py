@@ -30,7 +30,7 @@ SUBFOLDERS = ("subtitles", "subs") if sys.platform == "win32" else ("Subtitles",
 """VLC's default sub-autodetect-path; Windows ignores case in names."""
 SUBTITLE_SUFFIXES = frozenset(
     f".{extension}"
-    for extension in (
+    for extension in (  # noqa: SIM905 - one line, to compare with the list in VLC's source
         "aqt ass cdg dks idx jss mpl2 mpsub pjs psb rt sami sbv scc smi srt ssa stl sub ttml tt usf vtt webvtt"
     ).split()
 )
@@ -140,9 +140,13 @@ def _subtitle_files(media: Path) -> Iterator[tuple[Path, int]]:
             continue
         seen.add(folder.resolve())
         for path in folder.iterdir():
-            if path.suffix.lower() in SUBTITLE_SUFFIXES and not path.name.startswith(".") and path != media:
-                if path.is_file():
-                    yield path, depth
+            if (
+                path.suffix.lower() in SUBTITLE_SUFFIXES
+                and not path.name.startswith(".")
+                and path != media
+                and path.is_file()
+            ):
+                yield path, depth
 
 
 def _extra_words(media_words: list[str], name_words: list[str]) -> tuple[str, ...] | None:
@@ -162,12 +166,12 @@ def _match(media_words: list[str], path: Path, depth: int, language: str) -> Can
     the media; None if it is neither, so it is not read."""
     name_words = words(path.name)
     if name_words == media_words:
-        return Candidate(path, False, depth, ())
+        return Candidate(path, tagged=False, depth=depth, extra=())
     extra = _extra_words(media_words, name_words)
     regions = set(REGION.findall(unicodedata.normalize("NFC", path.name).lower()))
     if extra is None or _languages_in(extra, regions) != {language}:
         return None
-    return Candidate(path, True, depth, extra)
+    return Candidate(path, tagged=True, depth=depth, extra=extra)
 
 
 def find_subtitles(media: Path, language: str) -> SubtitleFile | None:

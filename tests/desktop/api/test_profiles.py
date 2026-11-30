@@ -76,12 +76,18 @@ def test_a_listing_from_the_api_becomes_items() -> None:
     assert summary_text([gta2, broken]) == "Profiles: 2, used: 1"
 
 
+def test_a_profile_without_a_year_is_named_by_its_title_alone() -> None:
+    [vlc] = parse_profiles({"profiles": [GTA2 | {"id": "vlc-media-player", "title": "VLC media player", "year": None}]})
+
+    assert name_text(vlc) == "VLC media player"
+
+
 def test_the_details_give_the_reason_and_the_medal_first_then_executables_and_sources() -> None:
     any_build = GTA2 | {"executables": [{"name": "gta2.exe", "sha256": []}]}
     [gta2, broken] = parse_profiles({"profiles": [any_build, BROKEN]})
 
     assert details_text(gta2, NAMES) == (
-        f"{GOLD}\nTested languages: English\n\ngta2.exe: any version\nmessages (memory): tracker, replace"
+        f"{GOLD}\nTested languages: English\n\ngta2.exe: any build\nmessages (memory): tracker, replace"
     )
     assert details_text(broken, NAMES) == "mine-2000.json: must contain a JSON object."
 

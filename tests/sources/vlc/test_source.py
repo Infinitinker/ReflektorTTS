@@ -1,6 +1,7 @@
 """VlcSource: the cue at VLC's playback time, VLC not answering or its web interface off, and the subtitle file."""
 
 import os
+import re
 import urllib.error
 from pathlib import Path
 
@@ -144,7 +145,7 @@ def test_with_the_web_interface_off_the_user_is_told_the_steps_in_order(vlc: Set
 def test_a_web_interface_on_another_host_is_named(vlc: Setup) -> None:
     vlc.vlcrc.write_bytes(READY.replace(b"http-host=127.0.0.1", b"http-host=192.168.1.2"))
 
-    with pytest.raises(VlcError, match="listens only on 192.168.1.2"):
+    with pytest.raises(VlcError, match=re.escape("listens only on 192.168.1.2")):
         vlc.read()
 
 
@@ -165,7 +166,9 @@ def test_without_any_subtitle_file_nothing_is_read_quietly(vlc: Setup) -> None:
 
 def test_missing_subtitles_are_looked_for_again_after_a_moment(vlc: Setup) -> None:
     vlc.subtitles("movie.de.srt")
-    with pytest.raises(VlcError, match="No English subtitles found: put movie.en.srt or movie.srt next to movie.mkv"):
+    with pytest.raises(
+        VlcError, match=re.escape("No English subtitles found: put movie.en.srt or movie.srt next to movie.mkv")
+    ):
         vlc.read()
     vlc.subtitles("movie.en.srt")
 

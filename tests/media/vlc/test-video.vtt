@@ -1,0 +1,25 @@
+WEBVTT
+Kind: captions
+Language: en
+
+NOTE
+Written for ReflektorTTS's tests: a note is never read.
+
+STYLE
+::cue { color: white; }
+
+harbor
+00:00:01.000 --> 00:00:03.500 align:start line:0
+<v Captain>Fog rolls over the harbor.</v>
+
+00:00:04.000 --> 00:00:06.500
+<c.yellow>Ropes</c> &amp; <i>sails</i>
+ready by noon.
+
+00:00:07.000 --> 00:00:09.000
+
+00:00:10.000 --> 00:00:12.500
+<00:00:10.000>Pull <00:00:11.000>harder, everyone!
+
+00:00:14.000 --> 00:00:16.500
+<v.loud Mate>[thunder] Land ho!

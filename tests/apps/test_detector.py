@@ -1,6 +1,13 @@
 """Finding running apps by their executable's name and, where a profile lists builds, its hash."""
 
-from reflektortts.apps.detector import Builds, ProcessInfo, RunningApp, find_running_apps, running_processes
+from reflektortts.apps.detector import (
+    Builds,
+    ProcessInfo,
+    RunningApp,
+    find_running_apps,
+    full_name,
+    running_processes,
+)
 from reflektortts.apps.executable import ExecutableError
 from reflektortts.profiles.model import App, Executable, Match, Profile
 
@@ -86,3 +93,37 @@ def test_profiles_for_different_builds_of_one_executable_are_told_apart_by_build
     )
 
     assert [(app.profile.id, app.supported) for app in apps] == [("sa-retail", True), ("sa", True), ("sa", False)]
+
+
+PYTHON = "/home/user/project/.venv/bin/python3.13"
+
+
+def test_a_script_cut_by_linux_gets_its_full_name_from_the_script_it_runs() -> None:
+    script = "/home/user/project/.venv/bin/reflektortts-browser"
+
+    assert full_name("reflektortts-br", [PYTHON, script]) == "reflektortts-browser"
+
+
+def test_a_program_cut_by_linux_gets_its_full_name_from_its_path() -> None:
+    program = "/opt/reflektortts/reflektortts-browser"
+
+    assert full_name("reflektortts-br", [program, "--hidden"]) == "reflektortts-browser"
+
+
+def test_a_name_shorter_than_linux_cuts_is_kept() -> None:
+    assert full_name("python3.13", [PYTHON, "/home/user/python3.13-tools"]) == "python3.13"
+
+
+def test_a_cut_name_no_argument_starts_with_is_kept() -> None:
+    assert full_name("reflektortts-br", [PYTHON, "-m", "reflektortts.browser"]) == "reflektortts-br"
+
+
+def test_a_cut_name_without_a_command_line_is_kept() -> None:
+    assert full_name("reflektortts-br", []) == "reflektortts-br"
+
+
+def test_a_name_cut_inside_a_letter_gets_its_full_name() -> None:
+    # "ż" is two bytes in UTF-8; Linux kept the first, which psutil decodes as an escape.
+    cut = "a" * 14 + "\udcc5"
+
+    assert full_name(cut, [PYTHON, "/games/" + "a" * 14 + "żółw"]) == "a" * 14 + "żółw"

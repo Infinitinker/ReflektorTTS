@@ -13,7 +13,7 @@ ICON = "icon.ico"
 
 def icon_image(size: int) -> Image.Image:
     """The icon at one of the sizes the .ico holds (16 to 256 px)."""
-    with resources.files("reflektortts.desktop").joinpath(ICON).open("rb") as file:
+    with resources.files("reflektortts").joinpath(ICON).open("rb") as file:
         return IcoFile(file).getimage((size, size)).convert("RGBA")
 
 

@@ -1,9 +1,9 @@
-"""Advanced SubStation Alpha (.ass) and SubStation Alpha (.ssa) subtitles.
+r"""Advanced SubStation Alpha (.ass) and SubStation Alpha (.ssa) subtitles.
 
 The cues are the Dialogue lines of the [Events] section, whose fields come in the order its
 Format line gives; Comment lines and every other section are skipped. Text is the last field and
-may hold commas. Of the text, every block in braces is left out (styling codes such as {\\i1}, or
-comments), and so is everything drawn rather than written, between {\\p1} and {\\p0}.
+may hold commas. Of the text, every block in braces is left out (styling codes such as {\i1}, or
+comments), and so is everything drawn rather than written, between {\p1} and {\p0}.
 """
 
 import re
@@ -22,8 +22,8 @@ _DRAWING = re.compile(r"\\p(\d+)")
 
 
 def _plain(text: str) -> str:
-    """The text without its blocks in braces and what it draws, with \\N and \\n (line breaks)
-    and \\h (a hard space) as spaces."""
+    r"""The text without its blocks in braces and what it draws, with \N and \n (line breaks)
+    and \h (a hard space) as spaces."""
     parts = []
     drawing = False
     position = 0

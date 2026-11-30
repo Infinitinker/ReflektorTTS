@@ -3,6 +3,7 @@ refusals (a path that does not exist, a method a path does not take) and unexpec
 are logged with their traceback."""
 
 import logging
+from http import HTTPStatus
 
 from aiohttp import web
 
@@ -25,7 +26,7 @@ async def json_errors(request: web.Request, handler: Handler) -> web.StreamRespo
         allowed = ", ".join(sorted(error.allowed_methods))
         return _error(405, f"{request.path} does not take {request.method}; it takes {allowed}.")
     except web.HTTPException as error:
-        if error.status < 400:
+        if error.status < HTTPStatus.BAD_REQUEST:
             raise
         return _error(error.status, error.reason)
     except Exception as error:

@@ -1,1 +1,1 @@
-"""Speech engines implementing reflektortts.tts.engine.TtsEngine."""
+"""TTS engines implementing reflektortts.tts.engine.TtsEngine."""

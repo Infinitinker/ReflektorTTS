@@ -15,7 +15,7 @@ BOM = b"\xef\xbb\xbf"
 
 
 def vlcrc_path() -> Path:
-    """Where the installed VLC keeps its settings: %APPDATA%\\vlc\\vlcrc on Windows,
+    r"""Where the installed VLC keeps its settings: %APPDATA%\vlc\vlcrc on Windows,
     ~/.config/vlc/vlcrc (or under $XDG_CONFIG_HOME) on Linux."""
     return platformdirs.user_config_path("vlc", appauthor=False, roaming=True) / "vlcrc"
 

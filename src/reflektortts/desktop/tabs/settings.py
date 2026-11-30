@@ -4,11 +4,18 @@ in the settings panel): whether it starts with Windows, and where its files are.
 import tkinter as tk
 from collections.abc import Callable
 from tkinter import ttk
+from typing import Protocol
 
 from reflektortts.desktop.widgets.status_bar import StatusBar
 from reflektortts.desktop.widgets.theme import DIM
 
 PADDING = 16
+
+
+class StartWithWindowsChange(Protocol):
+    """Given whether ReflektorTTS is to start with Windows."""
+
+    def __call__(self, *, enabled: bool) -> None: ...
 
 
 class SettingsTab:
@@ -17,8 +24,9 @@ class SettingsTab:
         notebook: ttk.Notebook,
         status_bar: StatusBar,
         files_text: str,
+        *,
         autostart_supported: bool,
-        on_start_with_windows: Callable[[bool], None],
+        on_start_with_windows: StartWithWindowsChange,
         on_open_settings: Callable[[], None],
         on_open_logs: Callable[[], None],
         on_open_profiles: Callable[[], None],
@@ -38,7 +46,7 @@ class SettingsTab:
                 startup,
                 text="Start with Windows",
                 variable=self._start_with_windows,
-                command=lambda: on_start_with_windows(self._start_with_windows.get()),
+                command=lambda: on_start_with_windows(enabled=self._start_with_windows.get()),
                 state="disabled",
             )
             self._autostart.grid(row=0, column=0, sticky="w")
@@ -66,9 +74,9 @@ class SettingsTab:
         profiles.grid(row=0, column=2, padx=(6, 0))
         status_bar.hint(settings, lambda: "Open the folder with the settings saved for each app.")
         status_bar.hint(logs, lambda: "Open the logs folder, e.g. to report a problem.")
-        status_bar.hint(profiles, lambda: "Open the folder for your own profiles, which the Profiles tab lists too.")
+        status_bar.hint(profiles, lambda: "Open the folder for custom profiles, which the Profiles tab lists too.")
 
-    def show_start_with_windows(self, enabled: bool | None) -> None:
+    def show_start_with_windows(self, *, enabled: bool | None) -> None:
         """Whether ReflektorTTS starts with Windows; None where it cannot."""
         self._available = enabled is not None
         self._start_with_windows.set(bool(enabled))

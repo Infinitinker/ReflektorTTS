@@ -20,12 +20,14 @@ def root(windowing_system: str, font_system: str | None) -> tk.Misc:
         return font_system
 
     fake: Any = SimpleNamespace(tk=SimpleNamespace(call=call))
-    return cast(tk.Misc, fake)
+    return cast("tk.Misc", fake)
 
 
 @pytest.mark.parametrize(
     ("windowing_system", "font_system", "expected"),
     [("x11", "x11", True), ("x11", "xft", False), ("win32", "", False), ("x11", None, False)],
 )
-def test_only_x11_without_xft_draws_without_xft(windowing_system: str, font_system: str | None, expected: bool) -> None:
+def test_only_x11_without_xft_draws_without_xft(
+    windowing_system: str, font_system: str | None, *, expected: bool
+) -> None:
     assert draws_without_xft(root(windowing_system, font_system)) is expected

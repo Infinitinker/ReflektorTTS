@@ -23,17 +23,17 @@ MALE_STAND_INS = ("Kevin", "Brian", "Steven", "Dennis", "Jason", "Robert", "Edwa
 FEMALE_STAND_INS = ("Linda", "Laura", "Sandra", "Diana", "Nina", "Teresa", "Tina", "Brenda", "Gloria", "Olivia")
 
 
-def _stem(stand_in: str, female: bool) -> str:
+def _stem(stand_in: str, *, female: bool) -> str:
     """What every declined form of the stand-in begins with."""
     return stand_in[:-1] if female else stand_in
 
 
-def _whole_words(terms: Sequence[str], separates_words: bool, flags: re.RegexFlag) -> re.Pattern[str] | None:
+def _whole_words(terms: Sequence[str], *, separates_words: bool, flags: re.RegexFlag) -> re.Pattern[str] | None:
     """Matches any of the terms as whole words, the longest first; None if there are none."""
     if not terms:
         return None
     longest_first = sorted(set(terms), key=len, reverse=True)
-    return re.compile(word_bounded("|".join(map(re.escape, longest_first)), separates_words), flags)
+    return re.compile(word_bounded("|".join(map(re.escape, longest_first)), separates_words=separates_words), flags)
 
 
 def _in_case_of(text: str, matched: str) -> str:
@@ -78,17 +78,17 @@ class GlossaryRules:
     """What translation does with a profile's glossary terms, in lines of the glossary's language,
     which may be written without spaces between words."""
 
-    def __init__(self, glossary: Glossary, separates_words: bool = True) -> None:
+    def __init__(self, glossary: Glossary, *, separates_words: bool = True) -> None:
         self._kept = TermFinder(term for term in glossary if term.keep)
-        self._keep = self._kept.whole_words(separates_words)
+        self._keep = self._kept.whole_words(separates_words=separates_words)
         self._meanings: dict[str, str] = {}
         for term in glossary:
             if term.means is not None:
                 self._meanings.update(dict.fromkeys((spelling.lower() for spelling in term.spellings), term.means))
-        self._means = _whole_words(list(self._meanings), separates_words, re.IGNORECASE)
+        self._means = _whole_words(list(self._meanings), separates_words=separates_words, flags=re.IGNORECASE)
         # The skip count sets aside kept terms and those only pronounced differently, such as names.
         self._set_aside = TermFinder(term for term in glossary if term.keep or term.pronounce).whole_words(
-            separates_words
+            separates_words=separates_words
         )
         self.key = tuple((term.spellings, term.keep, term.female, term.means) for term in glossary)
         """Tells glossaries apart in a cache of translations."""
@@ -110,7 +110,7 @@ class GlossaryRules:
         # is not used.
         in_line = text.lower()
         free = {
-            female: [name for name in candidates if _stem(name, female).lower() not in in_line]
+            female: [name for name in candidates if _stem(name, female=female).lower() not in in_line]
             for female, candidates in ((False, MALE_STAND_INS), (True, FEMALE_STAND_INS))
         }
         names: dict[frozenset[str], str] = {}
@@ -126,7 +126,7 @@ class GlossaryRules:
                     return match.group(0)  # More kept terms in one line than stand-ins: left as is.
                 name = free[term.female].pop(0)
                 names[spellings] = name
-                stem = _stem(name, term.female)
+                stem = _stem(name, female=term.female)
                 pattern = (
                     rf"(?:(?<!\w)(?P<before>\w+)(?P<gap>\s+))?"
                     rf"(?<!{LATIN_LETTER})(?P<stand_in>{stem}(?P<ending>{LATIN_LETTER}*))"

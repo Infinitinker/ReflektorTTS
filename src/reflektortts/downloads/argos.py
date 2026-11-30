@@ -12,7 +12,7 @@ from typing import Any
 
 from reflektortts.downloads import http
 from reflektortts.downloads.cache import cached, save
-from reflektortts.downloads.source import DownloadError, DownloadPlugin, Entry, Kind, Progress
+from reflektortts.downloads.source import DownloadError, DownloadSourcePlugin, Entry, Kind, Progress
 from reflektortts.languages import ALIASES, LANGUAGES, primary_language
 from reflektortts.stages.translate.model import (
     ModelInstallError,
@@ -46,13 +46,13 @@ class ArgosModels:
         self._size = size
         remove_leftovers(models or models_dir())
 
-    def entries(self, refresh: bool) -> list[Entry]:
-        packages = self._index(refresh)
-        sizes = self._sizes(packages, refresh)
+    def entries(self, *, refresh: bool) -> list[Entry]:
+        packages = self._index(refresh=refresh)
+        sizes = self._sizes(packages, refresh=refresh)
         return [
             Entry(
                 id=f"{NAME}:{pair[0]}-{pair[1]}",
-                source_title=TITLE,
+                download_source_title=TITLE,
                 kind=Kind.TRANSLATION,
                 name=f"{LANGUAGES[pair[0]].english_name} → {LANGUAGES[pair[1]].english_name}",
                 languages=pair,
@@ -78,11 +78,11 @@ class ArgosModels:
     def remove(self, entry: Entry) -> None:
         remove_model(_pair(entry), self._models)
 
-    def _index(self, refresh: bool) -> dict[Pair, dict[str, Any]]:
+    def _index(self, *, refresh: bool) -> dict[Pair, dict[str, Any]]:
         """The translation models between two languages ReflektorTTS knows, by language pair. A
         package under a code that is an alias here (Argos' "pb" and "zt") is listed under the
         language's code, unless the index has a package under that code too."""
-        data = cached(self._cache / "index.json", lambda: self._fetch(INDEX_URL), refresh)
+        data = cached(self._cache / "index.json", lambda: self._fetch(INDEX_URL), refresh=refresh)
         packages: dict[Pair, dict[str, Any]] = {}
         try:
             for package in sorted(json.loads(data), key=_under_alias):
@@ -95,7 +95,7 @@ class ArgosModels:
             ) from error
         return packages
 
-    def _sizes(self, packages: dict[Pair, dict[str, Any]], refresh: bool) -> dict[str, int]:
+    def _sizes(self, packages: dict[Pair, dict[str, Any]], *, refresh: bool) -> dict[str, int]:
         """Each model's size by link, as its server reports it; asked once per link and kept."""
         path = self._cache / "sizes.json"
         sizes: dict[str, int] = json.loads(path.read_text("utf-8")) if path.is_file() else {}
@@ -116,4 +116,4 @@ def _pair(entry: Entry) -> Pair:
     return entry.languages[0], entry.languages[1]
 
 
-PLUGIN = DownloadPlugin(name=NAME, create=ArgosModels)
+PLUGIN = DownloadSourcePlugin(name=NAME, create=ArgosModels)
