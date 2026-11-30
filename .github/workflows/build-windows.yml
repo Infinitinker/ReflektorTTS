@@ -61,13 +61,12 @@ jobs:
           cmake --build native/build64
 
       # The exact Python a release ships, as THIRD-PARTY-NOTICES.md holds its license; changed together
-      # with tools/release-constraints.txt and the notices.
+      # with tools/constraints.txt and the notices.
       - uses: ./.github/actions/python
         with:
           python-version: "3.13.16"
-          cache-dependency-path: tools/release-constraints.txt
       - name: Install
-        run: python -m pip install -e .[release] -c tools/release-constraints.txt
+        run: python -m pip install -e .[release] -c tools/constraints.txt
 
       - name: Install Inno Setup
         run: |

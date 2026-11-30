@@ -4,7 +4,7 @@ PyInstaller's parts, data taken from other projects, the native programs' librar
 Visual C++ runtime. A release ships the file as THIRD-PARTY-NOTICES.txt.
 
 The notices follow the installed packages, so run it in the environment releases are built from (the
-release extra, installed with tools/release-constraints.txt; see "Dependencies and notices" in
+release extra, installed with tools/constraints.txt; see "Dependencies and notices" in
 docs/releasing.md), and commit the file whenever the dependencies change. A package without license
 text stops it. Run from the repository root:
     python tools/notices.py           write THIRD-PARTY-NOTICES.md

@@ -28,7 +28,7 @@ The commands below are for PowerShell or the Command Prompt, run from the reposi
 py -3.13 -m venv .venv
 ```
 ```powershell
-.venv\Scripts\pip install -e .[dev]
+.venv\Scripts\pip install -e .[dev] -c tools\constraints.txt
 ```
 
 This installs ReflektorTTS with everything it needs, and the `dev` extra adds the tools for tests and checks.
@@ -82,7 +82,7 @@ The `Checks` workflow (`.github/workflows/checks.yml`) runs every check below fo
 - `Licenses`: the licenses of everything a release ships, on Windows.
 - `C++ checks`: the include directions, clang-format and clang-tidy, on Windows.
 
-The `Advisories` workflow (`.github/workflows/advisories.yml`) checks the packages a release ships, pinned in `tools/release-constraints.txt`, against the published security advisories, in one job, `Python advisories`. It runs every Monday, for each push to `main` and `dev` and each pull request that changes the pins or the workflow, on request (Actions > Advisories > Run workflow), and in every release, which is not drafted while it fails ("Publishing a release" in [releasing.md](releasing.md#publishing-a-release) says what to do then).
+The `Advisories` workflow (`.github/workflows/advisories.yml`) checks every package CI installs, the ones a release ships among them, pinned in `tools/constraints.txt`, against the published security advisories, in one job, `Python advisories`. It runs every Monday, for each push to `main` and `dev` and each pull request that changes the pins or the workflow, on request (Actions > Advisories > Run workflow), and in every release, which is not drafted while it fails ("Publishing a release" in [releasing.md](releasing.md#publishing-a-release) says what to do then).
 
 Once a month Dependabot opens a pull request to `dev` with new versions of the actions the workflows and the shared actions in `.github/actions/` use (`.github/dependabot.yml`).
 
@@ -157,7 +157,7 @@ The video is made by `tools/vlc_media.py` with FFmpeg, from generated sources on
 Every license of what a release ships (Python, the Python packages, PyInstaller's parts, the data in `languages.json`, the native programs' libraries and Microsoft's Visual C++ runtime) must be on the allow list in `tools/licenses.py`, or be named for that one component in its `EXCEPTIONS`, with the reason it may ship. The check reads the installed packages, so run it in the environment releases are built from, the `release` extra with the exact versions a release ships:
 
 ```powershell
-.venv\Scripts\pip install -e .[release] -c tools\release-constraints.txt
+.venv\Scripts\pip install -e .[release] -c tools\constraints.txt
 ```
 ```powershell
 .venv\Scripts\python tools\licenses.py
@@ -238,6 +238,11 @@ What a language has besides, such as a voice preview sentence (`SAMPLES` in `src
 
 What CI installs comes at versions committed files fix, so a new release of a tool or a package reaches CI, and a release built on GitHub, only through a commit of the project's own. Each file below says how it is refreshed, and how to check a development machine against it.
 
+**`tools/constraints.txt`** pins every Python package CI installs, on Windows and on Linux: what a release ships, the `dev` and `release` extras and pip-audit, with everything they depend on. Every install takes it, with `-c tools\constraints.txt`.
+
+- Refresh: make a venv afresh and install `.[dev,release]` and `pip-audit` into it without `-c`. Test the app, run every check, and put what `pip freeze --exclude-editable` prints below the file's header. Then add the lines only Linux installs, such as `python-xlib`: in WSL ([Linux checks on Windows](#linux-checks-on-windows-wsl)), in a fresh venv, install the wxPython wheel, then `.[dev]` and `pip-audit`, each with `-c` and the new file, and add each line of its `pip freeze --exclude-editable` that the file lacks, except wxPython's own, which names the wheel's URL. Then follow "Dependencies and notices" in [releasing.md](releasing.md#dependencies-and-notices): the notices, `tools/sources.py`, and the release's Python patch release in `.github/workflows/build-windows.yml`.
+- Check: `.venv\Scripts\pip install -e .[dev,release] -c tools\constraints.txt --dry-run` would install nothing but ReflektorTTS itself. Without `--dry-run`, it brings the venv to the pins.
+
 **The build backend**, hatchling, is pinned in `pyproject.toml`'s `[build-system]`. It is refreshed with the other pins, to hatchling's newest release (`pip index versions hatchling` lists them).
 
 **Every refresh** is one `build:` commit, before each release, and whenever a pinned version can no longer be installed. It holds the new versions and only the changes they need, such as fixes for a linter's new findings.
@@ -300,10 +305,10 @@ git clone --branch dev /mnt/d/Projekty/ReflektorTTS ~/Projekty/ReflektorTTS
 PyPI has no wxPython for Linux but its source, which takes long to build, so install the wheel wxPython builds for Ubuntu 26.04 first, as the Linux jobs do:
 
 ```bash
-cd ~/Projekty/ReflektorTTS && python3.13 -m venv .venv && .venv/bin/pip install https://github.com/wxWidgets/Phoenix/releases/download/wxPython-4.3.2/wxpython-4.3.2+ubuntu2604-cp313-cp313-linux_x86_64.whl
+cd ~/Projekty/ReflektorTTS && python3.13 -m venv .venv && .venv/bin/pip install https://github.com/wxWidgets/Phoenix/releases/download/wxPython-4.3.2/wxpython-4.3.2+ubuntu2604-cp313-cp313-linux_x86_64.whl -c tools/constraints.txt
 ```
 ```bash
-cd ~/Projekty/ReflektorTTS && .venv/bin/pip install -e ".[dev]"
+cd ~/Projekty/ReflektorTTS && .venv/bin/pip install -e ".[dev]" -c tools/constraints.txt
 ```
 
 The clone is only for running the checks: make and commit changes in the Windows checkout, and `git pull` in the clone brings them in (`git fetch`, then `git checkout <branch>`, another branch). Build and test in the clone, never in the checkout on `/mnt/d`.
@@ -331,7 +336,7 @@ xvfb-run -a -s "-screen 0 1920x1080x24" sh -c 'stalonetray & python -m tests.e2e
 **Python advisories** (`advisories.yml`), with pip-audit installed first:
 
 ```bash
-python -m pip install pip-audit==2.10.1 && pip-audit --no-deps --disable-pip -r tools/release-constraints.txt
+python -m pip install pip-audit -c tools/constraints.txt && pip-audit --no-deps --disable-pip -r tools/constraints.txt
 ```
 
 **Windows release files** (`build-windows.yml`) and the Release workflow's **Check the version** and **Draft the release** run on Linux too, but only check a build's files, the tag and the version, and draft the release on GitHub: they have nothing to run locally.

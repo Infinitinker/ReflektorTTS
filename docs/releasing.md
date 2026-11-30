@@ -19,7 +19,7 @@ Windows is the only system with a release for now; Linux gets one when its ports
 It needs git, Inno Setup 7 (found where its installer puts it, or wherever the `ISCC` environment variable points), the latest [Visual C++ Redistributable](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist) (x64), whose runtime DLLs the build takes from `System32`, the `release` extra, both native builds, with the overlays and the sidebar (the `release-x86` and `release` presets, see [development.md](development.md#setting-up-from-source) and [native/README.md](../native/README.md#building)), and every change committed:
 
 ```powershell
-.venv\Scripts\pip install -e .[release] -c tools\release-constraints.txt
+.venv\Scripts\pip install -e .[release] -c tools\constraints.txt
 ```
 ```powershell
 .venv\Scripts\python tools\build_release.py
@@ -33,7 +33,7 @@ The Visual C++ runtime comes from one place, the latest [Visual C++ Redistributa
 
 ## Dependencies and notices
 
-`tools/release-constraints.txt` holds the exact version of every package a release is built with, so a release built on GitHub ships the versions it was tested with. After adding or upgrading a dependency and testing the app with it, refresh the file as its first lines say, then write the notices again and commit `THIRD-PARTY-NOTICES.md`:
+`tools/constraints.txt` holds the exact version of every package CI installs, those a release is built with among them, so a release built on GitHub ships the versions it was tested with. After adding or upgrading a dependency and testing the app with it, refresh the file as "Pinned versions" in [development.md](development.md#pinned-versions) says, then write the notices again and commit `THIRD-PARTY-NOTICES.md`:
 
 ```powershell
 .venv\Scripts\python tools\notices.py
@@ -69,9 +69,9 @@ The `Release` workflow (`.github/workflows/release.yml`) checks the version and 
 
 The version is the one in `pyproject.toml`, ReflektorTTS's only version.
 
-The release is drafted only once the `Advisories` workflow (`.github/workflows/advisories.yml`), which the Release workflow calls, passes. It checks every package in `tools/release-constraints.txt` against the published security advisories with [pip-audit](https://pypi.org/project/pip-audit/), and also runs every Monday, for each push to `main` or `dev` and each pull request that changes the pins, and by hand (Actions > Advisories > Run workflow), so an advisory usually shows up before a release does. When it fails, its log names each package, its version, the advisory and the version that fixes it:
+The release is drafted only once the `Advisories` workflow (`.github/workflows/advisories.yml`), which the Release workflow calls, passes. It checks every package in `tools/constraints.txt` against the published security advisories with [pip-audit](https://pypi.org/project/pip-audit/), and also runs every Monday, for each push to `main` or `dev` and each pull request that changes the pins, and by hand (Actions > Advisories > Run workflow), so an advisory usually shows up before a release does. When it fails, its log names each package, its version, the advisory and the version that fixes it:
 
-- Upgrade the package to a fixed version, test the app with it, and refresh the constraints as the file's first lines say, with the notices (see [Dependencies and notices](#dependencies-and-notices)).
+- Upgrade the package to a fixed version, test the app with it, and refresh `tools/constraints.txt` as "Pinned versions" in [development.md](development.md#pinned-versions) says, with the notices (see [Dependencies and notices](#dependencies-and-notices)).
 - If no fixed version exists yet, or the fix breaks the app, allow the advisory: add `--ignore-vuln <ID>` to the command in `advisories.yml`, with a comment above it saying why and when to look again. Remove it once the package can be upgraded.
 
 ## Signing

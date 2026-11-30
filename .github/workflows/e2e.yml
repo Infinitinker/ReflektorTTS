@@ -50,7 +50,7 @@ jobs:
       - uses: ./.github/actions/wxpython
         if: runner.os == 'Linux'
       - name: Install
-        run: python -m pip install -e .[dev]
+        run: python -m pip install -e .[dev] -c tools/constraints.txt
       - name: Run the smoke test
         if: runner.os == 'Windows'
         run: python -m pytest -m e2e

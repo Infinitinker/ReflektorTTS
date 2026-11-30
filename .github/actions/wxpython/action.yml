@@ -2,8 +2,9 @@
 # PyPI has wxPython's Windows wheels but only its source for Linux, which takes long to build. Used,
 # after the Python action and before the project's install, by the Linux jobs that install the
 # project: Lint and Linux Python checks in checks.yml, Linux E2E tests in e2e.yml. The version is the
-# one pyproject.toml asks for at least, and docs/development.md names the same wheel for WSL; change
-# all three together. Needs a checkout first, as every local action does.
+# one pyproject.toml asks for at least and tools/constraints.txt pins, and docs/development.md names
+# the same wheel for WSL; change all four together. What the wheel depends on comes at the versions
+# tools/constraints.txt pins. Needs a checkout first, as every local action does.
 name: wxPython
 description: Installs wxPython's Ubuntu 26.04 wheel for the job's Python, with the libraries it loads.
 
@@ -31,4 +32,4 @@ runs:
         VERSION: "4.3.2"
       run: |
         tag=$(python -c 'import sys; print(f"cp{sys.version_info.major}{sys.version_info.minor}")')
-        python -m pip install "https://github.com/wxWidgets/Phoenix/releases/download/wxPython-$VERSION/wxpython-$VERSION+ubuntu2604-$tag-$tag-linux_x86_64.whl"
+        python -m pip install "https://github.com/wxWidgets/Phoenix/releases/download/wxPython-$VERSION/wxpython-$VERSION+ubuntu2604-$tag-$tag-linux_x86_64.whl" -c tools/constraints.txt

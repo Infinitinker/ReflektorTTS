@@ -1,7 +1,7 @@
 # Once a month, one pull request to dev with new versions of the actions the workflows and the shared
-# actions in .github/actions use. Python packages are left out: their versions are pinned in
-# tools/release-constraints.txt, and upgrading one means testing the app and updating tools/sources.py
-# too (see "Dependencies and notices" in docs/releasing.md).
+# actions in .github/actions use. Python packages are left out: tools/constraints.txt pins them, and
+# a refresh is a commit of its own, made by hand, since upgrading one means testing the app and
+# updating tools/sources.py too (see "Dependencies and notices" in docs/releasing.md).
 version: 2
 updates:
   - package-ecosystem: github-actions

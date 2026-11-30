@@ -1,7 +1,8 @@
 # Sets up the project's Python, 3.13 (CLAUDE.md and pyproject.toml's requires-python), with pip's
 # download cache. Used by every job that runs Python: in checks.yml, e2e.yml, build-windows.yml and
 # advisories.yml.
-# Needs a checkout first, as every local action does, with the file the cache is keyed on.
+# Needs a checkout first, as every local action does, with tools/constraints.txt, which the cache is
+# keyed on.
 name: Python
 description: Sets up Python 3.13, with pip's download cache unless told otherwise.
 
@@ -13,7 +14,7 @@ inputs:
   cache-dependency-path:
     description: The file pip's cache is keyed on, the one that decides what the job installs.
     required: false
-    default: pyproject.toml
+    default: tools/constraints.txt
   cache:
     description: Whether to cache pip's downloads. A job that installs nothing passes false.
     required: false

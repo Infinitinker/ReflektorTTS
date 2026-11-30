@@ -5,7 +5,7 @@ list is allowed only for the component an entry in EXCEPTIONS names, with the re
 
 It reads the installed packages, so run it in the environment releases are built from, from the
 repository root:
-    pip install -e .[release] -c tools/release-constraints.txt
+    pip install -e .[release] -c tools/constraints.txt
     python tools/licenses.py
 It prints every component with its license and exits with 1, naming them, when a license is not
 allowed or an exception is no longer needed.
@@ -289,7 +289,7 @@ def main() -> None:
     except PackageNotFoundError as error:
         raise SystemExit(
             f"{error.name} is not installed. Run this in the environment releases are built from: "
-            "pip install -e .[release] -c tools/release-constraints.txt"
+            "pip install -e .[release] -c tools/constraints.txt"
         ) from None
     verdicts = [judge(component) for component in found]
     stale = unused(verdicts)

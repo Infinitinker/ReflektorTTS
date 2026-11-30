@@ -21,7 +21,7 @@ Needs git, Inno Setup 7 (ISCC.exe in its usual folder, or set ISCC to it), the l
 Redistributable (x64), whose runtime DLLs the build takes from System32 (tools/msvc_runtime.py),
 the release extra and both native builds, with the overlays and the sidebar (see
 native/README.md):
-    pip install -e .[release] -c tools/release-constraints.txt
+    pip install -e .[release] -c tools/constraints.txt
 Run from the repository root:
     python tools/build_release.py           (a release)
     python tools/build_release.py --draft   (to test: allows uncommitted changes, missing license
