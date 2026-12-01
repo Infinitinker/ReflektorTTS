@@ -175,7 +175,7 @@ Run the newer installer. If ReflektorTTS is running, it asks you to quit it firs
 
 Profiles for more apps, fixes and ideas are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
-<!-- shared-start: the text up to shared-end is the same in every project; change it only where all projects change together. -->
+<!-- shared-start [public]: the text up to shared-end is the same in every project; change it only where all projects change together. -->
 
 Found a security problem? Please report it privately, as [SECURITY.md](SECURITY.md) describes.
 
@@ -196,7 +196,7 @@ Further documentation:
 
 ReflektorTTS is free, with no ads and no tracking. If it makes your games better, you can buy me a coffee:
 
-<!-- shared-start: the text up to shared-end is the same in every project; change it only where all projects change together. -->
+<!-- shared-start [public]: the text up to shared-end is the same in every project; change it only where all projects change together. -->
 
 <p>
   <a href="https://ko-fi.com/infinitinker"><img src="https://img.shields.io/badge/Ko--fi-support-FF5E5B?logo=kofi&logoColor=white" alt="Support on Ko-fi"></a>
