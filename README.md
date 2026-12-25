@@ -17,6 +17,8 @@
   <img src="https://img.shields.io/badge/works-offline-2ea44f" alt="Works offline">
 </p>
 
+English · [Polski](README.pl.md)
+
 ReflektorTTS reads an app's text aloud as it appears on screen, and can translate it on the way, in the style of a Polish *lektor*: in Poland, foreign films are traditionally shown with one calm voice reading the translation over the original soundtrack, which stays audible underneath. ReflektorTTS does the same for games: the original sound keeps playing, a little quieter, while a voice reads the line in your language.
 
 <p align="center">
