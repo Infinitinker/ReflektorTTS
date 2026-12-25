@@ -1,6 +1,8 @@
-// The browser's script in YouTube's pages: sends ReflektorTTS the caption track the player downloads,
-// with every line and word and their times, and the video's time and whether it plays. It only
-// reads: it changes nothing in the page.
+/**
+ * The browser's script in YouTube's pages: sends ReflektorTTS the caption track the player downloads,
+ * with every line and word and their times, and the video's time and whether it plays. It only
+ * reads: it changes nothing in the page.
+ */
 (() => {
   "use strict";
   if (window.top !== window || !/(^|\.)youtube\.com$/.test(location.hostname)) {
