@@ -8,7 +8,7 @@ Thank you for helping! Profiles for more apps are the most welcome contribution,
 - **Found a security problem?** Report it privately, as [SECURITY.md](SECURITY.md) describes, not in an issue.
   <!-- shared-end -->
 
-Everything in the project is written in English, with American spelling (license, color, canceled). Contributions are accepted under the project's license: the GPL-3.0-or-later with the additional permission in [COPYRIGHT](COPYRIGHT).
+Everything in the project but `README.pl.md` is written in English, with American spelling (license, color, canceled). Contributions are accepted under the project's license: the GPL-3.0-or-later with the additional permission in [COPYRIGHT](COPYRIGHT).
 
 ## Contributing a profile
 
