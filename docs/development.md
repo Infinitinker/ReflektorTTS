@@ -75,12 +75,16 @@ The sidebar (`reflektortts-sidebar.exe`) and the injector (`reflektortts-inject.
 
 ## Checks
 
-The `Checks` workflow (`.github/workflows/checks.yml`) runs every check below for each push to `main` and `dev` and for each pull request; a newer push cancels the run still going. Run them yourself before pushing. Its jobs:
+The `Checks` workflow (`.github/workflows/checks.yml`) runs every check below for each push to `main` and `dev` and for each pull request; a newer push cancels the run still going. Its jobs:
 
 - `Lint`: Ruff and the import contracts, once, on Linux.
 - `Windows Python checks` and `Linux Python checks`: types and tests, on each system.
 - `Licenses`: the licenses of everything a release ships, on Windows.
 - `C++ checks`: the include directions, clang-format and clang-tidy, on Windows.
+
+Before a commit, run the checks for what you changed and, of the tests, only those of what the change touches, such as `.venv\Scripts\python -m pytest tests\stages\test_tracker.py`: CI runs the full set for every push. When some fail, fix them all first, then repeat only those.
+
+Two checks run in CI only when the `Build Windows app` workflow builds the app, for a pull request or a release, and not for a push. Run them once by hand before pushing a change they cover: `.venv\Scripts\python tools\notices.py --check`, in the release environment, after adding or upgrading a dependency, and both release builds of the C++ code ([native/README.md](../native/README.md#on-windows-with-msys2)) after a change in `native/`.
 
 The `Advisories` workflow (`.github/workflows/advisories.yml`) checks every package CI installs, the ones a release ships among them, pinned in `tools/constraints.txt`, against the published security advisories, in one job, `Python advisories`. It runs every Monday, for each push to `main` and `dev` and each pull request that changes the pins or the workflow, on request (Actions > Advisories > Run workflow), and in every release, which is not drafted while it fails ("Publishing a release" in [releasing.md](releasing.md#publishing-a-release) says what to do then).
 
