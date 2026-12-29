@@ -43,6 +43,7 @@ from reflektortts.desktop.system.session import quit_on_sign_out
 from reflektortts.desktop.system.state import load_state, save_state
 from reflektortts.desktop.system.tray_host import tray_available
 from reflektortts.desktop.tray import Tray
+from reflektortts.desktop.widgets.question import confirm
 from reflektortts.desktop.window import Window
 from reflektortts.identity import api_port, app_name
 from reflektortts.settings import SETTINGS_FOLDER
@@ -325,7 +326,7 @@ class Application:
             if item.origin == "override"
             else f"Remove {file_name(item)}? The file is deleted."
         )
-        if messagebox.askyesno("ReflektorTTS", question, parent=self._root):
+        if confirm(self._root, question, "Remove"):
             self._profile_request("DELETE", f"/profiles/{item.id}", None, f"{file_name(item)} could not be removed")
 
     def _import_profile(self, *, replace: bool = False, chosen: str = "") -> None:
@@ -354,14 +355,15 @@ class Application:
             except ApiClientError as error:
                 message = str(error)
                 if error.status == HTTPStatus.CONFLICT:
-                    self._later(lambda: self._confirm_replace(message, path))
+                    self._later(lambda: self._confirm_replace(path))
                 else:
                     self._later(lambda: self._show_error(error_text(f"{Path(path).name} was not imported", message)))
 
         self._in_background(send)
 
-    def _confirm_replace(self, message: str, path: str) -> None:
-        if messagebox.askyesno("ReflektorTTS", f"{message} Replace it?", parent=self._root):
+    def _confirm_replace(self, path: str) -> None:
+        question = f"Replace {Path(path).stem}.json? You already have a custom profile with this name."
+        if confirm(self._root, question, "Replace"):
             self._import_profile(replace=True, chosen=path)
 
     def _profile_request(self, method: str, path: str, body: object, failure: str) -> None:
@@ -435,7 +437,7 @@ class Application:
         self._in_background(start)
 
     def _remove_download(self, item: DownloadItem) -> None:
-        if not messagebox.askyesno("ReflektorTTS", f"Remove {item.name}? You can download it again later."):
+        if not confirm(self._root, f"Remove {item.name}? You can download it again later.", "Remove"):
             return
 
         def remove() -> None:
