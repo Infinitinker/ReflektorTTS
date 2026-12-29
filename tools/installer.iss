@@ -66,7 +66,10 @@ RestartApplications=no
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [CustomMessages]
-english.DeleteUserData=Also delete your ReflektorTTS settings, downloaded voices and translation models, custom profiles and the logs?%n%n%1
+english.DeleteUserData=Delete your ReflektorTTS data too?
+english.UserData=Your settings, downloaded voices and translation models, custom profiles and the logs are in %1.
+english.DeleteData=Delete data
+english.KeepData=Keep data
 english.UserDataNotDeleted=Some files in %1 could not be deleted. Delete the folder yourself.
 english.StartWithWindows=Start ReflektorTTS when I sign in to Windows
 
@@ -124,6 +127,15 @@ begin
   end;
 end;
 
+// Whether the user chose to delete their data. TaskDialogMsgBox answers IDYES for the first label and
+// IDNO for the second, and Enter chooses the first, so keeping the data comes first; Esc does nothing.
+// Only the exact answer for Delete data deletes: a dialog that cannot be shown answers 0.
+function UserDeletesData(UserData: String): Boolean;
+begin
+  Result := TaskDialogMsgBox(CustomMessage('DeleteUserData'), FmtMessage(CustomMessage('UserData'), [UserData]),
+    mbConfirmation, MB_YESNO, [CustomMessage('KeepData'), CustomMessage('DeleteData')], 0) = IDNO;
+end;
+
 // The uninstaller removes the program folder; the user's own data is removed only if they say so,
 // and only for an install of their own: an all-users uninstall runs as an administrator, whose
 // folder may not be the one of the user who asked, and leaves each user's data alone.
@@ -136,8 +148,7 @@ begin
   if (CurUninstallStep = usPostUninstall) and not UninstallSilent and not IsAdminInstallMode then
   begin
     UserData := ExpandConstant('{localappdata}\{#AppName}');
-    if DirExists(UserData) and
-       (MsgBox(FmtMessage(CustomMessage('DeleteUserData'), [UserData]), mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES) and
+    if DirExists(UserData) and UserDeletesData(UserData) and
        not DelTree(UserData, True, True, True) then
       MsgBox(FmtMessage(CustomMessage('UserDataNotDeleted'), [UserData]), mbError, MB_OK);
   end;
