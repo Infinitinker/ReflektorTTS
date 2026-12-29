@@ -54,7 +54,7 @@ def missing_text() -> str:
         return f"The sidebar, {PROGRAM}, is missing from ReflektorTTS’s folder: install or unpack ReflektorTTS again."
     if sys.platform != "win32":
         return "The sidebar is not available on this system yet."
-    return "The sidebar isn’t built, or no --overlay folder has it: see native/README.md."
+    return "The sidebar is not built, or no --overlay folder has it: see native/README.md."
 
 
 class SidebarWindows:
