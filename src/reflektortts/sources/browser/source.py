@@ -21,7 +21,7 @@ TRACK_GRACE = 3.0
 """Seconds a video may play without captions before that is an error: the player downloads its
 track a moment after the video starts."""
 
-NO_CAPTIONS = "The video has no captions turned on: turn them on with the CC button in the video's player."
+NO_CAPTIONS = "The video has no captions turned on: turn them on with the CC button in the video’s player."
 
 logger = logging.getLogger(__name__)
 
