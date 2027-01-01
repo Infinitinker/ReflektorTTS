@@ -17,7 +17,7 @@ runs:
     # versions, not the list's. The list leaves MSYS2's git out, as its dependencies are MSYS2's own
     # packages (Perl and more), which would move the base the exact release fixes; path-type inherit
     # lets the msys2 shell find the runner's Git for Windows instead.
-    - uses: msys2/setup-msys2@v2.34.0
+    - uses: msys2/setup-msys2@v2.35.0
       id: msys2
       with:
         msystem: MINGW64
