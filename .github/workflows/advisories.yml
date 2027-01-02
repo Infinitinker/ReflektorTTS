@@ -1,20 +1,24 @@
 name: Advisories
 
-# Checks every package CI installs, the ones a release ships among them, as pinned in
-# tools/constraints.txt, against the published security advisories, and fails on any it finds. It runs on a schedule of its own because
-# an advisory can be published for a pin that hasn't changed, which no push would check. A change to
-# the pins, or to this workflow, runs it too, and the Release workflow calls it, so no release is
-# drafted while an advisory is open ("Publishing a release" in docs/releasing.md says what to do).
+# Checks the Python packages, as pinned in tools/constraints.txt, against the published security
+# advisories. It fails on any advisory of a package a release ships, and only lists those of the
+# other packages CI installs, which are used for the work on the code and never reach users. It runs
+# on a schedule of its own because an advisory can be published for a pin that hasn't changed, which
+# no push would check. A change to the pins, to the dependencies or to this workflow runs it too, and
+# the Release workflow calls it, so no release is drafted while an advisory is open for a package it
+# ships ("Publishing a release" in docs/releasing.md says what to do).
 on:
   schedule:
     - cron: "0 6 * * 1" # Every Monday, 06:00 UTC.
   push:
     branches: [main, dev]
     paths:
+      - pyproject.toml
       - tools/constraints.txt
       - .github/workflows/advisories.yml
   pull_request:
     paths:
+      - pyproject.toml
       - tools/constraints.txt
       - .github/workflows/advisories.yml
   workflow_dispatch:
@@ -24,28 +28,32 @@ permissions:
   contents: read
 
 jobs:
+  # It runs on Windows, the only system with a release: pip takes the dependencies for the system it
+  # runs on, and winrt, comtypes and pycaw are asked for on Windows only. Once Linux has a release, its
+  # packages need the same check on Linux; until then python-xlib, which only Linux installs, is
+  # just listed.
   python:
     name: Python advisories
-    runs-on: ubuntu-26.04
-    timeout-minutes: 10
+    runs-on: windows-2025
+    timeout-minutes: 15
     steps:
-      # The pins and the shared actions are all the job needs.
+      # The pins and the shared actions, and what pip needs to read the dependencies: for them it has
+      # the build backend make the package's metadata, which takes the package in src and the files at
+      # the root, which a sparse checkout always includes.
       - uses: actions/checkout@v7
         with:
           sparse-checkout: |
             .github
+            src
             tools
-      # Installs only pip-audit, at the versions tools/constraints.txt pins; too little to be worth a cache.
       - uses: ./.github/actions/python
-        with:
-          cache: "false"
       - name: Install pip-audit
         run: python -m pip install pip-audit -c tools/constraints.txt
-      # --no-deps checks the pins as they are, without resolving or installing them, and --disable-pip
-      # then leaves pip out entirely: the file holds packages only Windows installs (winrt,
-      # pywin32-ctypes), which a Linux runner can't install, and some only Linux installs. The pins
-      # are the whole set CI installs, so no package is missed by not resolving them.
-      #
+      # What a release is built from, without ReflektorTTS itself, in a folder of its own, apart from
+      # pip-audit's packages. The release extra counts as shipped: PyInstaller puts code of its own
+      # into the built app. --only-deps needs pip 26.2 or newer, which the runner's Python comes with.
+      - name: Install what a release ships
+        run: python -m pip install --only-deps --target "${{ runner.temp }}/shipped" ".[release]" -c tools/constraints.txt
       # An advisory that can't be fixed yet, because no fixed version exists or the fix breaks the app,
       # is allowed by adding --ignore-vuln <ID> to the command, with a comment above it saying why
       # and when to look again. Never let the step pass otherwise.
@@ -54,5 +62,13 @@ jobs:
       # picture can crash a program that divides its pixels, or takes their remainder, with Pillow's
       # ImageMath. A release ships Pillow, but neither ReflektorTTS nor any package it uses calls
       # ImageMath. Look again when a Pillow after 13.0.0 is out: upgrade to it and remove the exception.
-      - name: Check the pins
-        run: pip-audit --no-deps --disable-pip -r tools/constraints.txt --ignore-vuln GHSA-rr9w-vmjp-9cg9
+      - name: Check what a release ships
+        run: pip-audit --path "${{ runner.temp }}/shipped" --ignore-vuln GHSA-rr9w-vmjp-9cg9
+      # Every pin, those used only for the work on the code among them, with no exceptions. It only
+      # lists: an advisory marks this step as failed, not the job. --no-deps checks the pins as they
+      # are, without resolving or installing them, and --disable-pip then leaves pip out entirely, as
+      # the file also holds packages only Linux installs.
+      - name: List the advisories of every pin
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: pip-audit --no-deps --disable-pip -r tools/constraints.txt

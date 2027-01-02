@@ -86,7 +86,7 @@ Before a commit, run the checks for what you changed and, of the tests, only tho
 
 Two checks run in CI only when the `Build Windows app` workflow builds the app, for a pull request or a release, and not for a push. Run them once by hand before pushing a change they cover: `.venv\Scripts\python tools\notices.py --check`, in the release environment, after adding or upgrading a dependency, and both release builds of the C++ code ([native/README.md](../native/README.md#on-windows-with-msys2)) after a change in `native/`.
 
-The `Advisories` workflow (`.github/workflows/advisories.yml`) checks every package CI installs, the ones a release ships among them, pinned in `tools/constraints.txt`, against the published security advisories, in one job, `Python advisories`. It runs every Monday, for each push to `main` and `dev` and each pull request that changes the pins or the workflow, on request (Actions > Advisories > Run workflow), and in every release, which is not drafted while it fails ("Publishing a release" in [releasing.md](releasing.md#publishing-a-release) says what to do then).
+The `Advisories` workflow (`.github/workflows/advisories.yml`) checks the pinned Python packages against the published security advisories, in one job, `Python advisories`, on Windows. It fails on an advisory of a package a release ships, and only lists those of the other packages CI installs ([Security advisories](#security-advisories)). It runs every Monday, for each push to `main` and `dev` and each pull request that changes the pins, `pyproject.toml` or the workflow, on request (Actions > Advisories > Run workflow), and in every release, which is not drafted while it fails.
 
 Once a month Dependabot opens a pull request to `dev` with new versions of the actions the workflows and the shared actions in `.github/actions/` use (`.github/dependabot.yml`).
 
@@ -168,6 +168,31 @@ Every license of what a release ships (Python, the Python packages, PyInstaller'
 ```
 
 It lists every component with its license and fails, naming them, when a license is not allowed or an exception is no longer needed. It runs on Windows because a release ships Windows-only packages.
+
+### Security advisories
+
+[pip-audit](https://pypi.org/project/pip-audit/) compares the Python packages with the published security advisories, in two steps, since an advisory matters most in a package that reaches users:
+
+- What a release ships: ReflektorTTS's own dependencies and the `release` extra, as PyInstaller puts code of its own into the built app. Any advisory fails the check, unless `advisories.yml` allows it by name, with the reason.
+- Every pin in `tools/constraints.txt`, those used only for the work on the code among them, such as pytest and mypy. Their advisories are only listed.
+
+"Publishing a release" in [releasing.md](releasing.md#publishing-a-release) says what to do about each. To run both by hand, on Windows, install pip-audit, and what a release ships into a new folder outside the checkout (this needs pip 26.2 or newer):
+
+```powershell
+.venv\Scripts\pip install pip-audit -c tools\constraints.txt
+```
+```powershell
+.venv\Scripts\pip install --only-deps --target $env:TEMP\reflektortts-shipped ".[release]" -c tools\constraints.txt
+```
+
+Then check the folder, adding each `--ignore-vuln` that `advisories.yml` has in the same command, and list the advisories of every pin:
+
+```powershell
+.venv\Scripts\pip-audit --path $env:TEMP\reflektortts-shipped
+```
+```powershell
+.venv\Scripts\pip-audit --no-deps --disable-pip -r tools\constraints.txt
+```
 
 ### C++ checks
 
@@ -253,7 +278,7 @@ What CI installs comes at versions committed files fix, so a new release of a to
 
 **Every refresh** is one `build:` commit, before each release, and whenever a pinned version can no longer be installed. It holds the new versions and only the changes they need, such as fixes for a linter's new findings.
 
-**Before the release, check the security notices of what the pins hold.** The Python packages are pip-audit's, in the `Advisories` workflow. No advisory database covers the MSYS2 packages and the libraries `native/CMakeLists.txt` fetches, so check by hand MSYS2's notices, their upstreams' (GCC, binutils, MinGW-w64, CMake, Clang) and those libraries' (Dear ImGui, nlohmann/json, MinHook, SDL, Catch2).
+**Before the release, check the security notices of what the pins hold.** The Python packages are pip-audit's, in the `Advisories` workflow, whose log also lists the advisories that don't fail it. No advisory database covers the MSYS2 packages and the libraries `native/CMakeLists.txt` fetches, so check by hand MSYS2's notices, their upstreams' (GCC, binutils, MinGW-w64, CMake, Clang) and those libraries' (Dear ImGui, nlohmann/json, MinHook, SDL, Catch2).
 
 ## End-to-end tests
 
@@ -339,12 +364,6 @@ python -m mypy && xvfb-run -a python -m pytest
 
 ```bash
 xvfb-run -a -s "-screen 0 1920x1080x24" sh -c 'stalonetray & python -m tests.e2e.wait_for_tray && python -m pytest -m e2e'
-```
-
-**Python advisories** (`advisories.yml`), with pip-audit installed first:
-
-```bash
-python -m pip install pip-audit -c tools/constraints.txt && pip-audit --no-deps --disable-pip -r tools/constraints.txt --ignore-vuln GHSA-rr9w-vmjp-9cg9
 ```
 
 **Windows release files** (`build-windows.yml`) and the Release workflow's **Check the version** and **Draft the release** run on Linux too, but only check a build's files, the tag and the version, and draft the release on GitHub: they have nothing to run locally.

@@ -70,10 +70,12 @@ The `Release` workflow (`.github/workflows/release.yml`) checks the version and 
 
 The version is the one in `pyproject.toml`, ReflektorTTS's only version.
 
-The release is drafted only once the `Advisories` workflow (`.github/workflows/advisories.yml`), which the Release workflow calls, passes. It checks every package in `tools/constraints.txt` against the published security advisories with [pip-audit](https://pypi.org/project/pip-audit/), and also runs every Monday, for each push to `main` or `dev` and each pull request that changes the pins, and by hand (Actions > Advisories > Run workflow), so an advisory usually shows up before a release does. When it fails, its log names each package, its version, the advisory and the version that fixes it:
+The release is drafted only once the `Advisories` workflow (`.github/workflows/advisories.yml`), which the Release workflow calls, passes. It checks the Python packages against the published security advisories with [pip-audit](https://pypi.org/project/pip-audit/), and fails on any advisory of a package the release ships. It also runs every Monday, for each push to `main` or `dev` and each pull request that changes the pins, `pyproject.toml` or the workflow, and by hand (Actions > Advisories > Run workflow), so an advisory usually shows up before a release does. Its log names each package, its version, the advisory and the version that fixes it. What to do depends on the package:
 
-- Upgrade the package to a fixed version, test the app with it, and refresh `tools/constraints.txt` as "Pinned versions" in [development.md](development.md#pinned-versions) says, with the notices (see [Dependencies and notices](#dependencies-and-notices)).
-- If no fixed version exists yet, or the fix breaks the app, allow the advisory: add `--ignore-vuln <ID>` to the command in `advisories.yml`, with a comment above it saying why and when to look again. Remove it once the package can be upgraded.
+- **A package the release ships** (the step "Check what a release ships" fails, and the workflow with it): upgrade it to a fixed version, test the app with it, and refresh `tools/constraints.txt` as "Pinned versions" in [development.md](development.md#pinned-versions) says, with the notices (see [Dependencies and notices](#dependencies-and-notices)).
+- **One with no fixed version yet, or whose fix breaks the app:** allow the advisory: add `--ignore-vuln <ID>` to that step's command in `advisories.yml`, with a comment above it saying why and when to look again. Remove it once the package can be upgraded.
+- **A package used only for the work on the code** (only the step "List the advisories of every pin" names it): nothing fails and no release waits. Update its pin once a fixed version works.
+- **A malicious package**, shipped or not: remove it at once, even when the workflow only lists it.
 
 ## Signing
 
