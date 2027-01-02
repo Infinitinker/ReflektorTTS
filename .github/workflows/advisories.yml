@@ -49,5 +49,10 @@ jobs:
       # An advisory that can't be fixed yet, because no fixed version exists or the fix breaks the app,
       # is allowed by adding --ignore-vuln <ID> to the command, with a comment above it saying why
       # and when to look again. Never let the step pass otherwise.
+      #
+      # GHSA-rr9w-vmjp-9cg9 (CVE-2026-137940), in Pillow up to 13.0.0, the newest release: a crafted
+      # picture can crash a program that divides its pixels, or takes their remainder, with Pillow's
+      # ImageMath. A release ships Pillow, but neither ReflektorTTS nor any package it uses calls
+      # ImageMath. Look again when a Pillow after 13.0.0 is out: upgrade to it and remove the exception.
       - name: Check the pins
-        run: pip-audit --no-deps --disable-pip -r tools/constraints.txt
+        run: pip-audit --no-deps --disable-pip -r tools/constraints.txt --ignore-vuln GHSA-rr9w-vmjp-9cg9

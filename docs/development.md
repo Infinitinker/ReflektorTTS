@@ -344,7 +344,7 @@ xvfb-run -a -s "-screen 0 1920x1080x24" sh -c 'stalonetray & python -m tests.e2e
 **Python advisories** (`advisories.yml`), with pip-audit installed first:
 
 ```bash
-python -m pip install pip-audit -c tools/constraints.txt && pip-audit --no-deps --disable-pip -r tools/constraints.txt
+python -m pip install pip-audit -c tools/constraints.txt && pip-audit --no-deps --disable-pip -r tools/constraints.txt --ignore-vuln GHSA-rr9w-vmjp-9cg9
 ```
 
 **Windows release files** (`build-windows.yml`) and the Release workflow's **Check the version** and **Draft the release** run on Linux too, but only check a build's files, the tag and the version, and draft the release on GitHub: they have nothing to run locally.
